@@ -6,370 +6,186 @@
   <meta charset="UTF-8">
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <meta name="description" content="Hammad Ramzan - Mobile Application Developer specializing in Flutter, Firebase, iOS & Android development.">
-  <meta name="theme-color" content="#0e0d17">
+  <meta name="description" content="Hammad Ramzan — Flutter & Mobile Application Developer specializing in Android, iOS, Firebase, real-time apps, and GPU-accelerated UI.">
+  <meta name="theme-color" content="#030712">
 
-  <!-- Mobile web app & iOS native meta tags -->
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Hammad Ramzan">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="format-detection" content="telephone=no">
-  <link rel="apple-touch-icon" href="icons/Icon-192.png">
-
-  <!-- Favicon -->
-  <link rel="icon" type="image/png" href="favicon.png"/>
+  <link rel="apple-touch-icon" href="icons/Icon-192.png?v=2">
+  <link rel="icon" type="image/png" href="favicon.png?v=2"/>
 
   <title>Hammad Ramzan | Flutter &amp; Mobile Developer</title>
   <link rel="manifest" href="manifest.json">
-
-  <!-- Preload critical assets for instant 0ms splash paint -->
-  <link rel="preload" href="profile.png" as="image">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preload" href="profile.jpg" as="image" fetchpriority="high">
 
   <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      -webkit-font-smoothing: antialiased;
-      -moz-osx-font-smoothing: grayscale;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-font-smoothing: antialiased; }
     html, body {
-      background-color: #0e0d17;
-      margin: 0;
-      padding: 0;
+      background-color: #030712;
       width: 100%;
       height: 100%;
       overflow: hidden;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
       touch-action: pan-y;
       -webkit-overflow-scrolling: touch;
       overscroll-behavior-y: none;
     }
-
-    /* Native touch scrolling on Flutter canvas hosts */
     flt-glass-pane, flt-scene-host, flutter-view {
       touch-action: pan-y !important;
       -webkit-overflow-scrolling: touch !important;
     }
 
-    /* Instant zero-delay native splash */
     #loading-screen {
       position: fixed;
       inset: 0;
       display: flex;
       justify-content: center;
       align-items: center;
-      background: #0e0d17 radial-gradient(circle at 50% 50%, #171529 0%, #0c0b15 100%);
+      padding: 24px;
+      background:
+        radial-gradient(680px circle at 50% 34%, rgba(14, 165, 233, 0.11), transparent 65%),
+        radial-gradient(520px circle at 82% 82%, rgba(56, 189, 248, 0.06), transparent 60%),
+        #030712;
       z-index: 999999;
       overflow: hidden;
-      will-change: opacity;
+      transition: opacity 0.32s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    /* Ambient glowing gradient orbs matching main_section */
-    .bg-orb-tl {
-      position: absolute;
-      width: 440px;
-      height: 440px;
-      border-radius: 50%;
-      background: radial-gradient(circle, rgba(254, 83, 187, 0.28) 0%, rgba(254, 83, 187, 0.08) 45%, transparent 100%);
-      top: -100px;
-      left: -120px;
-      pointer-events: none;
-      filter: blur(20px);
-      animation: orb-pulse 7s ease-in-out infinite alternate;
-      will-change: transform;
-    }
-    .bg-orb-br {
-      position: absolute;
-      width: 480px;
-      height: 480px;
-      border-radius: 50%;
-      background: radial-gradient(circle, rgba(9, 251, 211, 0.26) 0%, rgba(9, 251, 211, 0.07) 45%, transparent 100%);
-      bottom: -100px;
-      right: -120px;
-      pointer-events: none;
-      filter: blur(20px);
-      animation: orb-pulse 8s ease-in-out infinite alternate-reverse;
-      will-change: transform;
-    }
-    @keyframes orb-pulse {
-      0%   { transform: translate(0, 0) scale(1); opacity: 0.8; }
-      100% { transform: translate(25px, 20px) scale(1.08); opacity: 1; }
-    }
-
-    /* Micro splash particles */
-    .splash-particle {
-      position: absolute;
-      border-radius: 50%;
-      pointer-events: none;
-      opacity: 0.6;
-      animation: float-particle 10s linear infinite;
-    }
-    @keyframes float-particle {
-      0%   { transform: translateY(0); opacity: 0.2; }
-      50%  { opacity: 0.8; }
-      100% { transform: translateY(-100px); opacity: 0; }
-    }
-
-    /* Main Splash Card */
-    .splash-container {
-      position: relative;
-      z-index: 2;
-      display: flex;
-      flex-direction: row;
-      align-items: center;
-      justify-content: space-between;
-      gap: 56px;
-      max-width: 860px;
-      width: 90%;
-      padding: 44px;
-      background: rgba(255, 255, 255, 0.02);
-      border: 1px solid rgba(255, 255, 255, 0.06);
-      border-radius: 28px;
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
-    }
-
-    /* Left Side: Brand & Progress */
-    .splash-left {
+    .splash-shell {
+      width: 100%;
+      max-width: 440px;
+      padding: 36px 34px 32px;
+      border-radius: 24px;
+      background: linear-gradient(160deg, rgba(13, 25, 43, 0.88), rgba(6, 13, 25, 0.92));
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      box-shadow:
+        0 30px 90px rgba(0, 0, 0, 0.65),
+        inset 0 1px 0 rgba(255, 255, 255, 0.06);
       display: flex;
       flex-direction: column;
-      align-items: flex-start;
-      text-align: left;
-      flex: 1;
-      min-width: 0;
-    }
-
-    .brand-pill {
-      display: inline-flex;
       align-items: center;
-      gap: 8px;
-      padding: 6px 14px;
-      background: rgba(9, 251, 211, 0.08);
-      border: 1px solid rgba(9, 251, 211, 0.3);
-      border-radius: 999px;
-      margin-bottom: 20px;
-    }
-    .brand-pill-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: #09FBD3;
-      box-shadow: 0 0 10px #09FBD3;
-      animation: blink-dot 1.6s ease-in-out infinite;
-    }
-    @keyframes blink-dot {
-      0%, 100% { opacity: 1; transform: scale(1); }
-      50%      { opacity: 0.3; transform: scale(0.7); }
-    }
-    .brand-pill-text {
-      font-size: 12px;
-      font-weight: 600;
-      letter-spacing: 1.2px;
-      text-transform: uppercase;
-      color: #09FBD3;
+      text-align: center;
+      animation: splashIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
     }
 
-    .splash-name {
-      font-size: 38px;
-      font-weight: 800;
-      color: #ffffff;
-      letter-spacing: -0.8px;
-      line-height: 1.15;
-      margin-bottom: 10px;
-    }
-
-    .splash-role {
-      font-size: 15px;
-      font-weight: 500;
-      color: rgba(255, 255, 255, 0.75);
-      line-height: 1.5;
-      margin-bottom: 28px;
-    }
-    .splash-role span {
-      color: #09FBD3;
-      font-weight: 600;
-    }
-
-    .progress-wrapper {
-      width: 100%;
-      max-width: 260px;
-    }
-    .progress-track {
-      width: 100%;
-      height: 4px;
-      background: rgba(255, 255, 255, 0.08);
-      border-radius: 999px;
-      overflow: hidden;
-      position: relative;
-    }
-    .progress-beam {
-      position: absolute;
-      top: 0;
-      left: -60%;
-      width: 60%;
-      height: 100%;
-      background: linear-gradient(90deg, transparent, #09FBD3, #FE53BB, transparent);
-      border-radius: 999px;
-      animation: progress-slide 1.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
-    }
-    @keyframes progress-slide {
-      0%   { left: -60%; }
-      100% { left: 100%; }
-    }
-
-    .loading-status {
-      display: block;
-      font-size: 12px;
-      font-weight: 500;
-      color: rgba(255, 255, 255, 0.45);
-      letter-spacing: 0.5px;
-      margin-top: 12px;
-    }
-
-    /* Right Side: Glowing Profile Avatar matching ZoomAnimations */
-    .splash-right {
-      flex-shrink: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .avatar-wrapper {
-      position: relative;
-      width: 270px;
-      height: 270px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      animation: avatar-levitate 3.6s ease-in-out infinite alternate;
-      will-change: transform;
-    }
-    @keyframes avatar-levitate {
-      0%   { transform: translateY(-8px); }
-      100% { transform: translateY(8px); }
-    }
-
-    .avatar-glow {
-      position: absolute;
-      inset: -6px;
-      border-radius: 50%;
-      box-shadow:
-        0 0 35px rgba(9, 251, 211, 0.40),
-        0 0 60px rgba(254, 83, 187, 0.30);
-      pointer-events: none;
+    @keyframes splashIn {
+      from { opacity: 0; transform: translateY(14px) scale(0.97); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
     }
 
     .avatar-ring {
       position: relative;
-      width: 100%;
-      height: 100%;
-      border-radius: 50%;
-      padding: 4px;
-      background: linear-gradient(
-        135deg,
-        #FE53BB 10%,
-        rgba(254, 83, 187, 0.4) 40%,
-        rgba(9, 251, 211, 0.4) 70%,
-        #09FBD3 100%
-      );
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      width: 104px;
+      height: 104px;
+      padding: 3px;
+      border-radius: 28px;
+      background: linear-gradient(145deg, rgba(56, 189, 248, 0.55), rgba(148, 163, 184, 0.18));
+      box-shadow: 0 14px 36px rgba(2, 132, 199, 0.22);
+      margin-bottom: 22px;
     }
 
-    .avatar-inner {
+    .avatar-ring img {
       width: 100%;
       height: 100%;
-      border-radius: 50%;
-      background: #000000;
-      overflow: hidden;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .avatar-inner img {
-      width: 100%;
-      height: 100%;
-      border-radius: 50%;
+      border-radius: 25px;
       object-fit: cover;
       object-position: center top;
       display: block;
+      background: #0b1222;
     }
 
-    /* Mobile Responsive */
-    @media (max-width: 768px) {
-      .splash-container {
-        flex-direction: column-reverse;
-        gap: 28px;
-        padding: 32px 20px;
-        text-align: center;
-        width: 88%;
-      }
-      .splash-left {
-        align-items: center;
-        text-align: center;
-      }
-      .splash-name {
-        font-size: 26px;
-      }
-      .splash-role {
-        font-size: 13px;
-        margin-bottom: 20px;
-      }
-      .avatar-wrapper {
-        width: 190px;
-        height: 190px;
-      }
-      .progress-wrapper {
-        max-width: 200px;
-      }
+    .live-dot {
+      position: absolute;
+      right: -2px;
+      bottom: -2px;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #10b981;
+      border: 2.5px solid #091426;
+      box-shadow: 0 0 10px rgba(16, 185, 129, 0.65);
+    }
+
+    .kicker {
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: #38bdf8;
+      margin-bottom: 8px;
+    }
+
+    .name {
+      font-size: 26px;
+      font-weight: 700;
+      color: #f8fafc;
+      letter-spacing: -0.6px;
+      line-height: 1.2;
+      margin-bottom: 6px;
+    }
+
+    .role {
+      font-size: 13.5px;
+      color: #94a3b8;
+      line-height: 1.5;
+      margin-bottom: 26px;
+    }
+
+    .track {
+      width: 100%;
+      max-width: 220px;
+      height: 2.5px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.16);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .beam {
+      position: absolute;
+      inset: 0;
+      width: 48%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, transparent, #38bdf8, #818cf8, transparent);
+      animation: slide 1.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+    }
+
+    @keyframes slide {
+      0% { transform: translateX(-115%); }
+      100% { transform: translateX(235%); }
+    }
+
+    .status {
+      margin-top: 12px;
+      font-size: 11px;
+      font-weight: 500;
+      color: #64748b;
+      letter-spacing: 0.4px;
+    }
+
+    @media (max-width: 480px) {
+      .splash-shell { padding: 30px 24px 26px; }
+      .name { font-size: 22px; }
+      .avatar-ring { width: 92px; height: 92px; border-radius: 24px; }
+      .avatar-ring img { border-radius: 21px; }
     }
   </style>
 </head>
 <body>
   <div id="loading-screen">
-    <div class="bg-orb-tl"></div>
-    <div class="bg-orb-br"></div>
-
-    <div class="splash-particle" style="width: 3px; height: 3px; background: #09FBD3; top: 25%; left: 15%; animation-duration: 9s;"></div>
-    <div class="splash-particle" style="width: 2px; height: 2px; background: #FE53BB; top: 70%; left: 22%; animation-duration: 11s;"></div>
-    <div class="splash-particle" style="width: 4px; height: 4px; background: #09FBD3; top: 40%; right: 18%; animation-duration: 8s;"></div>
-    <div class="splash-particle" style="width: 2px; height: 2px; background: #FE53BB; top: 80%; right: 28%; animation-duration: 12s;"></div>
-
-    <div class="splash-container">
-      <div class="splash-left">
-        <div class="brand-pill">
-          <div class="brand-pill-dot"></div>
-          <span class="brand-pill-text">Welcome</span>
-        </div>
-        <h1 class="splash-name">Hammad Ramzan</h1>
-        <p class="splash-role">Specializing in <span>Flutter</span> &amp; Mobile Applications</p>
-        <div class="progress-wrapper">
-          <div class="progress-track">
-            <div class="progress-beam"></div>
-          </div>
-          <span class="loading-status">Loading portfolio...</span>
-        </div>
+    <div class="splash-shell">
+      <div class="avatar-ring">
+        <img src="profile.jpg" alt="Hammad Ramzan" />
+        <span class="live-dot" aria-hidden="true"></span>
       </div>
-
-      <div class="splash-right">
-        <div class="avatar-wrapper">
-          <div class="avatar-glow"></div>
-          <div class="avatar-ring">
-            <div class="avatar-inner">
-              <img src="profile.png"
-                   alt="Hammad Ramzan"
-                   onerror="this.src='assets/assets/imgs/IMG0107.png'; this.onerror=null;">
-            </div>
-          </div>
-        </div>
-      </div>
+      <span class="kicker">Mobile Systems Engineer</span>
+      <h1 class="name">Hammad Ramzan</h1>
+      <p class="role">Flutter · Android · iOS · Cloud Architecture</p>
+      <div class="track"><div class="beam"></div></div>
+      <span class="status">Loading portfolio...</span>
     </div>
   </div>
 
@@ -420,10 +236,10 @@ _flutter.buildConfig = {"engineRevision":"692136cb6582dbfc5af3fb33c2515a069f2f66
     _flutter.loader.load({
       onEntrypointLoaded: async function(engineInitializer) {
         const appRunner = await engineInitializer.initializeEngine();
-        // Remove splash with ZERO delay
         const loader = document.getElementById('loading-screen');
         if (loader) {
-          loader.remove();
+          loader.style.opacity = '0';
+          setTimeout(function() { loader.remove(); }, 280);
         }
         await appRunner.runApp();
       }

@@ -1,6 +1,6 @@
 [build]
   publish = "build/web"
-  command = "flutter build web --release --web-renderer auto --pwa-strategy=none"
+  command = "flutter build web --release --pwa-strategy=none"
 
 [[redirects]]
   from = "/*"
@@ -24,7 +24,6 @@
   for = "/canvaskit/*"
   [headers.values]
     Cache-Control = "public, max-age=31536000, immutable"
-    Content-Type = "application/wasm"
 
 [[headers]]
   for = "*.wasm"

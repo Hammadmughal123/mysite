@@ -23,7 +23,7 @@ List<ProjectUtils> projectUtils = [
     links: 'https://github.com/Hammadmughal123',
   ),
   ProjectUtils(
-    banners: 'assets/imgs/1.png',
+    banners: 'assets/imgs/1.jpeg',
     icons: 'assets/imgs/flutter.png',
     titles: 'Awesome CRM UI',
     description:

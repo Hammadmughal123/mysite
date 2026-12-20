@@ -1,40 +1,17 @@
 import 'package:flutter/material.dart';
-import 'package:mysite/app/sections/main/main_section.dart';
-import 'package:mysite/core/configs/configs.dart';
-import 'package:mysite/core/providers/drawer_provider.dart';
-import 'package:mysite/core/providers/scroll_provider.dart';
-import 'package:mysite/core/theme/cubit/theme_cubit.dart';
-import 'package:provider/provider.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:sizer/sizer.dart';
+import 'package:mysite/portfolio/portfolio_page.dart';
+import 'package:mysite/portfolio/theme/liquid_theme.dart';
 
 class MySite extends StatelessWidget {
   const MySite({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider<ThemeCubit>(
-      create: (_) => ThemeCubit(),
-      child: MultiProvider(
-        providers: [
-
-
-          
-          ChangeNotifierProvider(create: (_) => DrawerProvider()),
-          ChangeNotifierProvider(create: (_) => ScrollProvider()),
-        ],
-        child: BlocBuilder<ThemeCubit, ThemeState>(builder: (context, state) {
-          return Sizer(builder: (context, orientation, deviceType) {
-            return MaterialApp(
-              debugShowCheckedModeBanner: false,
-              title: 'Hammad Ramzan | Portfolio',
-              theme: AppTheme.themeData(state.isDarkThemeOn, context),
-              initialRoute: "/",
-              routes: {"/": (context) => const MainPage()},
-            );
-          });
-        }),
-      ),
+    return MaterialApp(
+      debugShowCheckedModeBanner: false,
+      title: 'Hammad Ramzan | Flutter & Mobile Developer',
+      theme: LiquidTheme.build(),
+      home: const PortfolioPage(),
     );
   }
 }
