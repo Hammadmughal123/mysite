@@ -49,9 +49,6 @@ flutter:
     - assets/imgs/
     - assets/cv.pdf
 
-  shaders:
-    - shaders/liquid_water.frag
-
   fonts:
     - family: Poppins
       fonts:

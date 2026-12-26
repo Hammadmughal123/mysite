@@ -10,29 +10,9 @@ import 'sections/hero_section.dart';
 import 'sections/projects_section.dart';
 import 'sections/services_section.dart';
 import 'theme/liquid_theme.dart';
+import 'widgets/cosmic_space_background.dart';
 import 'widgets/liquid_navbar.dart';
-import 'widgets/liquid_water_background.dart';
 import 'widgets/smooth_scroll_reveal.dart';
-
-/// Buoyant fluid scroll physics with gentle hydrodynamic glide.
-class _WaterScrollPhysics extends BouncingScrollPhysics {
-  const _WaterScrollPhysics({super.parent});
-
-  @override
-  _WaterScrollPhysics applyTo(ScrollPhysics? ancestor) {
-    return _WaterScrollPhysics(parent: buildParent(ancestor));
-  }
-
-  @override
-  double get dragStartDistanceMotionThreshold => 3.5;
-
-  @override
-  SpringDescription get spring => const SpringDescription(
-        mass: 1.15,
-        stiffness: 92.0,
-        damping: 17.0,
-      );
-}
 
 class PortfolioPage extends StatefulWidget {
   const PortfolioPage({super.key});
@@ -50,15 +30,17 @@ class _PortfolioPageState extends State<PortfolioPage> {
   final ValueNotifier<double> _scrollNorm = ValueNotifier<double>(0.0);
   final ValueNotifier<double> _scrollPixels = ValueNotifier<double>(0.0);
   final ValueNotifier<double> _scrollVelocity = ValueNotifier<double>(0.0);
-  final ValueNotifier<Offset> _rippleOrigin =
+  final ValueNotifier<Offset> _pulseOrigin =
       ValueNotifier<Offset>(const Offset(0.5, 0.5));
-  final ValueNotifier<int> _rippleTriggerCount = ValueNotifier<int>(0);
+  final ValueNotifier<int> _pulseTriggerCount = ValueNotifier<int>(0);
   final ValueNotifier<int> _activeNav = ValueNotifier<int>(0);
   final ValueNotifier<bool> _isScrolled = ValueNotifier<bool>(false);
+  final ValueNotifier<int> _visibilityTick = ValueNotifier<int>(0);
 
   double _lastScrollPx = 0.0;
-  DateTime _lastScrollTime = DateTime.now();
-  DateTime _lastNavCheck = DateTime.fromMillisecondsSinceEpoch(0);
+  final Stopwatch _scrollClock = Stopwatch()..start();
+  int _lastScrollUs = 0;
+  int _lastTickMs = 0;
   Timer? _scrollIdleTimer;
 
   late final List<GlobalKey> _sectionKeys = List.generate(
@@ -81,10 +63,11 @@ class _PortfolioPageState extends State<PortfolioPage> {
     _scrollNorm.dispose();
     _scrollPixels.dispose();
     _scrollVelocity.dispose();
-    _rippleOrigin.dispose();
-    _rippleTriggerCount.dispose();
+    _pulseOrigin.dispose();
+    _pulseTriggerCount.dispose();
     _activeNav.dispose();
     _isScrolled.dispose();
+    _visibilityTick.dispose();
     super.dispose();
   }
 
@@ -94,31 +77,36 @@ class _PortfolioPageState extends State<PortfolioPage> {
     final pixels = pos.pixels;
     final maxExtent = pos.maxScrollExtent <= 0 ? 1.0 : pos.maxScrollExtent;
 
-    final now = DateTime.now();
-    final dtSec =
-        (now.difference(_lastScrollTime).inMicroseconds / 1000000.0).clamp(0.008, 0.25);
+    final nowUs = _scrollClock.elapsedMicroseconds;
+    final dtSec = ((nowUs - _lastScrollUs) / 1000000.0).clamp(0.008, 0.25);
     final rawVel = ((pixels - _lastScrollPx) / dtSec) / 1600.0;
     _lastScrollPx = pixels;
-    _lastScrollTime = now;
+    _lastScrollUs = nowUs;
 
     _scrollPixels.value = pixels;
     _scrollNorm.value = (pixels / maxExtent).clamp(0.0, 1.0);
     _scrollVelocity.value = rawVel.clamp(-1.2, 1.2);
-    _isScrolled.value = pixels > 36;
+    final scrolledNow = pixels > 36;
+    if (_isScrolled.value != scrolledNow) {
+      _isScrolled.value = scrolledNow;
+    }
 
-    // Reset raw velocity cleanly when scrolling pauses so water wake glides to rest
+    // Single centralized scroll-idle settle timer for nav + desktop reveals
     _scrollIdleTimer?.cancel();
-    _scrollIdleTimer = Timer(const Duration(milliseconds: 90), () {
+    _scrollIdleTimer = Timer(const Duration(milliseconds: 110), () {
       if (mounted) {
         _scrollVelocity.value = 0.0;
         _updateActiveNav();
+        _visibilityTick.value = _visibilityTick.value + 1;
       }
     });
 
-    // Throttled active-section detection (~80ms) for zero scroll jank on mobile & web
-    if (now.difference(_lastNavCheck).inMilliseconds >= 80) {
-      _lastNavCheck = now;
+    // Single throttled tick (~85ms) drives active nav + all desktop scroll reveals
+    final nowMs = nowUs ~/ 1000;
+    if (nowMs - _lastTickMs >= 85) {
+      _lastTickMs = nowMs;
       _updateActiveNav();
+      _visibilityTick.value = _visibilityTick.value + 1;
     }
   }
 
@@ -144,13 +132,13 @@ class _PortfolioPageState extends State<PortfolioPage> {
     }
   }
 
-  void _triggerWaterRipple(Offset globalPosition, Size viewportSize) {
+  void _triggerGravityPulse(Offset globalPosition, Size viewportSize) {
     if (viewportSize.width <= 0 || viewportSize.height <= 0) return;
-    _rippleOrigin.value = Offset(
+    _pulseOrigin.value = Offset(
       (globalPosition.dx / viewportSize.width).clamp(0.0, 1.0),
       (globalPosition.dy / viewportSize.height).clamp(0.0, 1.0),
     );
-    _rippleTriggerCount.value = _rippleTriggerCount.value + 1;
+    _pulseTriggerCount.value = _pulseTriggerCount.value + 1;
   }
 
   void _scrollToSection(int index) {
@@ -202,7 +190,7 @@ class _PortfolioPageState extends State<PortfolioPage> {
       body: Listener(
         behavior: HitTestBehavior.translucent,
         onPointerDown: (event) =>
-            _triggerWaterRipple(event.position, viewportSize),
+            _triggerGravityPulse(event.position, viewportSize),
         child: MouseRegion(
           onHover: (event) {
             if (viewportSize.width > 0 && viewportSize.height > 0) {
@@ -214,27 +202,27 @@ class _PortfolioPageState extends State<PortfolioPage> {
           },
           child: PortfolioScrollScope(
             scrollPixels: _scrollPixels,
+            visibilityTick: _visibilityTick,
             child: Stack(
               children: [
-              // GPU Underwater Caustics, Sunbeams, Waves & Rising Bubbles
+              // Cached GPU Space Backdrop + Event-Driven Desktop Interactive FX
               Positioned.fill(
-                child: LiquidWaterBackground(
+                child: CosmicSpaceBackground(
                   pointerNormalized: _pointerNorm,
                   scrollNormalized: _scrollNorm,
                   scrollPixels: _scrollPixels,
                   scrollVelocity: _scrollVelocity,
-                  rippleOrigin: _rippleOrigin,
-                  rippleTriggerCount: _rippleTriggerCount,
+                  pulseOrigin: _pulseOrigin,
+                  pulseTriggerCount: _pulseTriggerCount,
                 ),
               ),
 
-              // Single high-FPS CustomScrollView with buoyant water scroll physics
+              // Native-crisp high-FPS CustomScrollView (tight cacheExtent for instant first paint)
               RepaintBoundary(
                 child: CustomScrollView(
                   controller: _scrollController,
-                  physics: const _WaterScrollPhysics(
-                    parent: AlwaysScrollableScrollPhysics(),
-                  ),
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  cacheExtent: viewportSize.width < 720 ? 150 : 280,
                   slivers: [
                     SliverToBoxAdapter(
                       child: KeyedSubtree(
@@ -253,7 +241,9 @@ class _PortfolioPageState extends State<PortfolioPage> {
                     SliverToBoxAdapter(
                       child: KeyedSubtree(
                         key: _sectionKeys[2],
-                        child: const ServicesSection(),
+                        child: ServicesSection(
+                          onDiscussService: () => _scrollToSection(6),
+                        ),
                       ),
                     ),
                     SliverToBoxAdapter(
@@ -283,15 +273,6 @@ class _PortfolioPageState extends State<PortfolioPage> {
                       ),
                     ),
                   ],
-                ),
-              ),
-
-              // Subtle foreground underwater bubbles & scroll caustic light wash
-              Positioned.fill(
-                child: LiquidWaterForegroundOverlay(
-                  pointerNormalized: _pointerNorm,
-                  scrollPixels: _scrollPixels,
-                  scrollVelocity: _scrollVelocity,
                 ),
               ),
 

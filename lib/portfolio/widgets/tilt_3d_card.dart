@@ -51,6 +51,20 @@ class _Tilt3DCardState extends State<Tilt3DCard> {
 
   @override
   Widget build(BuildContext context) {
+    // On mobile viewports skip 3D hover tilt wrappers for zero-overhead native scroll
+    if (MediaQuery.sizeOf(context).width < 720) {
+      final card = Container(
+        decoration: LiquidColors.glassCard(
+          radius: widget.borderRadius,
+          highlighted: widget.highlighted,
+        ),
+        padding: widget.padding,
+        child: widget.child,
+      );
+      if (widget.onTap == null) return card;
+      return GestureDetector(onTap: widget.onTap, child: card);
+    }
+
     return RepaintBoundary(
       child: LayoutBuilder(
         builder: (context, constraints) {
@@ -93,6 +107,7 @@ class _Tilt3DCardState extends State<Tilt3DCard> {
                     ),
                     child: ClipRRect(
                       borderRadius: BorderRadius.circular(widget.borderRadius),
+                      clipBehavior: Clip.hardEdge,
                       child: Stack(
                         children: [
                           // Dynamic cursor-following liquid specular highlight

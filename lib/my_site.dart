@@ -9,7 +9,7 @@ class MySite extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      title: 'Hammad Ramzan | Flutter & Mobile Developer',
+      title: 'Hammad Ramzan | Mobile App Developer (Flutter · Swift · Kotlin · Java)',
       theme: LiquidTheme.build(),
       home: const PortfolioPage(),
     );

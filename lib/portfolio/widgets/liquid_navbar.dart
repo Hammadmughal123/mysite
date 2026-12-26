@@ -116,7 +116,7 @@ class LiquidNavbar extends StatelessWidget {
                               ),
                             ),
                             const Text(
-                              'FLUTTER ARCHITECT',
+                              'MOBILE ARCHITECT',
                               style: TextStyle(
                                 fontSize: 9.5,
                                 fontWeight: FontWeight.w600,
@@ -367,7 +367,7 @@ class LiquidMobileDrawer extends StatelessWidget {
                           ),
                         ),
                         Text(
-                          'Flutter Developer',
+                          'Mobile Developer',
                           style: TextStyle(
                             fontSize: 12,
                             color: LiquidColors.cyan,

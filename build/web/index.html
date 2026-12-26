@@ -6,7 +6,7 @@
   <meta charset="UTF-8">
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <meta name="description" content="Hammad Ramzan — Flutter & Mobile Application Developer specializing in Android, iOS, Firebase, real-time apps, and GPU-accelerated UI.">
+  <meta name="description" content="Hammad Ramzan — Mobile Application Developer specializing in Flutter, Native iOS (Swift), Native Android (Kotlin & Java), Firebase, and real-time apps.">
   <meta name="theme-color" content="#030712">
 
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -17,9 +17,14 @@
   <link rel="apple-touch-icon" href="icons/Icon-192.png?v=2">
   <link rel="icon" type="image/png" href="favicon.png?v=2"/>
 
-  <title>Hammad Ramzan | Flutter &amp; Mobile Developer</title>
+  <title>Hammad Ramzan | Mobile App Developer (Flutter · Swift · Kotlin · Java)</title>
   <link rel="manifest" href="manifest.json">
+
+  <!-- Instant CDN connection for Chromium CanvasKit + high-priority app bundle preload -->
+  <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+  <link rel="dns-prefetch" href="https://www.gstatic.com">
   <link rel="preload" href="profile.jpg" as="image" fetchpriority="high">
+  <link rel="preload" href="main.dart.js" as="script" fetchpriority="high">
 
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-font-smoothing: antialiased; }
@@ -46,51 +51,46 @@
       align-items: center;
       padding: 24px;
       background:
-        radial-gradient(680px circle at 50% 34%, rgba(14, 165, 233, 0.11), transparent 65%),
-        radial-gradient(520px circle at 82% 82%, rgba(56, 189, 248, 0.06), transparent 60%),
+        radial-gradient(640px circle at 68% 28%, rgba(37, 99, 235, 0.14), transparent 62%),
         #030712;
       z-index: 999999;
       overflow: hidden;
-      transition: opacity 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+      opacity: 1;
+      transition: opacity 0.22s ease-out;
+    }
+
+    #loading-screen.fade-out {
+      opacity: 0;
+      pointer-events: none;
     }
 
     .splash-shell {
       width: 100%;
-      max-width: 440px;
-      padding: 36px 34px 32px;
-      border-radius: 24px;
-      background: linear-gradient(160deg, rgba(13, 25, 43, 0.88), rgba(6, 13, 25, 0.92));
+      max-width: 400px;
+      padding: 32px 28px 26px;
+      border-radius: 18px;
+      background: rgba(8, 15, 29, 0.94);
       border: 1px solid rgba(148, 163, 184, 0.16);
-      box-shadow:
-        0 30px 90px rgba(0, 0, 0, 0.65),
-        inset 0 1px 0 rgba(255, 255, 255, 0.06);
       display: flex;
       flex-direction: column;
       align-items: center;
       text-align: center;
-      animation: splashIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
-    }
-
-    @keyframes splashIn {
-      from { opacity: 0; transform: translateY(14px) scale(0.97); }
-      to   { opacity: 1; transform: translateY(0) scale(1); }
     }
 
     .avatar-ring {
       position: relative;
-      width: 104px;
-      height: 104px;
-      padding: 3px;
-      border-radius: 28px;
+      width: 92px;
+      height: 92px;
+      padding: 2.5px;
+      border-radius: 22px;
       background: linear-gradient(145deg, rgba(56, 189, 248, 0.55), rgba(148, 163, 184, 0.18));
-      box-shadow: 0 14px 36px rgba(2, 132, 199, 0.22);
-      margin-bottom: 22px;
+      margin-bottom: 18px;
     }
 
     .avatar-ring img {
       width: 100%;
       height: 100%;
-      border-radius: 25px;
+      border-radius: 19.5px;
       object-fit: cover;
       object-position: center top;
       display: block;
@@ -101,43 +101,42 @@
       position: absolute;
       right: -2px;
       bottom: -2px;
-      width: 14px;
-      height: 14px;
+      width: 12px;
+      height: 12px;
       border-radius: 50%;
       background: #10b981;
-      border: 2.5px solid #091426;
-      box-shadow: 0 0 10px rgba(16, 185, 129, 0.65);
+      border: 2.5px solid #080f1d;
     }
 
     .kicker {
-      font-size: 10.5px;
+      font-size: 10px;
       font-weight: 600;
       letter-spacing: 2px;
       text-transform: uppercase;
       color: #38bdf8;
-      margin-bottom: 8px;
+      margin-bottom: 6px;
     }
 
     .name {
-      font-size: 26px;
+      font-size: 23px;
       font-weight: 700;
       color: #f8fafc;
       letter-spacing: -0.6px;
       line-height: 1.2;
-      margin-bottom: 6px;
+      margin-bottom: 5px;
     }
 
     .role {
-      font-size: 13.5px;
+      font-size: 13px;
       color: #94a3b8;
       line-height: 1.5;
-      margin-bottom: 26px;
+      margin-bottom: 22px;
     }
 
     .track {
       width: 100%;
-      max-width: 220px;
-      height: 2.5px;
+      max-width: 190px;
+      height: 2px;
       border-radius: 999px;
       background: rgba(148, 163, 184, 0.16);
       overflow: hidden;
@@ -150,7 +149,7 @@
       width: 48%;
       border-radius: 999px;
       background: linear-gradient(90deg, transparent, #38bdf8, #818cf8, transparent);
-      animation: slide 1.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+      animation: slide 1.0s linear infinite;
     }
 
     @keyframes slide {
@@ -159,18 +158,17 @@
     }
 
     .status {
-      margin-top: 12px;
+      margin-top: 10px;
       font-size: 11px;
       font-weight: 500;
       color: #64748b;
-      letter-spacing: 0.4px;
     }
 
     @media (max-width: 480px) {
-      .splash-shell { padding: 30px 24px 26px; }
-      .name { font-size: 22px; }
-      .avatar-ring { width: 92px; height: 92px; border-radius: 24px; }
-      .avatar-ring img { border-radius: 21px; }
+      .splash-shell { padding: 26px 20px 22px; }
+      .name { font-size: 20px; }
+      .avatar-ring { width: 82px; height: 82px; border-radius: 18px; }
+      .avatar-ring img { border-radius: 15.5px; }
     }
   </style>
 </head>
@@ -178,14 +176,14 @@
   <div id="loading-screen">
     <div class="splash-shell">
       <div class="avatar-ring">
-        <img src="profile.jpg" alt="Hammad Ramzan" />
+        <img src="profile.jpg" alt="Hammad Ramzan" width="92" height="92" decoding="async" />
         <span class="live-dot" aria-hidden="true"></span>
       </div>
       <span class="kicker">Mobile Systems Engineer</span>
       <h1 class="name">Hammad Ramzan</h1>
-      <p class="role">Flutter · Android · iOS · Cloud Architecture</p>
+      <p class="role">Flutter · Swift (iOS) · Kotlin &amp; Java (Android) · Cloud</p>
       <div class="track"><div class="beam"></div></div>
-      <span class="status">Loading portfolio...</span>
+      <span class="status" id="splash-status">Loading portfolio...</span>
     </div>
   </div>
 
@@ -233,17 +231,34 @@ addEventListener("message", eventListener);
 _flutter.buildConfig = {"engineRevision":"692136cb6582dbfc5af3fb33c2515a069f2f66d0","wasmHashes":{"wimp.wasm":"e924eaafd801d41e017d178f3fd5cf8a417f641fe35c9ed34a4e1d7582283e0c","webparagraph/canvaskit.wasm":"0ce1b05082efdc8529550e8a01f6ff0593972d55525035010e26f5600aa9f254","skwasm.wasm":"e540fd5e8303b7b68ec2718cb49e9c421f8ade3075b15e02a7059a62654df9a1","chromium/canvaskit.wasm":"ae8ff1d858140f7b1300ced3fa89fb8c9dce0a400a0f4f1e11f6dcfb3315fdcf","canvaskit.wasm":"fbed517a43e82452404446683f00f2e876d835aed84410695759e67b6bb01cd3","skwasm_heavy.wasm":"565f5cc1cca6ab120f11934b105f01fec4b58b480c82e0889dca93af8e6f8635"},"builds":[{"compileTarget":"dart2js","renderer":"canvaskit","mainJsPath":"main.dart.js"},{}]};
 
 
-    _flutter.loader.load({
-      onEntrypointLoaded: async function(engineInitializer) {
-        const appRunner = await engineInitializer.initializeEngine();
-        const loader = document.getElementById('loading-screen');
-        if (loader) {
-          loader.style.opacity = '0';
-          setTimeout(function() { loader.remove(); }, 280);
-        }
-        await appRunner.runApp();
+    (function () {
+      var dismissed = false;
+      function dismissSplash() {
+        if (dismissed) return;
+        dismissed = true;
+        var loader = document.getElementById('loading-screen');
+        if (!loader) return;
+        loader.classList.add('fade-out');
+        setTimeout(function () {
+          if (loader && loader.parentNode) loader.remove();
+        }, 240);
       }
-    });
+
+      window.addEventListener('flutter-first-frame', function () {
+        requestAnimationFrame(dismissSplash);
+      }, { once: true });
+
+      _flutter.loader.load({
+        onEntrypointLoaded: async function (engineInitializer) {
+          var status = document.getElementById('splash-status');
+          if (status) status.textContent = 'Starting engine...';
+          var appRunner = await engineInitializer.initializeEngine();
+          if (status) status.textContent = 'Opening portfolio...';
+          await appRunner.runApp();
+          setTimeout(dismissSplash, 700);
+        }
+      });
+    })();
   </script>
 </body>
 </html>

@@ -19,35 +19,51 @@ class EducationEntry {
 
 class ServiceData {
   final String indexLabel;
+  final String shortLabel;
   final String title;
   final String subtitle;
   final String description;
+  final List<String> deliverables;
   final List<String> tools;
+  final String metricValue;
+  final String metricLabel;
   final IconData icon;
   final List<Color> accent;
 
   const ServiceData({
     required this.indexLabel,
+    required this.shortLabel,
     required this.title,
     required this.subtitle,
     required this.description,
+    required this.deliverables,
     required this.tools,
+    required this.metricValue,
+    required this.metricLabel,
     required this.icon,
     required this.accent,
   });
 }
 
 class ExpertiseData {
+  final String indexLabel;
+  final String category;
+  final String badge;
   final String title;
   final String description;
   final List<String> technologies;
   final IconData icon;
+  final Color accent;
 
   const ExpertiseData({
+    required this.indexLabel,
+    required this.category,
+    required this.badge,
     required this.title,
     required this.description,
     required this.technologies,
     required this.icon,
+    required this.accent,
   });
 }
 
@@ -73,6 +89,16 @@ class ExperienceData {
   });
 }
 
+class ProjectFeatureGroup {
+  final String heading;
+  final List<String> bullets;
+
+  const ProjectFeatureGroup({
+    required this.heading,
+    required this.bullets,
+  });
+}
+
 class ProjectData {
   final String title;
   final String category;
@@ -81,6 +107,9 @@ class ProjectData {
   final List<String> highlights;
   final List<String> tech;
   final String imageAsset;
+  final String? iconAsset;
+  final List<String> galleryAssets;
+  final List<ProjectFeatureGroup> featureGroups;
   final String githubUrl;
 
   const ProjectData({
@@ -91,6 +120,9 @@ class ProjectData {
     required this.highlights,
     required this.tech,
     required this.imageAsset,
+    this.iconAsset,
+    this.galleryAssets = const [],
+    this.featureGroups = const [],
     required this.githubUrl,
   });
 }
@@ -101,23 +133,25 @@ class PortfolioData {
   static const String name = 'Hammad Ramzan';
   static const String brandTag = 'Hammad.dev';
   static const String location = 'Lahore, Pakistan';
-  static const String availability = 'Available for Flutter & Mobile Projects';
+  static const String availability =
+      'Available for Mobile & Cross-Platform Projects';
 
   static const String heroPortrait = 'assets/imgs/hammad-hero.jpeg';
   static const String studioPortrait = 'assets/imgs/hammad-studio.jpeg';
 
   static const List<String> roles = [
-    'Flutter Mobile Architect',
-    'Cross-Platform App Engineer',
+    'Mobile Systems Architect',
+    'Flutter & Dart Specialist',
+    'Native iOS Engineer (Swift)',
+    'Native Android Engineer (Kotlin · Java)',
     'Firebase & Cloud Integrator',
-    'High-Performance Web Developer',
   ];
 
   static const String heroSummary =
-      'Skilled Flutter developer with 3+ years of production experience building ultra-smooth Android, iOS, and web apps powered by clean architecture, real-time cloud backends, and native-grade 60fps UI.';
+      'Mobile engineer with 3+ years of production experience building ultra-smooth cross-platform apps in Flutter and native apps in Swift (iOS), Kotlin & Java (Android) — engineered with clean architecture and real-time cloud backends.';
 
   static const String aboutBio =
-      'I engineer scalable cross-platform mobile applications with Dart, Flutter, GetX, Riverpod, and cloud ecosystems like Firebase & Supabase. From real-time video/voice communication and live GPS tracking to Stripe payments and Play Store / App Store launches, I focus on performance, maintainability, and standout product design.';
+      'I engineer scalable mobile applications across Flutter (Dart), Native iOS (Swift & SwiftUI), and Native Android (Kotlin & Java) with GetX, Riverpod, Firebase, and Supabase. From real-time video/voice calling and live GPS tracking to Stripe payments and Play Store / App Store launches, I focus on 60fps performance and standout product design.';
 
   static const String email = 'hammadramzan2068@gmail.com';
   static const String emailUrl = 'mailto:hammadramzan2068@gmail.com';
@@ -131,10 +165,10 @@ class PortfolioData {
   static const String instagramUrl = 'https://www.instagram.com/hammadramzan20/';
 
   static const List<StatMetric> stats = [
-    StatMetric(value: '3+', label: 'Years Experience'),
+    StatMetric(value: '3+', label: 'Years Exp.'),
     StatMetric(value: '15+', label: 'Apps Shipped'),
+    StatMetric(value: '4', label: 'Mobile Stacks'),
     StatMetric(value: '60fps', label: 'Native Feel'),
-    StatMetric(value: '2', label: 'Stores Deployed'),
   ];
 
   static const List<EducationEntry> education = [
@@ -153,6 +187,16 @@ class PortfolioData {
   static const List<String> techMarquee = [
     'Flutter',
     'Dart',
+    'Swift',
+    'SwiftUI',
+    'Kotlin',
+    'Java',
+    'Jetpack Compose',
+    'Google AdMob',
+    'Meta Ads',
+    'Play Billing',
+    'StoreKit',
+    'RevenueCat',
     'Firebase',
     'Supabase',
     'GetX',
@@ -174,41 +218,73 @@ class PortfolioData {
   static const List<ServiceData> services = [
     ServiceData(
       indexLabel: '01',
+      shortLabel: 'Android',
       title: 'Android App Development',
-      subtitle: 'PLAY STORE PRODUCTION APPS',
+      subtitle: 'KOTLIN · JAVA · FLUTTER',
       description:
-          'High-performance Android applications crafted with Flutter and native bridges, engineered for smooth animations, offline reliability, and Play Store release readiness.',
-      tools: ['Flutter', 'Dart', 'Native Android', 'Play Console'],
+          'High-performance native Android apps in Kotlin & Java as well as cross-platform Flutter builds — engineered for 60fps UX, offline reliability, and Play Store production releases.',
+      deliverables: [
+        'Native Kotlin / Java (Jetpack & MVVM) or modular Flutter architecture',
+        'Background services, hardware sensors, custom SDKs & platform bridges',
+        'Signed AAB pipelines, ProGuard optimization & Play Console release',
+      ],
+      tools: ['Kotlin', 'Java', 'Flutter', 'Play Console'],
+      metricValue: '99.8%',
+      metricLabel: 'Crash-Free Sessions',
       icon: Icons.android_rounded,
       accent: [Color(0xFF22D3EE), Color(0xFF3B82F6)],
     ),
     ServiceData(
       indexLabel: '02',
+      shortLabel: 'iOS',
       title: 'iOS App Development',
-      subtitle: 'APP STORE READY EXPERIENCES',
+      subtitle: 'SWIFT · SWIFTUI · FLUTTER',
       description:
-          'Pixel-accurate iOS apps adhering to Apple Human Interface standards, complete with Apple Pay, Push Notifications, deep links, and App Store Connect deployment.',
-      tools: ['Flutter', 'Cupertino UI', 'Apple Pay', 'TestFlight'],
+          'Pixel-accurate native iOS apps in Swift & SwiftUI alongside Flutter builds adhering to Apple HIG, complete with Apple Pay, APNs Push, Universal Links, and App Store deployment.',
+      deliverables: [
+        'Native Swift / SwiftUI or Cupertino Flutter UI with Apple HIG polish',
+        'Apple Pay, Sign in with Apple, Universal Links & APNs setup',
+        'TestFlight beta tracks, provisioning & App Store review compliance',
+      ],
+      tools: ['Swift', 'SwiftUI', 'Flutter', 'TestFlight'],
+      metricValue: '60fps',
+      metricLabel: 'Native Metal Render',
       icon: Icons.phone_iphone_rounded,
       accent: [Color(0xFF818CF8), Color(0xFF8B5CF6)],
     ),
     ServiceData(
       indexLabel: '03',
+      shortLabel: 'Cloud & API',
       title: 'Backend & Cloud Integration',
       subtitle: 'REAL-TIME SCALABLE APIS',
       description:
           'End-to-end cloud architecture with Firebase, Supabase, Node.js, and RESTful APIs covering auth, real-time databases, cloud functions, storage, and notifications.',
+      deliverables: [
+        'Role-based OAuth / JWT authentication & row-level security',
+        'Real-time WebSockets, Firestore sync & offline-first caching',
+        'Stripe / payment webhooks, FCM push routing & cloud functions',
+      ],
       tools: ['Firebase', 'Supabase', 'REST API', 'Socket.io'],
+      metricValue: '<35ms',
+      metricLabel: 'Realtime Sync Latency',
       icon: Icons.cloud_done_rounded,
       accent: [Color(0xFF2DD4BF), Color(0xFF06B6D4)],
     ),
     ServiceData(
       indexLabel: '04',
+      shortLabel: 'Modern Web',
       title: 'Modern Web Development',
       subtitle: 'FAST INTERACTIVE WEB APPS',
       description:
           'Responsive, GPU-accelerated web dashboards, admin panels, and interactive portals designed to pair seamlessly with your mobile ecosystem.',
+      deliverables: [
+        'Responsive desktop-to-mobile admin dashboards & SaaS portals',
+        'Custom GLSL GPU shaders, micro-interactions & sub-second UX',
+        'SEO-clean routing, CDN edge deployment & shared API contracts',
+      ],
       tools: ['Flutter Web', 'GPU Shaders', 'Responsive UI', 'REST API'],
+      metricValue: '100%',
+      metricLabel: 'Responsive Breakpoints',
       icon: Icons.language_rounded,
       accent: [Color(0xFF38BDF8), Color(0xFF6366F1)],
     ),
@@ -216,60 +292,84 @@ class PortfolioData {
 
   static const List<ExpertiseData> expertise = [
     ExpertiseData(
+      indexLabel: '01',
+      category: 'Monetization',
+      badge: 'AD REVENUE',
+      title: 'Ads & App Monetization',
+      description:
+          'High-eCPM monetization pipelines with Google AdMob and Meta Audience Network — native, banner, interstitial, rewarded ads & waterfall mediation.',
+      technologies: ['Google AdMob', 'Meta Ads', 'Mediation', 'Rewarded Ads'],
+      icon: Icons.monetization_on_rounded,
+      accent: Color(0xFF34D399),
+    ),
+    ExpertiseData(
+      indexLabel: '02',
+      category: 'Monetization',
+      badge: 'IAP & PAY',
+      title: 'In-App Purchases & Payments',
+      description:
+          'Native Android Google Play Billing & iOS StoreKit subscriptions, consumables, receipt validation, RevenueCat paywalls, plus Stripe & Apple Pay.',
+      technologies: ['Play Billing', 'iOS StoreKit', 'RevenueCat', 'Stripe'],
+      icon: Icons.workspace_premium_rounded,
+      accent: Color(0xFFFBBF24),
+    ),
+    ExpertiseData(
+      indexLabel: '03',
+      category: 'Core & Native',
+      badge: 'ARCHITECTURE',
+      title: 'Native & Flutter Architecture',
+      description:
+          'Modular clean architecture across Flutter, Swift (iOS), and Kotlin / Java (Android) with predictable state layers and long-term maintainability.',
+      technologies: ['Flutter', 'Swift · Kotlin', 'Riverpod', 'BLoC · GetX'],
+      icon: Icons.architecture_rounded,
+      accent: Color(0xFF22D3EE),
+    ),
+    ExpertiseData(
+      indexLabel: '04',
+      category: 'Cloud & Live',
+      badge: 'LOW LATENCY',
       title: 'Real-Time Communication',
       description:
-          'Low-latency HD video calling, voice rooms, live streaming, and instant messaging built for high concurrency.',
+          'Low-latency HD video calling, voice rooms, live streaming, and instant WebSocket messaging engineered for high-concurrency mobile apps.',
       technologies: ['ZegoCloud', 'Agora', 'WebRTC', 'Socket.io'],
       icon: Icons.video_call_rounded,
+      accent: Color(0xFF38BDF8),
     ),
     ExpertiseData(
+      indexLabel: '05',
+      category: 'Cloud & Live',
+      badge: 'CLOUD SYNC',
       title: 'Cloud & Backend Sync',
       description:
-          'Scalable cloud databases, secure OAuth authentication, offline caching, and clean RESTful service layers.',
+          'Scalable cloud databases, secure OAuth / JWT authentication, offline-first caching, cloud functions, and clean RESTful service layers.',
       technologies: ['Firebase', 'Supabase', 'AWS', 'REST APIs'],
       icon: Icons.cloud_sync_rounded,
+      accent: Color(0xFF818CF8),
     ),
     ExpertiseData(
-      title: 'Location & Navigation',
+      indexLabel: '06',
+      category: 'Core & Native',
+      badge: 'GEO & PUSH',
+      title: 'Maps, Tracking & Smart Push',
       description:
-          'Live GPS courier & ride tracking, custom map markers, route polylines, and geofencing for mobility platforms.',
-      technologies: ['Google Maps', 'Live Tracking', 'Geofencing'],
+          'Live GPS courier & ride tracking, custom map markers, geofencing, plus targeted FCM / OneSignal rich push alerts & deep-link engagement.',
+      technologies: ['Google Maps', 'Geofencing', 'FCM', 'OneSignal'],
       icon: Icons.location_on_rounded,
-    ),
-    ExpertiseData(
-      title: 'Smart Notifications',
-      description:
-          'Targeted push notifications, rich media alerts, scheduled local reminders, and deep-linked user re-engagement.',
-      technologies: ['FCM', 'OneSignal', 'Local Notifications'],
-      icon: Icons.notifications_active_rounded,
-    ),
-    ExpertiseData(
-      title: 'Payment Gateways',
-      description:
-          'PCI-compliant checkout flows, in-app subscriptions, digital wallets, and multi-currency gateway integrations.',
-      technologies: ['Stripe', 'PayPal', 'Razorpay', 'Apple Pay'],
-      icon: Icons.payment_rounded,
-    ),
-    ExpertiseData(
-      title: 'Architecture & State',
-      description:
-          'Modular clean architecture with predictable state management, automated debugging, and long-term maintainability.',
-      technologies: ['GetX', 'Riverpod', 'BLoC', 'Provider'],
-      icon: Icons.architecture_rounded,
+      accent: Color(0xFFA78BFA),
     ),
   ];
 
   static const List<ExperienceData> experience = [
     ExperienceData(
       company: 'Digixvalley Software House',
-      position: 'Flutter Developer',
+      position: 'Mobile Application Developer (Flutter · Native)',
       duration: 'April 2024 – Present',
       location: 'Lahore, Pakistan',
       type: 'Full-Time',
       current: true,
       description:
-          'Architecting and scaling multiple production cross-platform mobile apps in Flutter alongside native mobile integrations. Partnering with product designers and backend engineers to ship high-throughput, crash-free releases across Play Store and App Store.',
-      technologies: ['Flutter', 'Dart', 'Firebase', 'GetX', 'Riverpod', 'REST APIs', 'Git'],
+          'Architecting and scaling production cross-platform Flutter apps alongside native iOS (Swift) and native Android (Kotlin & Java) modules. Partnering with designers and backend teams to ship crash-free releases across Play Store and App Store.',
+      technologies: ['Flutter', 'Swift', 'Kotlin', 'Java', 'Firebase', 'Riverpod', 'REST APIs'],
     ),
     ExperienceData(
       company: 'Funzsoft Software House',
@@ -286,12 +386,62 @@ class PortfolioData {
       position: 'Junior Flutter Developer',
       duration: 'February 2023 – July 2023',
       location: 'Hafizabad, Pakistan',
-      type: 'Internship → Full-Time',
+      type: 'Internship to Full-Time',
       description:
           'Began as a Flutter intern mastering mobile engineering fundamentals, then transitioned into a Junior Developer role building new app modules, resolving production defects, and collaborating in agile sprints.',
       technologies: ['Flutter', 'Dart', 'Debugging', 'Git', 'Team Collaboration'],
     ),
   ];
+
+  static const ProjectData flagshipProject = ProjectData(
+    title: 'Qalb-e-Huda',
+    category: 'Latest Flagship App',
+    tagline: 'Heart of Guidance · Offline-First Quran, Hadith & Masnoon Duas Companion',
+    description:
+        'Qalb-e-Huda (Heart of Guidance) is a calm, offline-first Islamic companion designed for daily Quran recitation, authentic Hadith study, and Masnoon Duas — crafted with zero clutter and soothing Light & Night Dark reading modes.',
+    highlights: [
+      'Book-style 114 Surahs & 30 Juz Mushaf with RTL page flip, pinch-zoom, IndoPak & Uthmani scripts',
+      'Full-Surah & Ayah-by-Ayah audio from 6 renowned Qaris + Urdu & English Tafsir Ibn Kathir',
+      '7 Authentic Hadith books (Bukhari, Muslim, Abu Dawud, Tirmidhi, Nasa\'i, Ibn Majah, Muwatta) — full offline search',
+      'Categorized Masnoon Duas, global cross-app search & optional Email / Google Sign-In',
+    ],
+    tech: ['Flutter', 'Offline-First DB', '6 Qaris Audio', 'Tafsir & Search', 'Firebase Auth'],
+    imageAsset: 'assets/imgs/qalb_home.jpg',
+    iconAsset: 'assets/imgs/qalb_icon.jpg',
+    galleryAssets: [
+      'assets/imgs/qalb_home.jpg',
+      'assets/imgs/qalb_hadith.jpg',
+      'assets/imgs/qalb_duas.jpg',
+    ],
+    featureGroups: [
+      ProjectFeatureGroup(
+        heading: 'HOLY QURAN — BOOK-STYLE MUSHAF & AUDIO',
+        bullets: [
+          'Read all 114 Surahs and 30 Juz (Paras) like a real Mushaf with smooth right-to-left page flipping and pinch-to-zoom.',
+          'Tap any Ayah for Urdu & English translations, Tafsir Ibn Kathir (Urdu & English), instant verse copy, or bookmarks.',
+          'Full-Surah and Ayah-by-Ayah recitations from 6 renowned Qaris (Alafasy, Abdul Basit, Maher Al Muaiqly, Al-Shuraim, Al-Husary, As-Sudais).',
+          'Switch between IndoPak and Uthmani scripts with adjustable Arabic/Urdu font sizes and automatic Last Read resume.',
+        ],
+      ),
+      ProjectFeatureGroup(
+        heading: 'AUTHENTIC HADITH COLLECTIONS',
+        bullets: [
+          'Major authentic collections: Sahih al-Bukhari, Sahih Muslim, Sunan Abi Dawud, Jami at-Tirmidhi, Sunan an-Nasa\'i, Sunan Ibn Majah, and Muwatta Malik.',
+          'One-time book download for fast offline reading in Arabic, Urdu, and English.',
+          'Instant offline search by topic, keyword, or Hadith number, plus dedicated Hadith Bookmarks.',
+        ],
+      ),
+      ProjectFeatureGroup(
+        heading: 'DAILY DUAS, ADHKAR & PEACEFUL UX',
+        bullets: [
+          'Categorized authentic Duas for Morning & Evening, Prayer, Daily Routine, Travel, Forgiveness, and Healing & Protection.',
+          'Arabic text with Urdu & English translations, references, 1-tap copy, and saved Dua Bookmarks.',
+          'Light Mode and soothing Night Reading Dark Mode, fast global search, and core features usable freely without mandatory login (optional Email or Google Sign-In).',
+        ],
+      ),
+    ],
+    githubUrl: 'https://github.com/Hammadmughal123',
+  );
 
   static const List<ProjectData> projects = [
     ProjectData(

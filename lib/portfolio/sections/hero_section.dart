@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:math' as math;
+import 'dart:ui' show FontFeature;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:mysite/app/utils/cv/download_cv.dart';
@@ -18,15 +19,22 @@ class HeroSection extends StatefulWidget {
   State<HeroSection> createState() => _HeroSectionState();
 }
 
-class _HeroSectionState extends State<HeroSection>
-    with SingleTickerProviderStateMixin {
+class _HeroSectionState extends State<HeroSection> {
   int _roleIndex = 0;
   Timer? _roleTimer;
+
+  static const List<_StackPill> _coreStacks = [
+    _StackPill('Flutter', LiquidColors.cyan),
+    _StackPill('Swift · iOS', Color(0xFFFB923C)),
+    _StackPill('Kotlin', Color(0xFFA78BFA)),
+    _StackPill('Java · Android', Color(0xFF38BDF8)),
+    _StackPill('Firebase', LiquidColors.emerald),
+  ];
 
   @override
   void initState() {
     super.initState();
-    _roleTimer = Timer.periodic(const Duration(milliseconds: 3200), (_) {
+    _roleTimer = Timer.periodic(const Duration(milliseconds: 3000), (_) {
       if (mounted) {
         setState(() {
           _roleIndex = (_roleIndex + 1) % PortfolioData.roles.length;
@@ -56,14 +64,14 @@ class _HeroSectionState extends State<HeroSection>
       width: double.infinity,
       constraints: BoxConstraints(
         minHeight: isDesktop
-            ? (MediaQuery.sizeOf(context).height).clamp(720.0, 960.0)
+            ? (MediaQuery.sizeOf(context).height).clamp(720.0, 940.0)
             : 0,
       ),
       padding: EdgeInsets.fromLTRB(
         hPad,
-        isDesktop ? 132 : 112,
+        isDesktop ? 124 : 104,
         hPad,
-        isDesktop ? 72 : 56,
+        isDesktop ? 68 : 48,
       ),
       child: Center(
         child: ConstrainedBox(
@@ -80,11 +88,10 @@ class _HeroSectionState extends State<HeroSection>
                         child: SmoothScrollReveal(
                           direction: RevealDirection.right,
                           animateOnMount: true,
-                          distance: 56,
-                          initialScale: 0.94,
-                          delay: Duration(milliseconds: 140),
-                          duration: Duration(milliseconds: 850),
-                          curve: Curves.easeOutQuart,
+                          animateOnMobile: true,
+                          distance: 34,
+                          delay: Duration(milliseconds: 100),
+                          duration: Duration(milliseconds: 520),
                           child: _Floating3DPortraitStage(),
                         ),
                       ),
@@ -96,17 +103,15 @@ class _HeroSectionState extends State<HeroSection>
                   children: [
                     const Center(
                       child: SmoothScrollReveal(
-                        direction: RevealDirection.right,
+                        direction: RevealDirection.bottom,
                         animateOnMount: true,
-                        distance: 44,
-                        initialScale: 0.95,
-                        delay: Duration(milliseconds: 100),
-                        duration: Duration(milliseconds: 800),
-                        curve: Curves.easeOutQuart,
+                        animateOnMobile: true,
+                        distance: 26,
+                        duration: Duration(milliseconds: 500),
                         child: _Floating3DPortraitStage(),
                       ),
                     ),
-                    const SizedBox(height: 40),
+                    const SizedBox(height: 36),
                     _buildCopyColumn(isMobile),
                   ],
                 ),
@@ -116,54 +121,48 @@ class _HeroSectionState extends State<HeroSection>
   }
 
   Widget _buildCopyColumn(bool isMobile) {
-    final headlineSize = isMobile ? 38.0 : 62.0;
+    final headlineSize = isMobile ? 36.0 : 60.0;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
-        // Live availability badge
+        // Live availability telemetry pill
         SmoothScrollReveal(
           direction: RevealDirection.left,
           animateOnMount: true,
-          distance: 36,
-          delay: const Duration(milliseconds: 60),
-          duration: const Duration(milliseconds: 650),
+          distance: 26,
+          delay: const Duration(milliseconds: 40),
+          duration: const Duration(milliseconds: 460),
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(999),
-              color: LiquidColors.cyan.withValues(alpha: 0.08),
+              color: const Color(0xCC061020),
               border: Border.all(
-                color: LiquidColors.cyan.withValues(alpha: 0.30),
+                color: LiquidColors.cyan.withValues(alpha: 0.32),
               ),
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
                 Container(
-                  width: 8,
-                  height: 8,
-                  decoration: BoxDecoration(
+                  width: 7,
+                  height: 7,
+                  decoration: const BoxDecoration(
                     shape: BoxShape.circle,
                     color: LiquidColors.emerald,
-                    boxShadow: [
-                      BoxShadow(
-                        color: LiquidColors.emerald.withValues(alpha: 0.7),
-                        blurRadius: 10,
-                      ),
-                    ],
                   ),
                 ),
-                const SizedBox(width: 10),
+                const SizedBox(width: 9),
                 const Flexible(
                   child: Text(
                     PortfolioData.availability,
                     style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w500,
-                      color: Color(0xFFA5F3FC),
-                      letterSpacing: 0.3,
+                      color: Color(0xFFCFFAFE),
+                      letterSpacing: 0.25,
                     ),
                   ),
                 ),
@@ -171,16 +170,15 @@ class _HeroSectionState extends State<HeroSection>
             ),
           ),
         ),
-        const SizedBox(height: 24),
+        const SizedBox(height: 22),
 
-        // Display Headline
+        // Monumental Display Headline
         SmoothScrollReveal(
           direction: RevealDirection.left,
           animateOnMount: true,
-          distance: 48,
-          delay: const Duration(milliseconds: 140),
-          duration: const Duration(milliseconds: 750),
-          curve: Curves.easeOutQuart,
+          distance: 32,
+          delay: const Duration(milliseconds: 90),
+          duration: const Duration(milliseconds: 500),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
@@ -190,8 +188,8 @@ class _HeroSectionState extends State<HeroSection>
                 style: TextStyle(
                   fontSize: headlineSize,
                   fontWeight: FontWeight.w700,
-                  letterSpacing: -1.8,
-                  height: 1.06,
+                  letterSpacing: -1.9,
+                  height: 1.05,
                   color: Colors.white,
                 ),
               ),
@@ -200,22 +198,22 @@ class _HeroSectionState extends State<HeroSection>
                 style: TextStyle(
                   fontSize: headlineSize,
                   fontWeight: FontWeight.w700,
-                  letterSpacing: -1.8,
-                  height: 1.08,
+                  letterSpacing: -1.9,
+                  height: 1.07,
                 ),
               ),
             ],
           ),
         ),
-        const SizedBox(height: 20),
+        const SizedBox(height: 18),
 
-        // Name + Animated Role Switcher
+        // Name + Animated Native & Cross-Platform Role Switcher
         SmoothScrollReveal(
           direction: RevealDirection.left,
           animateOnMount: true,
-          distance: 40,
-          delay: const Duration(milliseconds: 220),
-          duration: const Duration(milliseconds: 700),
+          distance: 28,
+          delay: const Duration(milliseconds: 140),
+          duration: const Duration(milliseconds: 500),
           child: Wrap(
             crossAxisAlignment: WrapCrossAlignment.center,
             spacing: 10,
@@ -232,18 +230,19 @@ class _HeroSectionState extends State<HeroSection>
               const Text(
                 PortfolioData.name,
                 style: TextStyle(
-                  fontSize: 19,
+                  fontSize: 19.5,
                   color: Colors.white,
                   fontWeight: FontWeight.w700,
+                  letterSpacing: -0.3,
                 ),
               ),
               AnimatedSwitcher(
-                duration: const Duration(milliseconds: 350),
+                duration: const Duration(milliseconds: 300),
                 transitionBuilder: (child, anim) => FadeTransition(
                   opacity: anim,
                   child: SlideTransition(
                     position: Tween<Offset>(
-                      begin: const Offset(0, 0.25),
+                      begin: const Offset(0, 0.22),
                       end: Offset.zero,
                     ).animate(anim),
                     child: child,
@@ -257,7 +256,7 @@ class _HeroSectionState extends State<HeroSection>
                     borderRadius: BorderRadius.circular(10),
                     color: LiquidColors.indigo.withValues(alpha: 0.16),
                     border: Border.all(
-                      color: LiquidColors.indigo.withValues(alpha: 0.40),
+                      color: LiquidColors.indigo.withValues(alpha: 0.42),
                     ),
                   ),
                   child: Row(
@@ -265,14 +264,14 @@ class _HeroSectionState extends State<HeroSection>
                     children: [
                       const Icon(
                         Icons.auto_awesome_rounded,
-                        size: 14,
+                        size: 13.5,
                         color: LiquidColors.cyan,
                       ),
                       const SizedBox(width: 6),
                       Text(
                         PortfolioData.roles[_roleIndex],
                         style: const TextStyle(
-                          fontSize: 13.5,
+                          fontSize: 13,
                           fontWeight: FontWeight.w600,
                           color: LiquidColors.cyan,
                         ),
@@ -284,36 +283,86 @@ class _HeroSectionState extends State<HeroSection>
             ],
           ),
         ),
-        const SizedBox(height: 20),
+        const SizedBox(height: 16),
+
+        // Core Native & Cross-Platform Stack Strip (Flutter · Swift · Kotlin · Java · Firebase)
+        SmoothScrollReveal(
+          direction: RevealDirection.left,
+          animateOnMount: true,
+          distance: 24,
+          delay: const Duration(milliseconds: 175),
+          duration: const Duration(milliseconds: 480),
+          child: Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: _coreStacks.map((stack) {
+              return Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(8),
+                  color: const Color(0xC2071020),
+                  border: Border.all(
+                    color: stack.color.withValues(alpha: 0.28),
+                  ),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Container(
+                      width: 6,
+                      height: 6,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: stack.color,
+                      ),
+                    ),
+                    const SizedBox(width: 6),
+                    Text(
+                      stack.label,
+                      style: const TextStyle(
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w600,
+                        color: Color(0xFFE2E8F0),
+                        letterSpacing: 0.1,
+                      ),
+                    ),
+                  ],
+                ),
+              );
+            }).toList(),
+          ),
+        ),
+        const SizedBox(height: 18),
 
         // Bio pitch
         SmoothScrollReveal(
           direction: RevealDirection.left,
           animateOnMount: true,
-          distance: 36,
-          delay: const Duration(milliseconds: 300),
-          duration: const Duration(milliseconds: 700),
+          distance: 24,
+          delay: const Duration(milliseconds: 210),
+          duration: const Duration(milliseconds: 480),
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 590),
             child: Text(
               PortfolioData.heroSummary,
               style: TextStyle(
-                fontSize: isMobile ? 14.5 : 16,
-                height: 1.7,
+                fontSize: isMobile ? 14 : 15.5,
+                height: 1.68,
                 color: LiquidColors.textSecondary,
               ),
             ),
           ),
         ),
-        const SizedBox(height: 30),
+        const SizedBox(height: 28),
 
         // Primary CTAs + Social Icon Buttons
         SmoothScrollReveal(
           direction: RevealDirection.left,
           animateOnMount: true,
-          distance: 34,
-          delay: const Duration(milliseconds: 380),
-          duration: const Duration(milliseconds: 700),
+          distance: 24,
+          delay: const Duration(milliseconds: 245),
+          duration: const Duration(milliseconds: 480),
           child: Wrap(
             spacing: 12,
             runSpacing: 12,
@@ -331,7 +380,8 @@ class _HeroSectionState extends State<HeroSection>
               ),
               _HeroBrandIconButton(
                 tooltip: 'GitHub',
-                iconBuilder: (color) => BrandIcons.github(size: 19, color: color),
+                iconBuilder: (color) =>
+                    BrandIcons.github(size: 19, color: color),
                 onTap: () => _openUrl(PortfolioData.githubUrl),
               ),
               _HeroBrandIconButton(
@@ -343,59 +393,189 @@ class _HeroSectionState extends State<HeroSection>
             ],
           ),
         ),
-        const SizedBox(height: 36),
+        const SizedBox(height: 32),
 
-        // Metrics Strip
+        // Unified Equal-Height Dribbble / Linear Hairline Telemetry Strip
         SmoothScrollReveal(
           direction: RevealDirection.bottom,
           animateOnMount: true,
-          distance: 28,
-          delay: const Duration(milliseconds: 460),
-          duration: const Duration(milliseconds: 700),
-          child: Wrap(
-            spacing: 12,
-            runSpacing: 12,
-            children: PortfolioData.stats.map((stat) {
-              return Container(
-                width: isMobile ? 150 : 138,
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-                decoration: LiquidColors.glassCard(radius: 18),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      stat.value,
-                      style: const TextStyle(
-                        fontSize: 22,
-                        fontWeight: FontWeight.w700,
-                        color: Colors.white,
-                        letterSpacing: -0.5,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      stat.label.toUpperCase(),
-                      style: const TextStyle(
-                        fontSize: 10,
-                        fontWeight: FontWeight.w600,
-                        letterSpacing: 0.9,
-                        color: LiquidColors.textMuted,
-                      ),
-                    ),
-                  ],
-                ),
-              );
-            }).toList(),
-          ),
+          distance: 22,
+          delay: const Duration(milliseconds: 280),
+          duration: const Duration(milliseconds: 480),
+          child: _UnifiedMetricsBar(isMobile: isMobile),
         ),
       ],
     );
   }
 }
 
-/// Interactive 3D Floating Liquid Portrait Stage showcasing Hammad's grey pent
-/// coat + black shirt studio photo with buoyant floating motion, orbital ring,
-/// mouse-driven 3D Matrix4 tilt, and Z-depth parallax badges.
+class _StackPill {
+  final String label;
+  final Color color;
+  const _StackPill(this.label, this.color);
+}
+
+/// Precision equal-height hairline Bento metrics bar (eliminates uneven multi-line
+/// box heights and gives the hero a sharp Vercel / Linear finish).
+class _UnifiedMetricsBar extends StatelessWidget {
+  final bool isMobile;
+
+  const _UnifiedMetricsBar({required this.isMobile});
+
+  static const List<Color> _accents = [
+    LiquidColors.cyan,
+    Color(0xFF818CF8),
+    Color(0xFFFB923C),
+    LiquidColors.emerald,
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    final stats = PortfolioData.stats;
+
+    return ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 580),
+      child: Container(
+        padding: const EdgeInsets.all(1.0),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(18),
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [
+              LiquidColors.cyan.withValues(alpha: 0.34),
+              const Color(0x2294A3B8),
+              LiquidColors.indigo.withValues(alpha: 0.24),
+            ],
+          ),
+        ),
+        child: Container(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(17),
+            gradient: const LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [
+                Color(0xDC081224),
+                Color(0xD8050A14),
+              ],
+            ),
+          ),
+          child: isMobile
+              ? Column(
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(
+                          child: _buildStatCell(stats[0], _accents[0]),
+                        ),
+                        Container(
+                          width: 1,
+                          height: 44,
+                          color: Colors.white.withValues(alpha: 0.08),
+                        ),
+                        Expanded(
+                          child: _buildStatCell(stats[1], _accents[1]),
+                        ),
+                      ],
+                    ),
+                    Container(
+                      height: 1,
+                      color: Colors.white.withValues(alpha: 0.08),
+                    ),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: _buildStatCell(stats[2], _accents[2]),
+                        ),
+                        Container(
+                          width: 1,
+                          height: 44,
+                          color: Colors.white.withValues(alpha: 0.08),
+                        ),
+                        Expanded(
+                          child: _buildStatCell(stats[3], _accents[3]),
+                        ),
+                      ],
+                    ),
+                  ],
+                )
+              : Row(
+                  children: List.generate(stats.length, (i) {
+                    return Expanded(
+                      child: Row(
+                        children: [
+                          if (i > 0)
+                            Container(
+                              width: 1,
+                              height: 36,
+                              color: Colors.white.withValues(alpha: 0.09),
+                            ),
+                          Expanded(
+                            child: _buildStatCell(stats[i], _accents[i]),
+                          ),
+                        ],
+                      ),
+                    );
+                  }),
+                ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildStatCell(StatMetric stat, Color accent) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                stat.value,
+                style: const TextStyle(
+                  fontSize: 22,
+                  fontWeight: FontWeight.w700,
+                  color: Colors.white,
+                  letterSpacing: -0.6,
+                  fontFeatures: [FontFeature.tabularFigures()],
+                ),
+              ),
+              const SizedBox(width: 5),
+              Container(
+                width: 5,
+                height: 5,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: accent,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 2),
+          Text(
+            stat.label.toUpperCase(),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+              fontSize: 9.8,
+              fontWeight: FontWeight.w600,
+              letterSpacing: 0.9,
+              color: LiquidColors.textMuted,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Luxury 1.5px luminous glass bezel 3D Floating Portrait Stage with clean
+/// non-overlapping Native + Cross-Platform parallax chips. Runs smoothly on
+/// desktop (pauses off-screen) and stays 0%-CPU static on mobile after load.
 class _Floating3DPortraitStage extends StatefulWidget {
   const _Floating3DPortraitStage();
 
@@ -408,7 +588,8 @@ class _Floating3DPortraitStageState extends State<_Floating3DPortraitStage>
     with SingleTickerProviderStateMixin {
   late final AnimationController _floatCtrl;
   final ValueNotifier<Offset> _tiltOffset = ValueNotifier<Offset>(Offset.zero);
-  ValueListenable<double>? _scrollListenable;
+  ValueListenable<int>? _visTickListenable;
+  ValueListenable<double>? _scrollPixelsListenable;
 
   @override
   void initState() {
@@ -416,23 +597,32 @@ class _Floating3DPortraitStageState extends State<_Floating3DPortraitStage>
     _floatCtrl = AnimationController(
       vsync: this,
       duration: const Duration(seconds: 7),
-    )..repeat();
+    );
   }
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    final next = PortfolioScrollScope.maybeOf(context);
-    if (next != _scrollListenable) {
-      _scrollListenable?.removeListener(_syncAnimationWithScroll);
-      _scrollListenable = next;
-      _scrollListenable?.addListener(_syncAnimationWithScroll);
-      _syncAnimationWithScroll();
+    _scrollPixelsListenable = PortfolioScrollScope.maybeOf(context);
+    final next = PortfolioScrollScope.visibilityTickOf(context);
+    if (next != _visTickListenable) {
+      _visTickListenable?.removeListener(_syncAnimationWithScroll);
+      _visTickListenable = next;
+      _visTickListenable?.addListener(_syncAnimationWithScroll);
     }
+    _syncAnimationWithScroll();
   }
 
   void _syncAnimationWithScroll() {
-    final px = _scrollListenable?.value ?? 0.0;
+    if (!mounted) return;
+    // Mobile: keep portrait clean & crisp with zero continuous background ticker
+    if (LiquidBreakpoints.isMobile(context)) {
+      if (_floatCtrl.isAnimating) {
+        _floatCtrl.stop(canceled: false);
+      }
+      return;
+    }
+    final px = _scrollPixelsListenable?.value ?? 0.0;
     final shouldRun = px < 950.0;
     if (shouldRun && !_floatCtrl.isAnimating) {
       _floatCtrl.repeat();
@@ -443,7 +633,7 @@ class _Floating3DPortraitStageState extends State<_Floating3DPortraitStage>
 
   @override
   void dispose() {
-    _scrollListenable?.removeListener(_syncAnimationWithScroll);
+    _visTickListenable?.removeListener(_syncAnimationWithScroll);
     _floatCtrl.dispose();
     _tiltOffset.dispose();
     super.dispose();
@@ -452,137 +642,183 @@ class _Floating3DPortraitStageState extends State<_Floating3DPortraitStage>
   @override
   Widget build(BuildContext context) {
     final isMobile = LiquidBreakpoints.isMobile(context);
-    final frameWidth = isMobile ? 300.0 : 370.0;
-    final frameHeight = frameWidth * 1.12;
+    final frameWidth = isMobile ? 296.0 : 356.0;
+    final frameHeight = frameWidth * 1.14;
 
+    // Sleek 1.5px luminous gradient rim + recessed 6px dark obsidian mat
     final portraitCard = Container(
       width: frameWidth,
       height: frameHeight,
-      padding: const EdgeInsets.all(8),
+      padding: const EdgeInsets.all(1.5),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(32),
+        borderRadius: BorderRadius.circular(30),
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: [
-            LiquidColors.cyan.withValues(alpha: 0.55),
-            LiquidColors.indigo.withValues(alpha: 0.35),
-            LiquidColors.violet.withValues(alpha: 0.45),
+            LiquidColors.cyan.withValues(alpha: 0.72),
+            LiquidColors.indigo.withValues(alpha: 0.40),
+            const Color(0x22FFFFFF),
+            LiquidColors.violet.withValues(alpha: 0.48),
           ],
+          stops: const [0.0, 0.35, 0.68, 1.0],
         ),
-        boxShadow: [
+        boxShadow: const [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.65),
-            blurRadius: 40,
-            offset: const Offset(0, 24),
+            color: Color(0x88000000),
+            blurRadius: 18,
+            offset: Offset(0, 12),
           ),
         ],
       ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(25),
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            Image.asset(
-              PortfolioData.heroPortrait,
-              fit: BoxFit.cover,
-              alignment: const Alignment(0, -0.25),
-              cacheWidth: 900,
-              filterQuality: FilterQuality.medium,
-            ),
-            // Bottom dark liquid veil
-            const DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [
-                    Colors.transparent,
-                    Color(0x22030712),
-                    Color(0xE8030712),
-                  ],
-                  stops: [0.55, 0.78, 1.0],
+      child: Container(
+        padding: const EdgeInsets.all(6),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(28.5),
+          color: const Color(0xE8060D1C),
+        ),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(23),
+          clipBehavior: Clip.hardEdge,
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              Image.asset(
+                PortfolioData.heroPortrait,
+                fit: BoxFit.cover,
+                alignment: const Alignment(0, -0.22),
+                cacheWidth: isMobile ? 540 : 720,
+                filterQuality: isMobile ? FilterQuality.low : FilterQuality.medium,
+              ),
+              // Subtle top + bottom midnight grading so studio background melts into space theme
+              const DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      Color(0x52030712),
+                      Colors.transparent,
+                      Color(0x28030712),
+                      Color(0xF0030712),
+                    ],
+                    stops: [0.0, 0.22, 0.60, 1.0],
+                  ),
                 ),
               ),
-            ),
-            // Embedded ID footer inside portrait
-            Positioned(
-              left: 14,
-              right: 14,
-              bottom: 14,
-              child: Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 14,
-                  vertical: 10,
-                ),
-                decoration: LiquidColors.glassCard(
-                  radius: 16,
-                  highlighted: true,
-                ),
-                child: Row(
-                  children: [
-                    const Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            PortfolioData.name,
-                            style: TextStyle(
-                              fontSize: 13.5,
-                              fontWeight: FontWeight.w700,
-                              color: Colors.white,
-                            ),
-                          ),
-                          SizedBox(height: 2),
-                          Row(
-                            children: [
-                              Icon(
-                                Icons.location_on_rounded,
-                                size: 12,
-                                color: LiquidColors.cyan,
+              // Embedded sleek ID footer inside portrait
+              Positioned(
+                left: 12,
+                right: 12,
+                bottom: 12,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 10,
+                  ),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(15),
+                    color: const Color(0xDC060E1F),
+                    border: Border.all(
+                      color: LiquidColors.cyan.withValues(alpha: 0.34),
+                    ),
+                  ),
+                  child: Row(
+                    children: [
+                      const Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              PortfolioData.name,
+                              style: TextStyle(
+                                fontSize: 13.5,
+                                fontWeight: FontWeight.w700,
+                                color: Colors.white,
+                                letterSpacing: -0.2,
                               ),
-                              SizedBox(width: 4),
-                              Text(
-                                PortfolioData.location,
-                                style: TextStyle(
-                                  fontSize: 11,
+                            ),
+                            SizedBox(height: 2),
+                            Row(
+                              children: [
+                                Icon(
+                                  Icons.location_on_rounded,
+                                  size: 11.5,
                                   color: LiquidColors.cyan,
                                 ),
-                              ),
-                            ],
-                          ),
-                        ],
-                      ),
-                    ),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 5,
-                      ),
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(8),
-                        color: LiquidColors.cyan.withValues(alpha: 0.16),
-                      ),
-                      child: const Text(
-                        'FLUTTER',
-                        style: TextStyle(
-                          fontSize: 10.5,
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: 1.0,
-                          color: LiquidColors.cyan,
+                                SizedBox(width: 4),
+                                Text(
+                                  PortfolioData.location,
+                                  style: TextStyle(
+                                    fontSize: 11,
+                                    color: LiquidColors.cyan,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
                         ),
                       ),
-                    ),
-                  ],
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 9,
+                          vertical: 5,
+                        ),
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(8),
+                          color: LiquidColors.cyan.withValues(alpha: 0.14),
+                          border: Border.all(
+                            color: LiquidColors.cyan.withValues(alpha: 0.32),
+                          ),
+                        ),
+                        child: const Text(
+                          'MOBILE DEV',
+                          style: TextStyle(
+                            fontSize: 9.5,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: 1.0,
+                            color: LiquidColors.cyan,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
 
+    // Mobile: return crisp static portrait with soft ambient radial glow (0 tickers!)
+    if (isMobile) {
+      return Stack(
+        alignment: Alignment.center,
+        children: [
+          Positioned.fill(
+            child: IgnorePointer(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: RadialGradient(
+                    radius: 0.65,
+                    colors: [
+                      LiquidColors.cyan.withValues(alpha: 0.18),
+                      LiquidColors.indigo.withValues(alpha: 0.10),
+                      Colors.transparent,
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+          portraitCard,
+        ],
+      );
+    }
+
+    // Desktop: interactive 3D tilt + floating motion + non-overlapping outer glass chips
     return RepaintBoundary(
       child: MouseRegion(
         onHover: (e) {
@@ -594,17 +830,17 @@ class _Floating3DPortraitStageState extends State<_Floating3DPortraitStage>
         },
         onExit: (_) => _tiltOffset.value = Offset.zero,
         child: SizedBox(
-          width: frameWidth + (isMobile ? 24 : 76),
+          width: frameWidth + 104,
           height: frameHeight + 48,
           child: AnimatedBuilder(
             animation: Listenable.merge([_floatCtrl, _tiltOffset]),
             child: portraitCard,
             builder: (context, child) {
               final phase = _floatCtrl.value * 2 * math.pi;
-              final floatY = math.sin(phase) * 9.0;
+              final floatY = math.sin(phase) * 7.5;
               final tilt = _tiltOffset.value;
-              final rx = -tilt.dy * 0.14;
-              final ry = tilt.dx * 0.14;
+              final rx = -tilt.dy * 0.11;
+              final ry = tilt.dx * 0.11;
 
               final stageMatrix = Matrix4.identity()
                 ..setEntry(3, 2, 0.0010)
@@ -616,33 +852,34 @@ class _Floating3DPortraitStageState extends State<_Floating3DPortraitStage>
                 alignment: Alignment.center,
                 clipBehavior: Clip.none,
                 children: [
-                  // Soft liquid cyan-indigo halo
-                  Container(
-                    width: frameWidth * 0.92,
-                    height: frameHeight * 0.88,
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(40),
-                      boxShadow: [
-                        BoxShadow(
-                          color: LiquidColors.cyan.withValues(alpha: 0.28),
-                          blurRadius: 72,
-                          spreadRadius: 6,
+                  // GPU-free radial ambient halo
+                  Positioned.fill(
+                    child: IgnorePointer(
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          gradient: RadialGradient(
+                            center: const Alignment(0.0, 0.04),
+                            radius: 0.60,
+                            colors: [
+                              LiquidColors.cyan.withValues(alpha: 0.20),
+                              LiquidColors.indigo.withValues(alpha: 0.12),
+                              Colors.transparent,
+                            ],
+                            stops: const [0.0, 0.52, 1.0],
+                          ),
                         ),
-                        BoxShadow(
-                          color: LiquidColors.indigo.withValues(alpha: 0.25),
-                          blurRadius: 90,
-                          offset: const Offset(20, 24),
-                        ),
-                      ],
+                      ),
                     ),
                   ),
 
-                  // Rotating holographic orbital ring
+                  // Rotating holographic orbital ring (cached in RepaintBoundary)
                   Transform.rotate(
-                    angle: phase * 0.5,
-                    child: CustomPaint(
-                      size: Size(frameWidth + 32, frameWidth + 32),
-                      painter: _OrbitRingPainter(),
+                    angle: phase * 0.45,
+                    child: RepaintBoundary(
+                      child: CustomPaint(
+                        size: Size(frameWidth + 36, frameWidth + 36),
+                        painter: _OrbitRingPainter(),
+                      ),
                     ),
                   ),
 
@@ -653,51 +890,50 @@ class _Floating3DPortraitStageState extends State<_Floating3DPortraitStage>
                     child: child,
                   ),
 
-                  // Floating 3D Parallax Badge 1 (Top Left)
-                  if (!isMobile)
-                    Positioned(
-                      left: 0,
-                      top: 44 + math.sin(phase + 1.1) * 7.0 + tilt.dy * 12,
-                      child: Transform.translate(
-                        offset: Offset(tilt.dx * 14, 0),
-                        child: const _FloatingGlassChip(
-                          icon: Icons.smartphone_rounded,
-                          iconColor: LiquidColors.cyan,
-                          title: 'Android & iOS',
-                          subtitle: 'Single Codebase',
-                        ),
+                  // Outer Top-Left Chip: Flutter Cross-Platform (clear of face!)
+                  Positioned(
+                    left: 0,
+                    top: 26 + math.sin(phase + 1.0) * 6.0 + tilt.dy * 10,
+                    child: Transform.translate(
+                      offset: Offset(tilt.dx * 12, 0),
+                      child: const _FloatingGlassChip(
+                        icon: Icons.bolt_rounded,
+                        iconColor: LiquidColors.cyan,
+                        title: 'Flutter & Dart',
+                        subtitle: 'Cross-Platform',
                       ),
                     ),
+                  ),
 
-                  // Floating 3D Parallax Badge 2 (Middle Right)
-                  if (!isMobile)
-                    Positioned(
-                      right: 0,
-                      top: 128 + math.cos(phase + 0.5) * 8.0 + tilt.dy * 16,
-                      child: Transform.translate(
-                        offset: Offset(tilt.dx * 18, 0),
-                        child: const _FloatingGlassChip(
-                          icon: Icons.local_fire_department_rounded,
-                          iconColor: Color(0xFFFBBF24),
-                          title: 'Firebase + Cloud',
-                        ),
+                  // Outer Upper-Right Chip: Native iOS Swift (clear of shoulders!)
+                  Positioned(
+                    right: 0,
+                    top: 102 + math.cos(phase + 0.4) * 6.5 + tilt.dy * 12,
+                    child: Transform.translate(
+                      offset: Offset(tilt.dx * 14, 0),
+                      child: const _FloatingGlassChip(
+                        icon: Icons.phone_iphone_rounded,
+                        iconColor: Color(0xFFFB923C),
+                        title: 'Native iOS',
+                        subtitle: 'Swift · SwiftUI',
                       ),
                     ),
+                  ),
 
-                  // Floating 3D Parallax Badge 3 (Bottom Left)
-                  if (!isMobile)
-                    Positioned(
-                      left: 8,
-                      bottom: 108 + math.sin(phase + 2.4) * 6.0 + tilt.dy * 10,
-                      child: Transform.translate(
-                        offset: Offset(tilt.dx * 12, 0),
-                        child: const _FloatingGlassChip(
-                          icon: Icons.verified_user_rounded,
-                          iconColor: LiquidColors.emerald,
-                          title: 'Clean Architecture',
-                        ),
+                  // Outer Lower-Left Chip: Native Android Kotlin & Java (clear of ID bar!)
+                  Positioned(
+                    left: 0,
+                    bottom: 112 + math.sin(phase + 2.3) * 5.5 + tilt.dy * 9,
+                    child: Transform.translate(
+                      offset: Offset(tilt.dx * 11, 0),
+                      child: const _FloatingGlassChip(
+                        icon: Icons.android_rounded,
+                        iconColor: Color(0xFFA78BFA),
+                        title: 'Native Android',
+                        subtitle: 'Kotlin · Java',
                       ),
                     ),
+                  ),
                 ],
               );
             },
@@ -724,19 +960,36 @@ class _FloatingGlassChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 9),
-      decoration: LiquidColors.glassCard(radius: 16, highlighted: true),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(14),
+        color: const Color(0xE6071122),
+        border: Border.all(
+          color: iconColor.withValues(alpha: 0.40),
+          width: 1.0,
+        ),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x66000000),
+            blurRadius: 12,
+            offset: Offset(0, 6),
+          ),
+        ],
+      ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           Container(
-            width: 30,
-            height: 30,
+            width: 28,
+            height: 28,
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(9),
+              borderRadius: BorderRadius.circular(8),
               color: iconColor.withValues(alpha: 0.16),
+              border: Border.all(
+                color: iconColor.withValues(alpha: 0.30),
+              ),
             ),
-            child: Icon(icon, size: 16, color: iconColor),
+            child: Icon(icon, size: 15, color: iconColor),
           ),
           const SizedBox(width: 9),
           Column(
@@ -755,7 +1008,7 @@ class _FloatingGlassChip extends StatelessWidget {
                 Text(
                   subtitle!,
                   style: const TextStyle(
-                    fontSize: 10,
+                    fontSize: 9.8,
                     color: LiquidColors.textMuted,
                   ),
                 ),
@@ -773,9 +1026,9 @@ class _OrbitRingPainter extends CustomPainter {
     final center = Offset(size.width / 2, size.height / 2);
     final radius = size.shortestSide / 2;
     final paint = Paint()
-      ..color = LiquidColors.cyan.withValues(alpha: 0.24)
+      ..color = LiquidColors.cyan.withValues(alpha: 0.22)
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.2;
+      ..strokeWidth = 1.1;
 
     const dashCount = 36;
     const sweep = (2 * math.pi) / dashCount;
@@ -820,19 +1073,18 @@ class _HeroPrimaryButtonState extends State<_HeroPrimaryButton> {
       onExit: (_) => setState(() => _hover = false),
       child: GestureDetector(
         onTap: widget.onTap,
-        child: AnimatedScale(
-          duration: const Duration(milliseconds: 160),
-          scale: _hover ? 1.03 : 1.0,
+        child: Transform.translate(
+          offset: Offset(0, _hover ? -2.0 : 0.0),
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(14),
               gradient: LiquidColors.liquidAccentGradient,
               boxShadow: [
                 BoxShadow(
-                  color: LiquidColors.cyan.withValues(alpha: _hover ? 0.55 : 0.35),
-                  blurRadius: _hover ? 28 : 18,
-                  offset: const Offset(0, 8),
+                  color: LiquidColors.cyan.withValues(alpha: _hover ? 0.45 : 0.26),
+                  blurRadius: _hover ? 20 : 14,
+                  offset: const Offset(0, 6),
                 ),
               ],
             ),
@@ -884,34 +1136,36 @@ class _HeroSecondaryButtonState extends State<_HeroSecondaryButton> {
       onExit: (_) => setState(() => _hover = false),
       child: GestureDetector(
         onTap: widget.onTap,
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 180),
-          padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 14),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(16),
-            color: _hover
-                ? LiquidColors.cyan.withValues(alpha: 0.14)
-                : Colors.white.withValues(alpha: 0.05),
-            border: Border.all(
+        child: Transform.translate(
+          offset: Offset(0, _hover ? -2.0 : 0.0),
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 14),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(14),
               color: _hover
-                  ? LiquidColors.cyan.withValues(alpha: 0.55)
-                  : Colors.white.withValues(alpha: 0.18),
-            ),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(widget.icon, size: 17, color: LiquidColors.cyan),
-              const SizedBox(width: 8),
-              Text(
-                widget.label,
-                style: const TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w600,
-                  color: Colors.white,
-                ),
+                  ? LiquidColors.cyan.withValues(alpha: 0.14)
+                  : const Color(0xB8071020),
+              border: Border.all(
+                color: _hover
+                    ? LiquidColors.cyan.withValues(alpha: 0.58)
+                    : Colors.white.withValues(alpha: 0.18),
               ),
-            ],
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(widget.icon, size: 17, color: LiquidColors.cyan),
+                const SizedBox(width: 8),
+                Text(
+                  widget.label,
+                  style: const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                    color: Colors.white,
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -948,23 +1202,25 @@ class _HeroBrandIconButtonState extends State<_HeroBrandIconButton> {
         onExit: (_) => setState(() => _hover = false),
         child: GestureDetector(
           onTap: widget.onTap,
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 180),
-            width: 46,
-            height: 46,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(14),
-              color: _hover
-                  ? LiquidColors.cyan.withValues(alpha: 0.14)
-                  : Colors.white.withValues(alpha: 0.05),
-              border: Border.all(
+          child: Transform.translate(
+            offset: Offset(0, _hover ? -2.0 : 0.0),
+            child: Container(
+              width: 46,
+              height: 46,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(14),
                 color: _hover
-                    ? LiquidColors.cyan.withValues(alpha: 0.55)
-                    : Colors.white.withValues(alpha: 0.14),
+                    ? LiquidColors.cyan.withValues(alpha: 0.14)
+                    : const Color(0xB8071020),
+                border: Border.all(
+                  color: _hover
+                      ? LiquidColors.cyan.withValues(alpha: 0.55)
+                      : Colors.white.withValues(alpha: 0.15),
+                ),
               ),
+              child: widget.iconBuilder(iconColor),
             ),
-            child: widget.iconBuilder(iconColor),
           ),
         ),
       ),

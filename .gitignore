@@ -44,7 +44,9 @@ crashlytics/
 .packages
 .pub-cache/
 .pub/
-# build/
+# Keep build/web tracked for deployment, ignore Flutter compiler/temp caches
+build/*
+!build/web/
 
 # Web related
 

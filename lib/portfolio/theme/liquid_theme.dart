@@ -58,10 +58,10 @@ class LiquidColors {
       boxShadow: [
         BoxShadow(
           color: highlighted
-              ? cyan.withValues(alpha: 0.16)
-              : Colors.black.withValues(alpha: 0.42),
-          blurRadius: highlighted ? 34 : 24,
-          offset: const Offset(0, 14),
+              ? cyan.withValues(alpha: 0.14)
+              : Colors.black.withValues(alpha: 0.30),
+          blurRadius: highlighted ? 16 : 10,
+          offset: const Offset(0, 6),
         ),
       ],
     );
@@ -151,12 +151,22 @@ class GradientText extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ShaderMask(
-      blendMode: BlendMode.srcIn,
-      shaderCallback: (bounds) => gradient.createShader(
-        Rect.fromLTWH(0, 0, bounds.width, bounds.height),
+    // On mobile skip ShaderMask offscreen saveLayer FBO for zero-jank scrolling
+    if (MediaQuery.sizeOf(context).width < 720) {
+      return Text(
+        text,
+        style: style.copyWith(color: const Color(0xFF67E8F9)),
+        textAlign: textAlign,
+      );
+    }
+    return RepaintBoundary(
+      child: ShaderMask(
+        blendMode: BlendMode.srcIn,
+        shaderCallback: (bounds) => gradient.createShader(
+          Rect.fromLTWH(0, 0, bounds.width, bounds.height),
+        ),
+        child: Text(text, style: style, textAlign: textAlign),
       ),
-      child: Text(text, style: style, textAlign: textAlign),
     );
   }
 }
