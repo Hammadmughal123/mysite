@@ -311,7 +311,7 @@ class PortfolioData {
           'Native Android Google Play Billing & iOS StoreKit subscriptions, consumables, receipt validation, RevenueCat paywalls, plus Stripe & Apple Pay.',
       technologies: ['Play Billing', 'iOS StoreKit', 'RevenueCat', 'Stripe'],
       icon: Icons.workspace_premium_rounded,
-      accent: Color(0xFFFBBF24),
+      accent: Color(0xFF38BDF8),
     ),
     ExpertiseData(
       indexLabel: '03',

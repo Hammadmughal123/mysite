@@ -96,7 +96,7 @@ class _SmoothScrollRevealState extends State<SmoothScrollReveal>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    final isMobile = MediaQuery.sizeOf(context).width < 720;
+    final isMobile = MediaQuery.sizeOf(context).width <= 760;
 
     if (!_initializedMode || isMobile != _isMobile) {
       _initializedMode = true;

@@ -3,6 +3,7 @@ import 'dart:ui' show FontFeature;
 import 'package:flutter/material.dart';
 import '../data/portfolio_data.dart';
 import '../theme/liquid_theme.dart';
+import '../widgets/section_header.dart';
 import '../widgets/smooth_scroll_reveal.dart';
 
 /// Ultra-fast Dribbble / Awwwards-grade Asymmetric Dark Bento Services Section.
@@ -32,20 +33,34 @@ class ServicesSection extends StatelessWidget {
     return Padding(
       padding: EdgeInsets.symmetric(
         horizontal: hPad,
-        vertical: isDesktop ? 92 : 64,
+        vertical: isDesktop
+            ? LiquidSpacing.sectionVerticalDesktop
+            : LiquidSpacing.sectionVerticalMobile,
       ),
       child: Center(
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 1180),
+          constraints: const BoxConstraints(
+            maxWidth: LiquidSpacing.maxContentWidth,
+          ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              SmoothScrollReveal(
+              const SmoothScrollReveal(
                 direction: RevealDirection.bottom,
-                duration: const Duration(milliseconds: 460),
-                child: _EditorialHeader(isDesktop: isDesktop),
+                duration: Duration(milliseconds: 460),
+                child: SectionHeader(
+                  tag: '02  /  What I Build',
+                  titlePrefix: 'End-to-End',
+                  titleHighlight: 'Services',
+                  subtitle:
+                      'Engineering native and cross-platform mobile apps, cloud backends, and modern web interfaces — from architecture to store launch.',
+                ),
               ),
-              SizedBox(height: isDesktop ? 44 : 28),
+              SizedBox(
+                height: isDesktop
+                    ? LiquidSpacing.headerGapDesktop
+                    : LiquidSpacing.headerGapMobile,
+              ),
               if (isDesktop)
                 _buildDesktopBento(services)
               else if (isTablet)
@@ -231,107 +246,6 @@ class ServicesSection extends StatelessWidget {
   }
 }
 
-class _EditorialHeader extends StatelessWidget {
-  final bool isDesktop;
-
-  const _EditorialHeader({required this.isDesktop});
-
-  @override
-  Widget build(BuildContext context) {
-    final titleSize = isDesktop ? 46.0 : 32.0;
-
-    final titleBlock = Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 24,
-              height: 1.8,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(2),
-                gradient: LiquidColors.liquidAccentGradient,
-              ),
-            ),
-            const SizedBox(width: 10),
-            const Text(
-              '02  /  WHAT I BUILD',
-              style: TextStyle(
-                fontSize: 11.5,
-                fontWeight: FontWeight.w600,
-                letterSpacing: 2.2,
-                color: LiquidColors.cyan,
-                fontFeatures: [FontFeature.tabularFigures()],
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 14),
-        Wrap(
-          crossAxisAlignment: WrapCrossAlignment.center,
-          children: [
-            Text(
-              'End-to-End ',
-              style: TextStyle(
-                fontSize: titleSize,
-                fontWeight: FontWeight.w700,
-                letterSpacing: -1.4,
-                height: 1.1,
-                color: Colors.white,
-              ),
-            ),
-            GradientText(
-              'Services',
-              style: TextStyle(
-                fontSize: titleSize,
-                fontWeight: FontWeight.w700,
-                letterSpacing: -1.4,
-                height: 1.1,
-              ),
-            ),
-          ],
-        ),
-      ],
-    );
-
-    const copyText = Text(
-      'Engineering mobile apps, cloud backends, and modern web interfaces with tactile craft — designed from architecture to store launch.',
-      style: TextStyle(
-        fontSize: 15,
-        height: 1.65,
-        color: LiquidColors.textMuted,
-      ),
-    );
-
-    if (!isDesktop) {
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          titleBlock,
-          const SizedBox(height: 14),
-          copyText,
-        ],
-      );
-    }
-
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.end,
-      children: [
-        Expanded(flex: 6, child: titleBlock),
-        const SizedBox(width: 40),
-        const Expanded(
-          flex: 5,
-          child: Padding(
-            padding: EdgeInsets.only(bottom: 4),
-            child: copyText,
-          ),
-        ),
-      ],
-    );
-  }
-}
-
 /// Zero-overhead stateless Dribbble dark card for Mobile (< 640px).
 /// Paints in <0.4ms: zero AnimationControllers, zero ClipRRect, zero CustomPaint.
 class _MobileBentoCard extends StatelessWidget {
@@ -346,148 +260,175 @@ class _MobileBentoCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final accent = service.accent.first;
+    final secondary = service.accent.last;
 
-    return GestureDetector(
+    return AccessibleTap(
+      label: 'Discuss ${service.title}',
+      focusRadius: LiquidRadius.card,
       onTap: onTap,
       child: Container(
-        padding: const EdgeInsets.all(22),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(20),
-          gradient: const LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [
-              Color(0xDC0A1529),
-              Color(0xD8050A14),
-            ],
-          ),
-          border: Border.all(
-            color: accent.withValues(alpha: 0.28),
-            width: 1.0,
-          ),
+        padding: const EdgeInsets.all(1.1),
+        decoration: LiquidColors.bentoRim(
+          accent: accent,
+          secondary: secondary,
+          radius: LiquidRadius.card,
         ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        child: Container(
+          decoration: LiquidColors.bentoSurface(radius: LiquidRadius.card - 1.0),
+          child: Container(
+            padding: const EdgeInsets.all(18),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(LiquidRadius.card - 1.0),
+              gradient: RadialGradient(
+                center: const Alignment(0.88, -0.82),
+                radius: 0.95,
+                colors: [
+                  accent.withValues(alpha: 0.14),
+                  Colors.transparent,
+                ],
+              ),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(
-                  mainAxisSize: MainAxisSize.min,
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Container(
-                      width: 40,
-                      height: 40,
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(11),
-                        color: accent.withValues(alpha: 0.14),
-                        border: Border.all(
-                          color: accent.withValues(alpha: 0.30),
-                        ),
-                      ),
-                      child: Icon(service.icon, size: 19, color: accent),
-                    ),
-                    const SizedBox(width: 12),
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
                       children: [
-                        Text(
-                          service.indexLabel,
-                          style: TextStyle(
-                            fontSize: 11,
-                            fontWeight: FontWeight.w700,
-                            letterSpacing: 1.4,
-                            color: accent,
+                        Container(
+                          width: 40,
+                          height: 40,
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(11),
+                            color: accent.withValues(alpha: 0.16),
+                            border: Border.all(
+                              color: accent.withValues(alpha: 0.36),
+                            ),
                           ),
+                          child: Icon(service.icon, size: 19, color: accent),
                         ),
-                        Text(
-                          '${service.metricValue} · ${service.shortLabel}',
-                          style: const TextStyle(
-                            fontSize: 10.5,
-                            color: LiquidColors.textMuted,
-                          ),
+                        const SizedBox(width: 11),
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              service.indexLabel,
+                              style: TextStyle(
+                                fontSize: 11,
+                                fontWeight: FontWeight.w700,
+                                letterSpacing: 1.4,
+                                color: accent,
+                                fontFeatures: const [
+                                  FontFeature.tabularFigures(),
+                                ],
+                              ),
+                            ),
+                            Text(
+                              service.shortLabel,
+                              style: const TextStyle(
+                                fontSize: 11,
+                                color: LiquidColors.textMuted,
+                              ),
+                            ),
+                          ],
                         ),
                       ],
                     ),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 9,
+                        vertical: 5,
+                      ),
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(9),
+                        color: accent.withValues(alpha: 0.12),
+                        border: Border.all(
+                          color: accent.withValues(alpha: 0.34),
+                        ),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            service.metricValue,
+                            style: TextStyle(
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w700,
+                              color: accent,
+                              fontFeatures: const [
+                                FontFeature.tabularFigures(),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(width: 5),
+                          Icon(
+                            Icons.north_east_rounded,
+                            size: 13,
+                            color: accent,
+                          ),
+                        ],
+                      ),
+                    ),
                   ],
                 ),
-                Container(
-                  width: 38,
-                  height: 38,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: accent.withValues(alpha: 0.12),
-                    border: Border.all(color: accent.withValues(alpha: 0.30)),
-                  ),
-                  child: Icon(
-                    Icons.north_east_rounded,
-                    size: 16,
+                const SizedBox(height: 16),
+                Text(
+                  service.subtitle,
+                  style: TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w600,
+                    letterSpacing: 1.4,
                     color: accent,
                   ),
                 ),
+                const SizedBox(height: 4),
+                Text(
+                  service.title,
+                  style: LiquidType.cardTitleLg(isWide: false),
+                ),
+                const SizedBox(height: 7),
+                Text(
+                  service.description,
+                  style: LiquidType.bodyMuted,
+                ),
+                const SizedBox(height: 15),
+                Container(
+                  height: 1,
+                  color: Colors.white.withValues(alpha: 0.08),
+                ),
+                const SizedBox(height: 12),
+                Wrap(
+                  spacing: 7,
+                  runSpacing: 7,
+                  children: service.tools.map((tool) {
+                    return Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 9.5,
+                        vertical: 5,
+                      ),
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(7),
+                        color: Colors.white.withValues(alpha: 0.045),
+                        border: Border.all(
+                          color: Colors.white.withValues(alpha: 0.09),
+                        ),
+                      ),
+                      child: Text(
+                        tool,
+                        style: const TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w500,
+                          color: Color(0xFFCBD5E1),
+                        ),
+                      ),
+                    );
+                  }).toList(),
+                ),
               ],
             ),
-            const SizedBox(height: 20),
-            Text(
-              service.subtitle,
-              style: TextStyle(
-                fontSize: 10,
-                fontWeight: FontWeight.w600,
-                letterSpacing: 1.6,
-                color: accent,
-              ),
-            ),
-            const SizedBox(height: 6),
-            Text(
-              service.title,
-              style: const TextStyle(
-                fontSize: 20.5,
-                fontWeight: FontWeight.w700,
-                color: Colors.white,
-                letterSpacing: -0.5,
-              ),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              service.description,
-              style: const TextStyle(
-                fontSize: 13.5,
-                height: 1.6,
-                color: Color(0xFF94A3B8),
-              ),
-            ),
-            const SizedBox(height: 18),
-            Container(
-              height: 1,
-              color: Colors.white.withValues(alpha: 0.08),
-            ),
-            const SizedBox(height: 14),
-            Wrap(
-              spacing: 7,
-              runSpacing: 7,
-              children: service.tools.map((tool) {
-                return Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(7),
-                    color: Colors.white.withValues(alpha: 0.045),
-                    border: Border.all(
-                      color: Colors.white.withValues(alpha: 0.09),
-                    ),
-                  ),
-                  child: Text(
-                    tool,
-                    style: const TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w500,
-                      color: Color(0xFFCBD5E1),
-                    ),
-                  ),
-                );
-              }).toList(),
-            ),
-          ],
+          ),
         ),
       ),
     );
@@ -546,44 +487,13 @@ class _DesktopBentoCardState extends State<_DesktopBentoCard> {
             offset: Offset(0.0, _hovered ? -4.0 : 0.0),
             child: Container(
               padding: const EdgeInsets.all(1.1),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(22),
-                gradient: LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: _hovered
-                      ? [
-                          accent.withValues(alpha: 0.72),
-                          secondary.withValues(alpha: 0.34),
-                          const Color(0x22FFFFFF),
-                          accent.withValues(alpha: 0.28),
-                        ]
-                      : [
-                          accent.withValues(alpha: 0.28),
-                          const Color(0x1E94A3B8),
-                          const Color(0x10FFFFFF),
-                          secondary.withValues(alpha: 0.14),
-                        ],
-                  stops: const [0.0, 0.34, 0.70, 1.0],
-                ),
+              decoration: LiquidColors.bentoRim(
+                accent: accent,
+                secondary: secondary,
+                hovered: _hovered,
               ),
               child: Container(
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(21),
-                  gradient: LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: _hovered
-                        ? const [
-                            Color(0xEC0C172C),
-                            Color(0xE6050B16),
-                          ]
-                        : const [
-                            Color(0xDC081122),
-                            Color(0xD8040812),
-                          ],
-                  ),
-                ),
+                decoration: LiquidColors.bentoSurface(hovered: _hovered),
                 child: Stack(
                   children: [
                     // 1. Soft corner accent glow (single native BoxDecoration gradient, zero CustomPaint shader)
@@ -679,7 +589,7 @@ class _DesktopBentoCardState extends State<_DesktopBentoCard> {
                                 Text(
                                   widget.index == 0 ? 'Crash-Free' : 'Responsive',
                                   style: const TextStyle(
-                                    fontSize: 10.5,
+                                    fontSize: 11,
                                     color: LiquidColors.textMuted,
                                   ),
                                 ),
@@ -805,7 +715,7 @@ class _DesktopBentoCardState extends State<_DesktopBentoCard> {
                                           Text(
                                             '${service.metricValue} · ${service.shortLabel}',
                                             style: const TextStyle(
-                                              fontSize: 10.5,
+                                              fontSize: 11,
                                               fontWeight: FontWeight.w500,
                                               color: LiquidColors.textMuted,
                                               fontFeatures: [
@@ -863,23 +773,19 @@ class _DesktopBentoCardState extends State<_DesktopBentoCard> {
                                 Text(
                                   service.subtitle,
                                   style: TextStyle(
-                                    fontSize: 10,
+                                    fontSize: 11,
                                     fontWeight: FontWeight.w600,
-                                    letterSpacing: 1.8,
+                                    letterSpacing: 1.6,
                                     color: accent.withValues(
-                                      alpha: _hovered ? 1.0 : 0.85,
+                                      alpha: _hovered ? 1.0 : 0.88,
                                     ),
                                   ),
                                 ),
                                 const SizedBox(height: 8),
                                 Text(
                                   service.title,
-                                  style: TextStyle(
-                                    fontSize: widget.isWide ? 25 : 21.5,
-                                    fontWeight: FontWeight.w700,
-                                    color: Colors.white,
-                                    letterSpacing: -0.65,
-                                    height: 1.18,
+                                  style: LiquidType.cardTitleLg(
+                                    isWide: widget.isWide,
                                   ),
                                 ),
                                 const SizedBox(height: 10),
@@ -887,12 +793,10 @@ class _DesktopBentoCardState extends State<_DesktopBentoCard> {
                                   service.description,
                                   maxLines: 3,
                                   overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(
-                                    fontSize: 13.8,
-                                    height: 1.62,
+                                  style: LiquidType.body.copyWith(
                                     color: _hovered
-                                        ? const Color(0xFFCBD5E1)
-                                        : const Color(0xFF94A3B8),
+                                        ? LiquidColors.textSecondary
+                                        : LiquidColors.textMuted,
                                   ),
                                 ),
                               ],

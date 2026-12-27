@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:mysite/app/utils/cv/download_cv.dart';
+import 'package:url_launcher/url_launcher.dart';
+import '../data/portfolio_data.dart';
 import '../theme/liquid_theme.dart';
+import 'brand_icons.dart';
 
 class NavDestination {
   final String label;
@@ -48,39 +51,44 @@ class LiquidNavbar extends StatelessWidget {
         ),
         child: Center(
           child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 1180),
-            child: AnimatedContainer(
-              duration: const Duration(milliseconds: 220),
+            constraints: const BoxConstraints(
+              maxWidth: LiquidSpacing.maxContentWidth,
+            ),
+            child: Container(
               padding: EdgeInsets.symmetric(
-                horizontal: isMobile ? 14 : 22,
-                vertical: 10,
+                horizontal: isMobile ? 12 : 20,
+                vertical: isMobile ? 8 : 10,
               ),
               decoration: LiquidColors.glassCard(
-                radius: 20,
+                radius: isMobile ? 16 : LiquidRadius.inner + 4,
                 highlighted: scrolled,
               ),
               child: Row(
                 children: [
                   // Brand Logo
-                  InkWell(
+                  AccessibleTap(
+                    label: 'Hammad.dev Home',
+                    focusRadius: 12,
                     onTap: () => onSelect(0),
-                    borderRadius: BorderRadius.circular(12),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Container(
-                          width: 36,
-                          height: 36,
+                          width: isMobile ? 34 : 36,
+                          height: isMobile ? 34 : 36,
                           decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(11),
+                            borderRadius: BorderRadius.circular(10),
                             gradient: LiquidColors.liquidAccentGradient,
-                            boxShadow: [
-                              BoxShadow(
-                                color: LiquidColors.cyan.withValues(alpha: 0.35),
-                                blurRadius: 14,
-                                offset: const Offset(0, 4),
-                              ),
-                            ],
+                            boxShadow: isMobile
+                                ? null
+                                : [
+                                    BoxShadow(
+                                      color: LiquidColors.cyan
+                                          .withValues(alpha: 0.35),
+                                      blurRadius: 14,
+                                      offset: const Offset(0, 4),
+                                    ),
+                                  ],
                           ),
                           alignment: Alignment.center,
                           child: const Text(
@@ -118,9 +126,9 @@ class LiquidNavbar extends StatelessWidget {
                             const Text(
                               'MOBILE ARCHITECT',
                               style: TextStyle(
-                                fontSize: 9.5,
+                                fontSize: 11,
                                 fontWeight: FontWeight.w600,
-                                letterSpacing: 1.4,
+                                letterSpacing: 1.1,
                                 color: LiquidColors.textMuted,
                               ),
                             ),
@@ -151,33 +159,67 @@ class LiquidNavbar extends StatelessWidget {
 
                   if (isDesktop) const Spacer(),
 
-                  // Resume CTA
+                  // Resume CTA (full pill on desktop/tablet, sleek CV pill on mobile)
                   if (!isMobile)
                     _GradientPillCTA(
                       label: 'Resume',
                       icon: Icons.download_rounded,
                       onTap: () => downloadCV(),
+                    )
+                  else
+                    AccessibleTap(
+                      label: 'Download Resume',
+                      focusRadius: 10,
+                      onTap: () => downloadCV(),
+                      child: Container(
+                        height: 36,
+                        padding: const EdgeInsets.symmetric(horizontal: 11),
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(10),
+                          gradient: LiquidColors.liquidAccentGradient,
+                        ),
+                        child: const Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              Icons.download_rounded,
+                              color: LiquidColors.abyss,
+                              size: 15,
+                            ),
+                            SizedBox(width: 4),
+                            Text(
+                              'CV',
+                              style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w800,
+                                color: LiquidColors.abyss,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
                     ),
 
                   if (!isDesktop) ...[
-                    if (!isMobile) const SizedBox(width: 10),
-                    InkWell(
+                    const SizedBox(width: 8),
+                    AccessibleTap(
+                      label: 'Open navigation menu',
+                      focusRadius: 10,
                       onTap: onOpenDrawer,
-                      borderRadius: BorderRadius.circular(12),
                       child: Container(
-                        width: 40,
-                        height: 40,
+                        width: 36,
+                        height: 36,
                         decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(12),
+                          borderRadius: BorderRadius.circular(10),
                           color: Colors.white.withValues(alpha: 0.06),
                           border: Border.all(
-                            color: Colors.white.withValues(alpha: 0.12),
+                            color: Colors.white.withValues(alpha: 0.14),
                           ),
                         ),
                         child: const Icon(
                           Icons.menu_rounded,
                           color: Colors.white,
-                          size: 20,
+                          size: 19,
                         ),
                       ),
                     ),
@@ -213,37 +255,35 @@ class _NavPillButtonState extends State<_NavPillButton> {
   @override
   Widget build(BuildContext context) {
     final active = widget.selected;
-    return MouseRegion(
-      cursor: SystemMouseCursors.click,
-      onEnter: (_) => setState(() => _hover = true),
-      onExit: (_) => setState(() => _hover = false),
-      child: GestureDetector(
-        onTap: widget.onTap,
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 180),
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(12),
+    return AccessibleTap(
+      label: 'Navigate to ${widget.label}',
+      selected: active,
+      focusRadius: 12,
+      onHover: (v) => setState(() => _hover = v),
+      onTap: widget.onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(12),
+          color: active
+              ? LiquidColors.cyan.withValues(alpha: 0.16)
+              : (_hover
+                  ? Colors.white.withValues(alpha: 0.07)
+                  : Colors.transparent),
+          border: Border.all(
             color: active
-                ? LiquidColors.cyan.withValues(alpha: 0.14)
-                : (_hover
-                    ? Colors.white.withValues(alpha: 0.06)
-                    : Colors.transparent),
-            border: Border.all(
-              color: active
-                  ? LiquidColors.cyan.withValues(alpha: 0.35)
-                  : Colors.transparent,
-            ),
+                ? LiquidColors.cyan.withValues(alpha: 0.42)
+                : Colors.transparent,
           ),
-          child: Text(
-            widget.label,
-            style: TextStyle(
-              fontSize: 12.5,
-              fontWeight: active ? FontWeight.w600 : FontWeight.w500,
-              color: active
-                  ? LiquidColors.cyan
-                  : (_hover ? Colors.white : LiquidColors.textSecondary),
-            ),
+        ),
+        child: Text(
+          widget.label,
+          style: TextStyle(
+            fontSize: 12.5,
+            fontWeight: active ? FontWeight.w600 : FontWeight.w500,
+            color: active
+                ? LiquidColors.cyan
+                : (_hover ? Colors.white : LiquidColors.textSecondary),
           ),
         ),
       ),
@@ -271,43 +311,33 @@ class _GradientPillCTAState extends State<_GradientPillCTA> {
 
   @override
   Widget build(BuildContext context) {
-    return MouseRegion(
-      cursor: SystemMouseCursors.click,
-      onEnter: (_) => setState(() => _hover = true),
-      onExit: (_) => setState(() => _hover = false),
-      child: GestureDetector(
-        onTap: widget.onTap,
-        child: AnimatedScale(
-          duration: const Duration(milliseconds: 160),
-          scale: _hover ? 1.04 : 1.0,
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(12),
-              gradient: LiquidColors.liquidAccentGradient,
-              boxShadow: [
-                BoxShadow(
-                  color: LiquidColors.cyan.withValues(alpha: _hover ? 0.45 : 0.25),
-                  blurRadius: _hover ? 20 : 12,
-                  offset: const Offset(0, 4),
+    return AccessibleTap(
+      label: 'Download ${widget.label}',
+      focusRadius: 12,
+      onHover: (v) => setState(() => _hover = v),
+      onTap: widget.onTap,
+      child: Transform.translate(
+        offset: Offset(0, _hover ? -1.5 : 0.0),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(12),
+            gradient: LiquidColors.liquidAccentGradient,
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(widget.icon, size: 15, color: LiquidColors.abyss),
+              const SizedBox(width: 6),
+              Text(
+                widget.label,
+                style: const TextStyle(
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w700,
+                  color: LiquidColors.abyss,
                 ),
-              ],
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(widget.icon, size: 15, color: LiquidColors.abyss),
-                const SizedBox(width: 6),
-                Text(
-                  widget.label,
-                  style: const TextStyle(
-                    fontSize: 12.5,
-                    fontWeight: FontWeight.w700,
-                    color: LiquidColors.abyss,
-                  ),
-                ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),
@@ -448,8 +478,272 @@ class LiquidMobileDrawer extends StatelessWidget {
                   ),
                 ),
               ),
+              const SizedBox(height: 14),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  AccessibleTap(
+                    label: 'Open GitHub',
+                    focusRadius: 10,
+                    onTap: () => launchUrl(
+                      Uri.parse(PortfolioData.githubUrl),
+                      mode: LaunchMode.externalApplication,
+                    ),
+                    child: Container(
+                      width: 42,
+                      height: 42,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(10),
+                        color: Colors.white.withValues(alpha: 0.05),
+                        border: Border.all(color: LiquidColors.borderSubtle),
+                      ),
+                      child: BrandIcons.github(
+                        size: 17,
+                        color: LiquidColors.textSecondary,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  AccessibleTap(
+                    label: 'Open LinkedIn',
+                    focusRadius: 10,
+                    onTap: () => launchUrl(
+                      Uri.parse(PortfolioData.linkedinUrl),
+                      mode: LaunchMode.externalApplication,
+                    ),
+                    child: Container(
+                      width: 42,
+                      height: 42,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(10),
+                        color: Colors.white.withValues(alpha: 0.05),
+                        border: Border.all(color: LiquidColors.borderSubtle),
+                      ),
+                      child: BrandIcons.linkedin(
+                        size: 16,
+                        color: LiquidColors.textSecondary,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  AccessibleTap(
+                    label: 'Chat on WhatsApp',
+                    focusRadius: 10,
+                    onTap: () => launchUrl(
+                      Uri.parse(PortfolioData.whatsappUrl),
+                      mode: LaunchMode.externalApplication,
+                    ),
+                    child: Container(
+                      width: 42,
+                      height: 42,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(10),
+                        color: LiquidColors.emerald.withValues(alpha: 0.14),
+                        border: Border.all(
+                          color: LiquidColors.emerald.withValues(alpha: 0.40),
+                        ),
+                      ),
+                      child: const Icon(
+                        Icons.chat_rounded,
+                        size: 17,
+                        color: LiquidColors.emerald,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Dashing iOS / Linear-grade Floating Mobile Bottom Dock (<= 760px).
+/// Zero BackdropFilter blur, zero AnimationController tickers -> locked 60fps
+/// on every mobile browser while delivering instant thumb-zone navigation +
+/// 1-tap WhatsApp chat.
+class LiquidMobileBottomDock extends StatelessWidget {
+  final int activeIndex;
+  final ValueChanged<int> onSelect;
+
+  const LiquidMobileBottomDock({
+    super.key,
+    required this.activeIndex,
+    required this.onSelect,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final bool isHome = activeIndex <= 1;
+    final bool isServices = activeIndex >= 2 && activeIndex <= 4;
+    final bool isWorks = activeIndex == 5;
+    final bool isContact = activeIndex == 6;
+
+    return RepaintBoundary(
+      child: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(14, 0, 14, 10),
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 420),
+              child: Container(
+                padding: const EdgeInsets.all(1.1),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(22),
+                  gradient: LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [
+                      LiquidColors.cyan.withValues(alpha: 0.42),
+                      Colors.white.withValues(alpha: 0.16),
+                      LiquidColors.indigo.withValues(alpha: 0.28),
+                    ],
+                  ),
+                ),
+                child: Container(
+                  height: 60,
+                  padding: const EdgeInsets.symmetric(horizontal: 6),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(21),
+                    color: const Color(0xF5070E1E),
+                  ),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: _DockNavItem(
+                          icon: Icons.home_rounded,
+                          label: 'Home',
+                          selected: isHome,
+                          onTap: () => onSelect(0),
+                        ),
+                      ),
+                      Expanded(
+                        child: _DockNavItem(
+                          icon: Icons.grid_view_rounded,
+                          label: 'Services',
+                          selected: isServices,
+                          onTap: () => onSelect(2),
+                        ),
+                      ),
+                      Expanded(
+                        child: _DockNavItem(
+                          icon: Icons.layers_rounded,
+                          label: 'Works',
+                          selected: isWorks,
+                          onTap: () => onSelect(5),
+                        ),
+                      ),
+                      Expanded(
+                        child: _DockNavItem(
+                          icon: Icons.send_rounded,
+                          label: 'Contact',
+                          selected: isContact,
+                          onTap: () => onSelect(6),
+                        ),
+                      ),
+                      Container(
+                        width: 1,
+                        height: 26,
+                        margin: const EdgeInsets.symmetric(horizontal: 5),
+                        color: Colors.white.withValues(alpha: 0.10),
+                      ),
+                      AccessibleTap(
+                        label: 'Chat with Hammad on WhatsApp',
+                        focusRadius: 15,
+                        onTap: () => launchUrl(
+                          Uri.parse(PortfolioData.whatsappUrl),
+                          mode: LaunchMode.externalApplication,
+                        ),
+                        child: Container(
+                          width: 44,
+                          height: 44,
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(15),
+                            gradient: const LinearGradient(
+                              begin: Alignment.topLeft,
+                              end: Alignment.bottomRight,
+                              colors: [Color(0xFF34D399), Color(0xFF14B8A6)],
+                            ),
+                          ),
+                          child: const Icon(
+                            Icons.chat_rounded,
+                            color: LiquidColors.abyss,
+                            size: 20,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _DockNavItem extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  const _DockNavItem({
+    required this.icon,
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return AccessibleTap(
+      label: 'Jump to $label',
+      selected: selected,
+      focusRadius: 14,
+      onTap: onTap,
+      child: Container(
+        height: 46,
+        margin: const EdgeInsets.symmetric(horizontal: 2),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(14),
+          color: selected
+              ? LiquidColors.cyan.withValues(alpha: 0.16)
+              : Colors.transparent,
+          border: Border.all(
+            color: selected
+                ? LiquidColors.cyan.withValues(alpha: 0.42)
+                : Colors.transparent,
+          ),
+        ),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(
+              icon,
+              size: 18,
+              color: selected ? LiquidColors.cyan : LiquidColors.textMuted,
+            ),
+            const SizedBox(height: 2),
+            Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 11,
+                fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                color: selected ? LiquidColors.cyan : LiquidColors.textMuted,
+              ),
+            ),
+          ],
         ),
       ),
     );

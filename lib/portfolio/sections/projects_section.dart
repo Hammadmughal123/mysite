@@ -4,6 +4,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../data/portfolio_data.dart';
 import '../theme/liquid_theme.dart';
 import '../widgets/brand_icons.dart';
+import '../widgets/section_header.dart';
 import '../widgets/smooth_scroll_reveal.dart';
 
 /// Custom scroll behavior enabling mouse-drag + touch + trackpad scrolling on
@@ -44,9 +45,9 @@ class _ProjectsSectionState extends State<ProjectsSection> {
 
   static const List<Color> _projectAccents = [
     LiquidColors.cyan,
-    Color(0xFF818CF8),
+    LiquidColors.indigo,
     LiquidColors.emerald,
-    Color(0xFFFB923C),
+    LiquidColors.violet,
   ];
 
   @override
@@ -143,6 +144,7 @@ class _ProjectsSectionState extends State<ProjectsSection> {
                                     clipBehavior: Clip.hardEdge,
                                     child: Image.asset(
                                       project.iconAsset!,
+                                      semanticLabel: '${project.title} app icon',
                                       fit: BoxFit.cover,
                                       cacheWidth: 128,
                                     ),
@@ -157,9 +159,9 @@ class _ProjectsSectionState extends State<ProjectsSection> {
                                     Text(
                                       project.category.toUpperCase(),
                                       style: TextStyle(
-                                        fontSize: 10,
+                                        fontSize: 11,
                                         fontWeight: FontWeight.w700,
-                                        letterSpacing: 1.5,
+                                        letterSpacing: 1.4,
                                         color: secondaryAccent ?? accent,
                                       ),
                                     ),
@@ -225,6 +227,8 @@ class _ProjectsSectionState extends State<ProjectsSection> {
                                       clipBehavior: Clip.hardEdge,
                                       child: Image.asset(
                                         screens[activeScreen],
+                                        semanticLabel:
+                                            '${project.title} screen preview',
                                         fit: BoxFit.contain,
                                         cacheWidth: 680,
                                         filterQuality: FilterQuality.medium,
@@ -239,6 +243,8 @@ class _ProjectsSectionState extends State<ProjectsSection> {
                                       aspectRatio: 16 / 10,
                                       child: Image.asset(
                                         screens[0],
+                                        semanticLabel:
+                                            '${project.title} showcase mockup',
                                         fit: BoxFit.cover,
                                         cacheWidth: 900,
                                         filterQuality: FilterQuality.medium,
@@ -341,9 +347,9 @@ class _ProjectsSectionState extends State<ProjectsSection> {
                                       Text(
                                         group.heading,
                                         style: TextStyle(
-                                          fontSize: 10.5,
+                                          fontSize: 11,
                                           fontWeight: FontWeight.w700,
-                                          letterSpacing: 1.4,
+                                          letterSpacing: 1.3,
                                           color: secondaryAccent ?? accent,
                                         ),
                                       ),
@@ -512,7 +518,7 @@ class _ProjectsSectionState extends State<ProjectsSection> {
   Widget build(BuildContext context) {
     final screenW = MediaQuery.sizeOf(context).width;
     final isDesktop = screenW >= 960;
-    final isMobile = screenW < 720;
+    final isMobile = LiquidBreakpoints.isMobile(context);
     final hPad = LiquidBreakpoints.horizontalPadding(context);
     final flagship = PortfolioData.flagshipProject;
     final otherProjects = PortfolioData.projects;
@@ -520,24 +526,38 @@ class _ProjectsSectionState extends State<ProjectsSection> {
     return Padding(
       padding: EdgeInsets.symmetric(
         horizontal: hPad,
-        vertical: isDesktop ? 96 : 64,
+        vertical: isDesktop
+            ? LiquidSpacing.sectionVerticalDesktop
+            : LiquidSpacing.sectionVerticalMobile,
       ),
       child: Center(
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 1180),
+          constraints: const BoxConstraints(
+            maxWidth: LiquidSpacing.maxContentWidth,
+          ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Balanced Split Editorial Header
+              // Unified Shared Editorial Header + Right-Aligned GitHub CTA
               SmoothScrollReveal(
                 direction: RevealDirection.bottom,
                 duration: const Duration(milliseconds: 460),
-                child: _ProjectsEditorialHeader(
-                  isDesktop: isDesktop,
-                  onExploreGithub: () => _openUrl(PortfolioData.githubUrl),
+                child: SectionHeader(
+                  tag: '05  /  Selected Works',
+                  titlePrefix: 'Featured',
+                  titleHighlight: 'Projects',
+                  subtitle:
+                      'Production mobile products and UI systems built across Flutter, Native iOS, Native Android, and offline-first cloud architectures.',
+                  trailing: _GithubOutlineCTA(
+                    onTap: () => _openUrl(PortfolioData.githubUrl),
+                  ),
                 ),
               ),
-              SizedBox(height: isDesktop ? 38 : 26),
+              SizedBox(
+                height: isDesktop
+                    ? LiquidSpacing.headerGapDesktop
+                    : LiquidSpacing.headerGapMobile,
+              ),
 
               // 1. TOP PINNED FLAGSHIP: Qalb-e-Huda (Emerald & Gold 3-Phone Showcase)
               SmoothScrollReveal(
@@ -569,30 +589,39 @@ class _ProjectsSectionState extends State<ProjectsSection> {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Container(
-                          width: 7,
-                          height: 7,
-                          decoration: const BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: LiquidColors.cyan,
+                    Expanded(
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Container(
+                            width: 7,
+                            height: 7,
+                            decoration: const BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: LiquidColors.cyan,
+                            ),
                           ),
-                        ),
-                        const SizedBox(width: 9),
-                        Text(
-                          'MORE FEATURED WORKS  (0${otherProjects.length})',
-                          style: const TextStyle(
-                            fontSize: 11,
-                            fontWeight: FontWeight.w700,
-                            letterSpacing: 1.8,
-                            color: Color(0xFFCBD5E1),
-                            fontFeatures: [FontFeature.tabularFigures()],
+                          const SizedBox(width: 9),
+                          Flexible(
+                            child: Text(
+                              isMobile
+                                  ? 'MORE WORKS (0${otherProjects.length})'
+                                  : 'MORE FEATURED WORKS  (0${otherProjects.length})',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                fontSize: 11,
+                                fontWeight: FontWeight.w700,
+                                letterSpacing: 1.4,
+                                color: Color(0xFFCBD5E1),
+                                fontFeatures: [FontFeature.tabularFigures()],
+                              ),
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
+                    const SizedBox(width: 10),
                     Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
@@ -605,6 +634,16 @@ class _ProjectsSectionState extends State<ProjectsSection> {
                             ),
                           ),
                           const SizedBox(width: 12),
+                        ] else ...[
+                          const Text(
+                            'Swipe',
+                            style: TextStyle(
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w500,
+                              color: LiquidColors.cyan,
+                            ),
+                          ),
+                          const SizedBox(width: 8),
                         ],
                         _CarouselArrowBtn(
                           icon: Icons.chevron_left_rounded,
@@ -668,98 +707,6 @@ class _ProjectsSectionState extends State<ProjectsSection> {
   }
 }
 
-class _ProjectsEditorialHeader extends StatelessWidget {
-  final bool isDesktop;
-  final VoidCallback onExploreGithub;
-
-  const _ProjectsEditorialHeader({
-    required this.isDesktop,
-    required this.onExploreGithub,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final titleSize = isDesktop ? 46.0 : 32.0;
-
-    final titleBlock = Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 24,
-              height: 1.8,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(2),
-                gradient: LiquidColors.liquidAccentGradient,
-              ),
-            ),
-            const SizedBox(width: 10),
-            const Text(
-              '05  /  SELECTED WORKS',
-              style: TextStyle(
-                fontSize: 11.5,
-                fontWeight: FontWeight.w600,
-                letterSpacing: 2.2,
-                color: LiquidColors.cyan,
-                fontFeatures: [FontFeature.tabularFigures()],
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 14),
-        Wrap(
-          crossAxisAlignment: WrapCrossAlignment.center,
-          children: [
-            Text(
-              'Featured ',
-              style: TextStyle(
-                fontSize: titleSize,
-                fontWeight: FontWeight.w700,
-                letterSpacing: -1.4,
-                height: 1.1,
-                color: Colors.white,
-              ),
-            ),
-            GradientText(
-              'Projects',
-              style: TextStyle(
-                fontSize: titleSize,
-                fontWeight: FontWeight.w700,
-                letterSpacing: -1.4,
-                height: 1.1,
-              ),
-            ),
-          ],
-        ),
-      ],
-    );
-
-    final githubBtn = _GithubOutlineCTA(onTap: onExploreGithub);
-
-    if (!isDesktop) {
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          titleBlock,
-          const SizedBox(height: 18),
-          githubBtn,
-        ],
-      );
-    }
-
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.end,
-      children: [
-        Expanded(child: titleBlock),
-        const SizedBox(width: 24),
-        githubBtn,
-      ],
-    );
-  }
-}
-
 class _GithubOutlineCTA extends StatefulWidget {
   final VoidCallback onTap;
   const _GithubOutlineCTA({required this.onTap});
@@ -773,51 +720,49 @@ class _GithubOutlineCTAState extends State<_GithubOutlineCTA> {
 
   @override
   Widget build(BuildContext context) {
-    return MouseRegion(
-      cursor: SystemMouseCursors.click,
-      onEnter: (_) => setState(() => _hovered = true),
-      onExit: (_) => setState(() => _hovered = false),
-      child: GestureDetector(
-        onTap: widget.onTap,
-        child: Transform.translate(
-          offset: Offset(0, _hovered ? -2.0 : 0.0),
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 11),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(12),
+    return AccessibleTap(
+      label: 'Explore all projects on GitHub',
+      focusRadius: 12,
+      onHover: (v) => setState(() => _hovered = v),
+      onTap: widget.onTap,
+      child: Transform.translate(
+        offset: Offset(0, _hovered ? -2.0 : 0.0),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 11),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(12),
+            color: _hovered
+                ? LiquidColors.cyan.withValues(alpha: 0.14)
+                : const Color(0xCC070F20),
+            border: Border.all(
               color: _hovered
-                  ? LiquidColors.cyan.withValues(alpha: 0.14)
-                  : const Color(0xCC070F20),
-              border: Border.all(
-                color: _hovered
-                    ? LiquidColors.cyan.withValues(alpha: 0.58)
-                    : const Color(0x2894A3B8),
+                  ? LiquidColors.cyan.withValues(alpha: 0.58)
+                  : const Color(0x2894A3B8),
+            ),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              BrandIcons.github(
+                size: 16,
+                color: _hovered ? Colors.white : LiquidColors.cyan,
               ),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                BrandIcons.github(
-                  size: 16,
-                  color: _hovered ? Colors.white : LiquidColors.cyan,
+              const SizedBox(width: 9),
+              const Text(
+                'Explore All on GitHub',
+                style: TextStyle(
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w600,
+                  color: Colors.white,
                 ),
-                const SizedBox(width: 9),
-                const Text(
-                  'Explore All on GitHub',
-                  style: TextStyle(
-                    fontSize: 12.5,
-                    fontWeight: FontWeight.w600,
-                    color: Colors.white,
-                  ),
-                ),
-                const SizedBox(width: 6),
-                const Icon(
-                  Icons.north_east_rounded,
-                  size: 14,
-                  color: LiquidColors.cyan,
-                ),
-              ],
-            ),
+              ),
+              const SizedBox(width: 6),
+              const Icon(
+                Icons.north_east_rounded,
+                size: 14,
+                color: LiquidColors.cyan,
+              ),
+            ],
           ),
         ),
       ),
@@ -855,6 +800,13 @@ class _QalbEHudaFlagshipShowcase extends StatefulWidget {
 class _QalbEHudaFlagshipShowcaseState
     extends State<_QalbEHudaFlagshipShowcase> {
   int _hoveredPhone = -1;
+  int _activeMobileScreen = 0;
+
+  static const List<String> _mobileTabLabels = [
+    'Quran & Home',
+    'Hadith',
+    'Daily Duas',
+  ];
 
   @override
   Widget build(BuildContext context) {
@@ -907,17 +859,17 @@ class _QalbEHudaFlagshipShowcaseState
                   Text(
                     'APP SHOWCASE · 3 LIVE SCREENS',
                     style: TextStyle(
-                      fontSize: 9.5,
+                      fontSize: 11,
                       fontWeight: FontWeight.w700,
-                      letterSpacing: 1.4,
-                      color: gold.withValues(alpha: 0.92),
+                      letterSpacing: 1.2,
+                      color: gold.withValues(alpha: 0.94),
                     ),
                   ),
                 ],
               ),
               Container(
                 padding:
-                    const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                    const EdgeInsets.symmetric(horizontal: 8, vertical: 3.5),
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(6),
                   color: emerald.withValues(alpha: 0.16),
@@ -926,9 +878,9 @@ class _QalbEHudaFlagshipShowcaseState
                 child: Text(
                   'OFFLINE-FIRST',
                   style: TextStyle(
-                    fontSize: 9,
+                    fontSize: 11,
                     fontWeight: FontWeight.w700,
-                    letterSpacing: 1.0,
+                    letterSpacing: 0.9,
                     color: emerald,
                   ),
                 ),
@@ -937,57 +889,160 @@ class _QalbEHudaFlagshipShowcaseState
           ),
           const SizedBox(height: 16),
 
-          // 3 Real App Screenshots arranged with elevated Center Hero Phone
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              // Left Phone: Hadith Collections
-              Expanded(
-                flex: 9,
-                child: _PhoneMockupFrame(
-                  asset: screens[1],
-                  label: 'Hadith',
-                  accent: emerald,
-                  isCenter: false,
-                  hovered: !widget.isMobile && _hoveredPhone == 1,
-                  isMobile: widget.isMobile,
-                  onHover: (v) => setState(() => _hoveredPhone = v ? 1 : -1),
-                  onTap: () => widget.onInspectScreen(1),
+          // Mobile: Interactive Single-Phone Showcase + Segmented Screen Switcher
+          // (decodes 1 crisp screen at a time -> 3x faster & far more readable!)
+          if (widget.isMobile) ...[
+            AccessibleTap(
+              label:
+                  'Inspect Qalb-e-Huda ${_mobileTabLabels[_activeMobileScreen]} screenshot',
+              focusRadius: 20,
+              onTap: () => widget.onInspectScreen(_activeMobileScreen),
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 208),
+                  child: Container(
+                    padding: const EdgeInsets.all(6),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(22),
+                      color: const Color(0xFF030A0B),
+                      border: Border.all(
+                        color: gold.withValues(alpha: 0.56),
+                        width: 1.2,
+                      ),
+                    ),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Container(
+                          width: 34,
+                          height: 3.5,
+                          margin: const EdgeInsets.only(top: 1, bottom: 5),
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(999),
+                            color: Colors.white.withValues(alpha: 0.22),
+                          ),
+                        ),
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(15),
+                          clipBehavior: Clip.hardEdge,
+                          child: AspectRatio(
+                            aspectRatio: 9 / 15.6,
+                            child: Image.asset(
+                              screens[_activeMobileScreen],
+                              semanticLabel:
+                                  'Qalb-e-Huda ${_mobileTabLabels[_activeMobileScreen]} screen',
+                              fit: BoxFit.cover,
+                              cacheWidth: 380,
+                              filterQuality: FilterQuality.medium,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
                 ),
               ),
-              SizedBox(width: widget.isMobile ? 8 : 14),
-              // Center Hero Phone: Home / Quran Mushaf
-              Expanded(
-                flex: 11,
-                child: _PhoneMockupFrame(
-                  asset: screens[0],
-                  label: 'Quran & Home',
-                  accent: gold,
-                  isCenter: true,
-                  hovered: !widget.isMobile && _hoveredPhone == 0,
-                  isMobile: widget.isMobile,
-                  onHover: (v) => setState(() => _hoveredPhone = v ? 0 : -1),
-                  onTap: () => widget.onInspectScreen(0),
-                ),
+            ),
+            const SizedBox(height: 12),
+            // Crisp 3-Tab Segmented Switcher
+            Container(
+              padding: const EdgeInsets.all(4),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(12),
+                color: const Color(0xC0030A0B),
+                border: Border.all(color: Colors.white.withValues(alpha: 0.10)),
               ),
-              SizedBox(width: widget.isMobile ? 8 : 14),
-              // Right Phone: Daily Duas & Adhkar
-              Expanded(
-                flex: 9,
-                child: _PhoneMockupFrame(
-                  asset: screens[2],
-                  label: 'Duas',
-                  accent: emerald,
-                  isCenter: false,
-                  hovered: !widget.isMobile && _hoveredPhone == 2,
-                  isMobile: widget.isMobile,
-                  onHover: (v) => setState(() => _hoveredPhone = v ? 2 : -1),
-                  onTap: () => widget.onInspectScreen(2),
-                ),
+              child: Row(
+                children: List.generate(_mobileTabLabels.length, (i) {
+                  final sel = i == _activeMobileScreen;
+                  return Expanded(
+                    child: AccessibleTap(
+                      label: 'Show ${_mobileTabLabels[i]} screen',
+                      selected: sel,
+                      focusRadius: 9,
+                      onTap: () => setState(() => _activeMobileScreen = i),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(vertical: 8),
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(9),
+                          color: sel
+                              ? emerald.withValues(alpha: 0.22)
+                              : Colors.transparent,
+                          border: Border.all(
+                            color: sel
+                                ? gold.withValues(alpha: 0.52)
+                                : Colors.transparent,
+                          ),
+                        ),
+                        child: Text(
+                          _mobileTabLabels[i],
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 11.5,
+                            fontWeight: sel ? FontWeight.w700 : FontWeight.w500,
+                            color: sel ? Colors.white : LiquidColors.textMuted,
+                          ),
+                        ),
+                      ),
+                    ),
+                  );
+                }),
               ),
-            ],
-          ),
+            ),
+          ] else
+            // Desktop/Tablet: 3 Real App Screenshots arranged with elevated Center Hero Phone
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                // Left Phone: Hadith Collections
+                Expanded(
+                  flex: 9,
+                  child: _PhoneMockupFrame(
+                    asset: screens[1],
+                    label: 'Hadith',
+                    accent: emerald,
+                    isCenter: false,
+                    hovered: _hoveredPhone == 1,
+                    isMobile: false,
+                    onHover: (v) => setState(() => _hoveredPhone = v ? 1 : -1),
+                    onTap: () => widget.onInspectScreen(1),
+                  ),
+                ),
+                const SizedBox(width: 14),
+                // Center Hero Phone: Home / Quran Mushaf
+                Expanded(
+                  flex: 11,
+                  child: _PhoneMockupFrame(
+                    asset: screens[0],
+                    label: 'Quran & Home',
+                    accent: gold,
+                    isCenter: true,
+                    hovered: _hoveredPhone == 0,
+                    isMobile: false,
+                    onHover: (v) => setState(() => _hoveredPhone = v ? 0 : -1),
+                    onTap: () => widget.onInspectScreen(0),
+                  ),
+                ),
+                const SizedBox(width: 14),
+                // Right Phone: Daily Duas & Adhkar
+                Expanded(
+                  flex: 9,
+                  child: _PhoneMockupFrame(
+                    asset: screens[2],
+                    label: 'Duas',
+                    accent: emerald,
+                    isCenter: false,
+                    hovered: _hoveredPhone == 2,
+                    isMobile: false,
+                    onHover: (v) => setState(() => _hoveredPhone = v ? 2 : -1),
+                    onTap: () => widget.onInspectScreen(2),
+                  ),
+                ),
+              ],
+            ),
           const SizedBox(height: 12),
 
           // Quick Metrics Strip inside Flagship Stage
@@ -1064,6 +1119,7 @@ class _QalbEHudaFlagshipShowcaseState
                 clipBehavior: Clip.hardEdge,
                 child: Image.asset(
                   p.iconAsset!,
+                  semanticLabel: '${p.title} app icon',
                   fit: BoxFit.cover,
                   cacheWidth: 160,
                   filterQuality: FilterQuality.medium,
@@ -1088,9 +1144,9 @@ class _QalbEHudaFlagshipShowcaseState
                     child: Text(
                       'LATEST FLAGSHIP RELEASE',
                       style: TextStyle(
-                        fontSize: 9.5,
+                        fontSize: 11,
                         fontWeight: FontWeight.w700,
-                        letterSpacing: 1.3,
+                        letterSpacing: 1.1,
                         color: gold,
                       ),
                     ),
@@ -1191,14 +1247,88 @@ class _QalbEHudaFlagshipShowcaseState
         ),
         const SizedBox(height: 20),
 
-        // Action Buttons
-        Wrap(
-          spacing: 12,
-          runSpacing: 10,
-          children: [
-            MouseRegion(
-              cursor: SystemMouseCursors.click,
-              child: GestureDetector(
+        // Action Buttons (full-width equal row on mobile, compact wrap on desktop)
+        if (widget.isMobile)
+          Row(
+            children: [
+              Expanded(
+                child: AccessibleTap(
+                  label: 'View full overview of ${p.title}',
+                  focusRadius: 11,
+                  onTap: () => widget.onInspectScreen(0),
+                  child: Container(
+                    height: 46,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(11),
+                      gradient: LinearGradient(colors: [emerald, gold]),
+                    ),
+                    child: const Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Text(
+                          'App Overview',
+                          style: TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w700,
+                            color: LiquidColors.abyss,
+                          ),
+                        ),
+                        SizedBox(width: 6),
+                        Icon(
+                          Icons.arrow_forward_rounded,
+                          size: 15,
+                          color: LiquidColors.abyss,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: AccessibleTap(
+                  label: 'Open GitHub profile for ${p.title}',
+                  focusRadius: 11,
+                  onTap: widget.onOpenGithub,
+                  child: Container(
+                    height: 46,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(11),
+                      color: Colors.white.withValues(alpha: 0.06),
+                      border: Border.all(
+                        color: Colors.white.withValues(alpha: 0.18),
+                      ),
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        BrandIcons.github(size: 15, color: Colors.white),
+                        const SizedBox(width: 7),
+                        const Text(
+                          'GitHub',
+                          style: TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
+                            color: Colors.white,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          )
+        else
+          Wrap(
+            spacing: 12,
+            runSpacing: 10,
+            children: [
+              AccessibleTap(
+                label: 'View full overview of ${p.title}',
+                focusRadius: 11,
                 onTap: () => widget.onInspectScreen(0),
                 child: Container(
                   padding: const EdgeInsets.symmetric(
@@ -1232,10 +1362,9 @@ class _QalbEHudaFlagshipShowcaseState
                   ),
                 ),
               ),
-            ),
-            MouseRegion(
-              cursor: SystemMouseCursors.click,
-              child: GestureDetector(
+              AccessibleTap(
+                label: 'Open GitHub profile for ${p.title}',
+                focusRadius: 11,
                 onTap: widget.onOpenGithub,
                 child: Container(
                   padding: const EdgeInsets.symmetric(
@@ -1266,9 +1395,8 @@ class _QalbEHudaFlagshipShowcaseState
                   ),
                 ),
               ),
-            ),
-          ],
-        ),
+            ],
+          ),
       ],
     );
 
@@ -1370,6 +1498,7 @@ class _PhoneMockupFrame extends StatelessWidget {
                 aspectRatio: 9 / 17.2,
                 child: Image.asset(
                   asset,
+                  semanticLabel: 'Qalb-e-Huda $label screen',
                   fit: BoxFit.cover,
                   cacheWidth: isMobile ? 280 : 420,
                   filterQuality:
@@ -1384,7 +1513,7 @@ class _PhoneMockupFrame extends StatelessWidget {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
-              fontSize: 10,
+              fontSize: 11,
               fontWeight: isCenter || hovered ? FontWeight.w600 : FontWeight.w500,
               color: isCenter || hovered ? accent : LiquidColors.textMuted,
             ),
@@ -1437,7 +1566,7 @@ class _StageMiniStat extends StatelessWidget {
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: const TextStyle(
-            fontSize: 9.5,
+            fontSize: 11,
             color: LiquidColors.textMuted,
           ),
         ),
@@ -1464,31 +1593,32 @@ class _CarouselArrowBtnState extends State<_CarouselArrowBtn> {
 
   @override
   Widget build(BuildContext context) {
-    return MouseRegion(
-      cursor: SystemMouseCursors.click,
-      onEnter: (_) => setState(() => _hovered = true),
-      onExit: (_) => setState(() => _hovered = false),
-      child: GestureDetector(
-        onTap: widget.onTap,
-        child: Container(
-          width: 34,
-          height: 34,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
+    final dirLabel = widget.icon == Icons.chevron_left_rounded
+        ? 'Scroll projects left'
+        : 'Scroll projects right';
+    return AccessibleTap(
+      label: dirLabel,
+      focusRadius: 999,
+      onHover: (v) => setState(() => _hovered = v),
+      onTap: widget.onTap,
+      child: Container(
+        width: 34,
+        height: 34,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: _hovered
+              ? LiquidColors.cyan.withValues(alpha: 0.18)
+              : const Color(0xCC070F20),
+          border: Border.all(
             color: _hovered
-                ? LiquidColors.cyan.withValues(alpha: 0.18)
-                : const Color(0xCC070F20),
-            border: Border.all(
-              color: _hovered
-                  ? LiquidColors.cyan.withValues(alpha: 0.60)
-                  : const Color(0x2894A3B8),
-            ),
+                ? LiquidColors.cyan.withValues(alpha: 0.60)
+                : const Color(0x2894A3B8),
           ),
-          child: Icon(
-            widget.icon,
-            size: 19,
-            color: _hovered ? LiquidColors.cyan : Colors.white,
-          ),
+        ),
+        child: Icon(
+          widget.icon,
+          size: 19,
+          color: _hovered ? LiquidColors.cyan : Colors.white,
         ),
       ),
     );
@@ -1583,6 +1713,7 @@ class _HorizontalProjectCardState extends State<_HorizontalProjectCard> {
                           scale: active ? 1.03 : 1.0,
                           child: Image.asset(
                             p.imageAsset,
+                            semanticLabel: '${p.title} mobile app preview',
                             fit: BoxFit.cover,
                             cacheWidth: widget.isMobile ? 460 : 560,
                             filterQuality: widget.isMobile
@@ -1622,7 +1753,7 @@ class _HorizontalProjectCardState extends State<_HorizontalProjectCard> {
                             child: Text(
                               '0${widget.index + 1} · ${p.category}',
                               style: TextStyle(
-                                fontSize: 9.5,
+                                fontSize: 11,
                                 fontWeight: FontWeight.w600,
                                 color: accent,
                               ),
@@ -1713,7 +1844,7 @@ class _HorizontalProjectCardState extends State<_HorizontalProjectCard> {
                           child: Text(
                             t,
                             style: TextStyle(
-                              fontSize: 10.5,
+                              fontSize: 11,
                               color: active
                                   ? Colors.white
                                   : const Color(0xFFCBD5E1),

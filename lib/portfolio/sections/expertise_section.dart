@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import '../data/portfolio_data.dart';
 import '../theme/liquid_theme.dart';
+import '../widgets/section_header.dart';
 import '../widgets/smooth_scroll_reveal.dart';
 
 /// Dashing Spaced Luminous Bento Showcase for `03 / Technical Expertise`.
@@ -37,7 +38,7 @@ class _ExpertiseSectionState extends State<ExpertiseSection> {
   Widget build(BuildContext context) {
     final screenW = MediaQuery.sizeOf(context).width;
     final isDesktop = screenW >= 960;
-    final isMobile = screenW < 720;
+    final isMobile = LiquidBreakpoints.isMobile(context);
     final hPad = LiquidBreakpoints.horizontalPadding(context);
 
     final filtered = _selectedFilter == 'All'
@@ -49,23 +50,33 @@ class _ExpertiseSectionState extends State<ExpertiseSection> {
     return Padding(
       padding: EdgeInsets.symmetric(
         horizontal: hPad,
-        vertical: isDesktop ? 104 : 68,
+        vertical: isDesktop
+            ? LiquidSpacing.sectionVerticalDesktop
+            : LiquidSpacing.sectionVerticalMobile,
       ),
       child: Center(
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 1180),
+          constraints: const BoxConstraints(
+            maxWidth: LiquidSpacing.maxContentWidth,
+          ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Split Editorial Header + Interactive Category Filter Pills
+              // Unified Shared Editorial Header + Interactive Category Filter Pills
               SmoothScrollReveal(
                 direction: RevealDirection.bottom,
                 duration: const Duration(milliseconds: 460),
-                child: _ExpertiseHeader(
-                  isDesktop: isDesktop,
-                  filters: _filters,
-                  selectedFilter: _selectedFilter,
-                  onSelectFilter: (f) => setState(() => _selectedFilter = f),
+                child: SectionHeader(
+                  tag: '03  /  Technical Matrix',
+                  titlePrefix: 'Technical',
+                  titleHighlight: 'Expertise',
+                  subtitle:
+                      'Production-tested mobile systems across Google AdMob & Meta Ads monetization, Android/iOS in-app purchases, real-time media, and native architecture.',
+                  trailing: _FilterPillBar(
+                    filters: _filters,
+                    selectedFilter: _selectedFilter,
+                    onSelectFilter: (f) => setState(() => _selectedFilter = f),
+                  ),
                 ),
               ),
               const SizedBox(height: 28),
@@ -173,14 +184,12 @@ class _ExpertiseSectionState extends State<ExpertiseSection> {
   }
 }
 
-class _ExpertiseHeader extends StatelessWidget {
-  final bool isDesktop;
+class _FilterPillBar extends StatelessWidget {
   final List<String> filters;
   final String selectedFilter;
   final ValueChanged<String> onSelectFilter;
 
-  const _ExpertiseHeader({
-    required this.isDesktop,
+  const _FilterPillBar({
     required this.filters,
     required this.selectedFilter,
     required this.onSelectFilter,
@@ -188,140 +197,62 @@ class _ExpertiseHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final titleSize = isDesktop ? 44.0 : 30.0;
-
-    final titleBlock = Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 24,
-              height: 1.8,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(2),
-                gradient: LiquidColors.liquidAccentGradient,
+    final isMobile = LiquidBreakpoints.isMobile(context);
+    final pills = filters.map((f) {
+      final active = f == selectedFilter;
+      return Padding(
+        padding: EdgeInsets.only(right: isMobile ? 4 : 0),
+        child: AccessibleTap(
+          label: 'Filter expertise by $f',
+          selected: active,
+          focusRadius: LiquidRadius.chip,
+          onTap: () => onSelectFilter(f),
+          child: Container(
+            padding: const EdgeInsets.symmetric(
+              horizontal: 13,
+              vertical: 8,
+            ),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(LiquidRadius.chip),
+              color: active
+                  ? LiquidColors.cyan.withValues(alpha: 0.16)
+                  : Colors.transparent,
+              border: Border.all(
+                color: active
+                    ? LiquidColors.cyan.withValues(alpha: 0.48)
+                    : Colors.transparent,
               ),
             ),
-            const SizedBox(width: 10),
-            const Text(
-              '03  /  TECHNICAL MATRIX',
+            child: Text(
+              f,
               style: TextStyle(
-                fontSize: 11.5,
-                fontWeight: FontWeight.w600,
-                letterSpacing: 2.2,
-                color: LiquidColors.cyan,
-                fontFeatures: [FontFeature.tabularFigures()],
+                fontSize: 12,
+                fontWeight: active ? FontWeight.w600 : FontWeight.w500,
+                color: active ? LiquidColors.cyan : LiquidColors.textMuted,
               ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 14),
-        Wrap(
-          crossAxisAlignment: WrapCrossAlignment.center,
-          children: [
-            Text(
-              'Technical ',
-              style: TextStyle(
-                fontSize: titleSize,
-                fontWeight: FontWeight.w700,
-                letterSpacing: -1.3,
-                height: 1.12,
-                color: Colors.white,
-              ),
-            ),
-            GradientText(
-              'Expertise',
-              style: TextStyle(
-                fontSize: titleSize,
-                fontWeight: FontWeight.w700,
-                letterSpacing: -1.3,
-                height: 1.12,
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 10),
-         ConstrainedBox(
-          constraints:const BoxConstraints(maxWidth: 560),
-          child:const Text(
-            'Production-tested mobile systems across Google AdMob & Meta Ads monetization, Android/iOS in-app purchases, real-time media, and native architecture.',
-            style: TextStyle(
-              fontSize: 14.5,
-              height: 1.62,
-              color: LiquidColors.textMuted,
             ),
           ),
         ),
-      ],
-    );
+      );
+    }).toList();
 
-    final filterBar = Container(
+    return Container(
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(12),
-        color: const Color(0xCC060D1C),
-        border: Border.all(color: const Color(0x2694A3B8)),
+        borderRadius: BorderRadius.circular(LiquidRadius.inner - 2),
+        color: LiquidColors.cardTop,
+        border: Border.all(color: LiquidColors.borderSubtle),
       ),
-      child: Wrap(
-        spacing: 4,
-        runSpacing: 4,
-        children: filters.map((f) {
-          final active = f == selectedFilter;
-          return MouseRegion(
-            cursor: SystemMouseCursors.click,
-            child: GestureDetector(
-              onTap: () => onSelectFilter(f),
-              child: Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 13,
-                  vertical: 7.5,
-                ),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(8),
-                  color: active
-                      ? LiquidColors.cyan.withValues(alpha: 0.16)
-                      : Colors.transparent,
-                  border: Border.all(
-                    color: active
-                        ? LiquidColors.cyan.withValues(alpha: 0.48)
-                        : Colors.transparent,
-                  ),
-                ),
-                child: Text(
-                  f,
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: active ? FontWeight.w600 : FontWeight.w500,
-                    color: active ? LiquidColors.cyan : LiquidColors.textMuted,
-                  ),
-                ),
-              ),
+      child: isMobile
+          ? SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(mainAxisSize: MainAxisSize.min, children: pills),
+            )
+          : Wrap(
+              spacing: 4,
+              runSpacing: 4,
+              children: pills,
             ),
-          );
-        }).toList(),
-      ),
-    );
-
-    if (!isDesktop) {
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          titleBlock,
-          const SizedBox(height: 18),
-          filterBar,
-        ],
-      );
-    }
-
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.end,
-      children: [
-        Expanded(child: titleBlock),
-        const SizedBox(width: 24),
-        filterBar,
-      ],
     );
   }
 }
@@ -357,38 +288,12 @@ class _ExpertiseBentoCardState extends State<_ExpertiseBentoCard> {
       child: Container(
         // Outer 1px Luminous Gradient Border Shell
         padding: const EdgeInsets.all(1.1),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(22),
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: active
-                ? [
-                    accent.withValues(alpha: 0.78),
-                    accent.withValues(alpha: 0.28),
-                    const Color(0x1EFFFFFF),
-                    accent.withValues(alpha: 0.34),
-                  ]
-                : [
-                    accent.withValues(alpha: widget.featured ? 0.42 : 0.28),
-                    const Color(0x2094A3B8),
-                    const Color(0x10FFFFFF),
-                    accent.withValues(alpha: 0.16),
-                  ],
-            stops: const [0.0, 0.34, 0.70, 1.0],
-          ),
+        decoration: LiquidColors.bentoRim(
+          accent: accent,
+          hovered: active,
         ),
         child: Container(
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(21),
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: active
-                  ? const [Color(0xEB0B162B), Color(0xE6050A14)]
-                  : const [Color(0xDC081122), Color(0xD8040812)],
-            ),
-          ),
+          decoration: LiquidColors.bentoSurface(hovered: active),
           child: Stack(
             children: [
               // Soft corner radial accent aura (single GPU BoxDecoration gradient)
@@ -493,9 +398,9 @@ class _ExpertiseBentoCardState extends State<_ExpertiseBentoCard> {
                                     Text(
                                       item.category.toUpperCase(),
                                       style: const TextStyle(
-                                        fontSize: 9.5,
+                                        fontSize: 11,
                                         fontWeight: FontWeight.w600,
-                                        letterSpacing: 1.2,
+                                        letterSpacing: 1.1,
                                         color: LiquidColors.textMuted,
                                       ),
                                     ),
@@ -532,9 +437,9 @@ class _ExpertiseBentoCardState extends State<_ExpertiseBentoCard> {
                                   Text(
                                     item.badge,
                                     style: TextStyle(
-                                      fontSize: 9.5,
+                                      fontSize: 11,
                                       fontWeight: FontWeight.w700,
-                                      letterSpacing: 1.0,
+                                      letterSpacing: 0.9,
                                       color: accent,
                                     ),
                                   ),
@@ -662,9 +567,9 @@ class _TechMarqueeStripState extends State<_TechMarqueeStrip>
   static const List<Color> _dotColors = [
     LiquidColors.cyan,
     LiquidColors.emerald,
-    Color(0xFFFBBF24),
-    Color(0xFF818CF8),
-    Color(0xFFFB923C),
+    LiquidColors.indigo,
+    LiquidColors.violet,
+    LiquidColors.sky,
   ];
 
   @override
@@ -692,7 +597,7 @@ class _TechMarqueeStripState extends State<_TechMarqueeStrip>
 
   void _syncVisibility() {
     if (!mounted) return;
-    if (widget.isMobile || MediaQuery.sizeOf(context).width < 720) {
+    if (widget.isMobile || MediaQuery.sizeOf(context).width <= 760) {
       if (_controller.isAnimating) _controller.stop(canceled: false);
       return;
     }

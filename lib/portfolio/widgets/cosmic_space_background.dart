@@ -83,7 +83,7 @@ class _CosmicSpaceBackgroundState extends State<CosmicSpaceBackground>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    final isMobile = MediaQuery.sizeOf(context).width < 720;
+    final isMobile = MediaQuery.sizeOf(context).width <= 760;
     if (isMobile != _isMobileViewport) {
       _isMobileViewport = isMobile;
       if (isMobile && _ticker.isActive) {
@@ -311,9 +311,49 @@ class _CosmicSpaceBackgroundState extends State<CosmicSpaceBackground>
 
   @override
   Widget build(BuildContext context) {
-    final isMobile = MediaQuery.sizeOf(context).width < 720;
+    final isMobile = MediaQuery.sizeOf(context).width <= 760;
 
-    // Cached static Milky Way texture sized per viewport (instant mobile decode)
+    // Mobile: ultra-lean single-vignette cached GPU layer (540px texture,
+    // half overdraw, zero tickers -> locked 60fps even on budget phones!)
+    if (isMobile) {
+      return IgnorePointer(
+        child: RepaintBoundary(
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              const ColoredBox(color: LiquidColors.abyss),
+              Image(
+                image: ResizeImage(
+                  const AssetImage('assets/imgs/space_moon_bg.jpg'),
+                  width: 540,
+                ),
+                excludeFromSemantics: true,
+                fit: BoxFit.cover,
+                alignment: const Alignment(0.15, -0.1),
+                filterQuality: FilterQuality.low,
+                gaplessPlayback: true,
+              ),
+              const DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      Color(0x9A030712),
+                      Color(0x6E030712),
+                      Color(0xC2030712),
+                    ],
+                    stops: [0.0, 0.45, 1.0],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
+    // Desktop cached static Milky Way texture
     final cachedBackdrop = RepaintBoundary(
       child: Stack(
         fit: StackFit.expand,
@@ -322,8 +362,9 @@ class _CosmicSpaceBackgroundState extends State<CosmicSpaceBackground>
           Image(
             image: ResizeImage(
               const AssetImage('assets/imgs/space_moon_bg.jpg'),
-              width: isMobile ? 720 : 1280,
+              width: 1280,
             ),
+            excludeFromSemantics: true,
             fit: BoxFit.cover,
             alignment: const Alignment(0.15, -0.1),
             filterQuality: FilterQuality.low,
@@ -361,11 +402,6 @@ class _CosmicSpaceBackgroundState extends State<CosmicSpaceBackground>
         ],
       ),
     );
-
-    // Mobile: 100% static cached GPU layer — zero tickers, zero lag!
-    if (isMobile) {
-      return IgnorePointer(child: cachedBackdrop);
-    }
 
     // Desktop Web: GPU-translated subtle parallax backdrop + event-driven
     // interactive space FX canvas (constellations, cursor wake, click rings,

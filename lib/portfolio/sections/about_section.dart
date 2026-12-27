@@ -2,6 +2,7 @@ import 'dart:ui' show FontFeature;
 import 'package:flutter/material.dart';
 import '../data/portfolio_data.dart';
 import '../theme/liquid_theme.dart';
+import '../widgets/section_header.dart';
 import '../widgets/smooth_scroll_reveal.dart';
 
 /// Dashing Dribbble / Awwwards-grade Dark Bento "About / Engineering Profile"
@@ -60,27 +61,40 @@ class AboutSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final screenW = MediaQuery.sizeOf(context).width;
     final isDesktop = screenW >= 1020;
-    final isMobile = screenW < 720;
+    final isMobile = LiquidBreakpoints.isMobile(context);
     final hPad = LiquidBreakpoints.horizontalPadding(context);
 
     return Padding(
       padding: EdgeInsets.symmetric(
         horizontal: hPad,
-        vertical: isDesktop ? 92 : 64,
+        vertical: isDesktop
+            ? LiquidSpacing.sectionVerticalDesktop
+            : LiquidSpacing.sectionVerticalMobile,
       ),
       child: Center(
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 1180),
+          constraints: const BoxConstraints(
+            maxWidth: LiquidSpacing.maxContentWidth,
+          ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Editorial Header + Location/Availability Telemetry Pill
+              // Unified Shared Editorial Header + Location/Availability Pill
               SmoothScrollReveal(
                 direction: RevealDirection.bottom,
                 duration: const Duration(milliseconds: 460),
-                child: _AboutEditorialHeader(isDesktop: isDesktop),
+                child: SectionHeader(
+                  tag: '01  /  Engineering Profile',
+                  titlePrefix: 'Crafted for Speed, Scale &',
+                  titleHighlight: 'Real-World Impact',
+                  trailing: isDesktop ? const _LocationStatusPill() : null,
+                ),
               ),
-              SizedBox(height: isDesktop ? 44 : 28),
+              SizedBox(
+                height: isDesktop
+                    ? LiquidSpacing.headerGapDesktop
+                    : LiquidSpacing.headerGapMobile,
+              ),
 
               if (isDesktop)
                 Row(
@@ -164,6 +178,31 @@ class AboutSection extends StatelessWidget {
               );
             }
 
+            // Mobile: sleek horizontal Bento swipe strip instead of 3 stacked tall cards
+            if (isMobile) {
+              return SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                physics: const BouncingScrollPhysics(),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: List.generate(_pillars.length, (i) {
+                    return Padding(
+                      padding: EdgeInsets.only(
+                        right: i < _pillars.length - 1 ? 12 : 0,
+                      ),
+                      child: SizedBox(
+                        width: 242,
+                        child: _PillarBentoCard(
+                          item: _pillars[i],
+                          isMobile: true,
+                        ),
+                      ),
+                    );
+                  }),
+                ),
+              );
+            }
+
             return Column(
               children: List.generate(_pillars.length, (i) {
                 return Padding(
@@ -188,14 +227,9 @@ class AboutSection extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  const Text(
+                  Text(
                     'ACADEMIC FOUNDATION',
-                    style: TextStyle(
-                      fontSize: 10,
-                      fontWeight: FontWeight.w600,
-                      letterSpacing: 1.8,
-                      color: LiquidColors.textMuted,
-                    ),
+                    style: LiquidType.micro(),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
@@ -265,123 +299,54 @@ class AboutSection extends StatelessWidget {
   }
 }
 
-class _AboutEditorialHeader extends StatelessWidget {
-  final bool isDesktop;
-
-  const _AboutEditorialHeader({required this.isDesktop});
+class _LocationStatusPill extends StatelessWidget {
+  const _LocationStatusPill();
 
   @override
   Widget build(BuildContext context) {
-    final titleSize = isDesktop ? 44.0 : 30.0;
-
-    final titleBlock = Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 24,
-              height: 1.8,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(2),
-                gradient: LiquidColors.liquidAccentGradient,
-              ),
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(LiquidRadius.inner),
+        color: LiquidColors.cardTop,
+        border: Border.all(color: LiquidColors.borderSubtle),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 7,
+            height: 7,
+            decoration: const BoxDecoration(
+              shape: BoxShape.circle,
+              color: LiquidColors.emerald,
             ),
-            const SizedBox(width: 10),
-            const Text(
-              '01  /  ENGINEERING PROFILE',
-              style: TextStyle(
-                fontSize: 11.5,
-                fontWeight: FontWeight.w600,
-                letterSpacing: 2.2,
-                color: LiquidColors.cyan,
-                fontFeatures: [FontFeature.tabularFigures()],
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 14),
-        Wrap(
-          crossAxisAlignment: WrapCrossAlignment.center,
-          children: [
-            Text(
-              'Crafted for Speed, Scale & ',
-              style: TextStyle(
-                fontSize: titleSize,
-                fontWeight: FontWeight.w700,
-                letterSpacing: -1.3,
-                height: 1.12,
-                color: Colors.white,
-              ),
-            ),
-            GradientText(
-              'Real-World Impact',
-              style: TextStyle(
-                fontSize: titleSize,
-                fontWeight: FontWeight.w700,
-                letterSpacing: -1.3,
-                height: 1.12,
-              ),
-            ),
-          ],
-        ),
-      ],
-    );
-
-    if (!isDesktop) return titleBlock;
-
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.end,
-      children: [
-        Expanded(child: titleBlock),
-        const SizedBox(width: 24),
-        // Sleek Dribbble Location / Timezone / Availability Status Pill
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(12),
-            color: const Color(0xCC070F20),
-            border: Border.all(color: const Color(0x2694A3B8)),
           ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                width: 7,
-                height: 7,
-                decoration: const BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: LiquidColors.emerald,
-                ),
-              ),
-              const SizedBox(width: 9),
-              const Text(
-                'LAHORE, PK · UTC+5',
-                style: TextStyle(
-                  fontSize: 10.5,
-                  fontWeight: FontWeight.w600,
-                  letterSpacing: 1.3,
-                  color: Color(0xFFE2E8F0),
-                  fontFeatures: [FontFeature.tabularFigures()],
-                ),
-              ),
-              const SizedBox(width: 10),
-              Container(width: 1, height: 13, color: const Color(0x2894A3B8)),
-              const SizedBox(width: 10),
-              const Text(
-                'REMOTE READY',
-                style: TextStyle(
-                  fontSize: 10.5,
-                  fontWeight: FontWeight.w600,
-                  letterSpacing: 1.2,
-                  color: LiquidColors.cyan,
-                ),
-              ),
-            ],
+          const SizedBox(width: 9),
+          const Text(
+            'LAHORE, PK · UTC+5',
+            style: TextStyle(
+              fontSize: 11,
+              fontWeight: FontWeight.w600,
+              letterSpacing: 1.2,
+              color: LiquidColors.textPrimary,
+              fontFeatures: [FontFeature.tabularFigures()],
+            ),
           ),
-        ),
-      ],
+          const SizedBox(width: 10),
+          Container(width: 1, height: 13, color: LiquidColors.borderSubtle),
+          const SizedBox(width: 10),
+          const Text(
+            'REMOTE READY',
+            style: TextStyle(
+              fontSize: 11,
+              fontWeight: FontWeight.w600,
+              letterSpacing: 1.1,
+              color: LiquidColors.cyan,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -450,14 +415,17 @@ class _StudioPortraitBentoState extends State<_StudioPortraitBento> {
                 borderRadius: BorderRadius.circular(16),
                 clipBehavior: Clip.hardEdge,
                 child: AspectRatio(
-                  aspectRatio: 4 / 3,
+                  aspectRatio: widget.isMobile ? 16 / 10 : 4 / 3,
                   child: Stack(
                     fit: StackFit.expand,
                     children: [
                       Image.asset(
                         PortfolioData.studioPortrait,
+                        semanticLabel:
+                            'Hammad Ramzan working at Digixvalley studio',
                         fit: BoxFit.cover,
-                        cacheWidth: widget.isMobile ? 600 : 720,
+                        alignment: const Alignment(0, -0.2),
+                        cacheWidth: widget.isMobile ? 520 : 720,
                         filterQuality: FilterQuality.low,
                       ),
                       // Subtle cool-midnight edge grading so bright studio photo melts into space UI
@@ -488,9 +456,9 @@ class _StudioPortraitBentoState extends State<_StudioPortraitBento> {
                           ),
                           decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(999),
-                            color: const Color(0xCC040915),
+                            color: const Color(0xF5040915),
                             border: Border.all(
-                              color: LiquidColors.emerald.withValues(alpha: 0.40),
+                              color: LiquidColors.emerald.withValues(alpha: 0.45),
                             ),
                           ),
                           child: Row(
@@ -508,7 +476,7 @@ class _StudioPortraitBentoState extends State<_StudioPortraitBento> {
                               const Text(
                                 'Active · Digixvalley',
                                 style: TextStyle(
-                                  fontSize: 10.5,
+                                  fontSize: 11,
                                   fontWeight: FontWeight.w600,
                                   color: Colors.white,
                                 ),
@@ -529,17 +497,19 @@ class _StudioPortraitBentoState extends State<_StudioPortraitBento> {
                           ),
                           decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(8),
-                            color: const Color(0xCC040915),
+                            color: const Color(0xF5040915),
                             border: Border.all(
-                              color: LiquidColors.cyan.withValues(alpha: 0.32),
+                              color: LiquidColors.cyan.withValues(alpha: 0.40),
                             ),
                           ),
-                          child: const Text(
-                            'FLUTTER · SWIFT · KOTLIN',
-                            style: TextStyle(
-                              fontSize: 9.5,
+                          child: Text(
+                            widget.isMobile
+                                ? 'FLUTTER · NATIVE'
+                                : 'FLUTTER · SWIFT · KOTLIN',
+                            style: const TextStyle(
+                              fontSize: 11,
                               fontWeight: FontWeight.w700,
-                              letterSpacing: 1.1,
+                              letterSpacing: 0.9,
                               color: LiquidColors.cyan,
                             ),
                           ),
@@ -699,7 +669,7 @@ class _MiniProfileStat extends StatelessWidget {
         Text(
           label,
           style: const TextStyle(
-            fontSize: 10,
+            fontSize: 11,
             fontWeight: FontWeight.w500,
             color: LiquidColors.textMuted,
           ),
@@ -915,9 +885,9 @@ class _PillarBentoCardState extends State<_PillarBentoCard> {
                     child: Text(
                       '${p.index} · ${p.badge}',
                       style: TextStyle(
-                        fontSize: 9.5,
+                        fontSize: 11,
                         fontWeight: FontWeight.w700,
-                        letterSpacing: 0.9,
+                        letterSpacing: 0.8,
                         color: p.accent,
                         fontFeatures: const [FontFeature.tabularFigures()],
                       ),
@@ -1060,9 +1030,9 @@ class _EducationBentoCardState extends State<_EducationBentoCard> {
                         child: Text(
                           widget.tag,
                           style: TextStyle(
-                            fontSize: 8.5,
+                            fontSize: 11,
                             fontWeight: FontWeight.w700,
-                            letterSpacing: 0.8,
+                            letterSpacing: 0.7,
                             color: accent,
                           ),
                         ),

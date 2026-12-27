@@ -42,6 +42,7 @@ class _PortfolioPageState extends State<PortfolioPage> {
   int _lastScrollUs = 0;
   int _lastTickMs = 0;
   Timer? _scrollIdleTimer;
+  bool _isMobileViewport = false;
 
   late final List<GlobalKey> _sectionKeys = List.generate(
     kPortfolioNavItems.length,
@@ -75,9 +76,29 @@ class _PortfolioPageState extends State<PortfolioPage> {
     if (!_scrollController.hasClients) return;
     final pos = _scrollController.position;
     final pixels = pos.pixels;
-    final maxExtent = pos.maxScrollExtent <= 0 ? 1.0 : pos.maxScrollExtent;
+    final scrolledNow = pixels > 36;
+    if (_isScrolled.value != scrolledNow) {
+      _isScrolled.value = scrolledNow;
+    }
 
     final nowUs = _scrollClock.elapsedMicroseconds;
+    final nowMs = nowUs ~/ 1000;
+
+    // Mobile fast path: zero velocity math, zero parallax/reveal dispatches,
+    // only lightweight throttled active-dock tracking -> locked 60fps!
+    if (_isMobileViewport) {
+      _scrollIdleTimer?.cancel();
+      _scrollIdleTimer = Timer(const Duration(milliseconds: 120), () {
+        if (mounted) _updateActiveNav();
+      });
+      if (nowMs - _lastTickMs >= 160) {
+        _lastTickMs = nowMs;
+        _updateActiveNav();
+      }
+      return;
+    }
+
+    final maxExtent = pos.maxScrollExtent <= 0 ? 1.0 : pos.maxScrollExtent;
     final dtSec = ((nowUs - _lastScrollUs) / 1000000.0).clamp(0.008, 0.25);
     final rawVel = ((pixels - _lastScrollPx) / dtSec) / 1600.0;
     _lastScrollPx = pixels;
@@ -86,10 +107,6 @@ class _PortfolioPageState extends State<PortfolioPage> {
     _scrollPixels.value = pixels;
     _scrollNorm.value = (pixels / maxExtent).clamp(0.0, 1.0);
     _scrollVelocity.value = rawVel.clamp(-1.2, 1.2);
-    final scrolledNow = pixels > 36;
-    if (_isScrolled.value != scrolledNow) {
-      _isScrolled.value = scrolledNow;
-    }
 
     // Single centralized scroll-idle settle timer for nav + desktop reveals
     _scrollIdleTimer?.cancel();
@@ -102,7 +119,6 @@ class _PortfolioPageState extends State<PortfolioPage> {
     });
 
     // Single throttled tick (~85ms) drives active nav + all desktop scroll reveals
-    final nowMs = nowUs ~/ 1000;
     if (nowMs - _lastTickMs >= 85) {
       _lastTickMs = nowMs;
       _updateActiveNav();
@@ -177,6 +193,9 @@ class _PortfolioPageState extends State<PortfolioPage> {
   @override
   Widget build(BuildContext context) {
     final viewportSize = MediaQuery.sizeOf(context);
+    final isMobile = viewportSize.width <= 760;
+    _isMobileViewport = isMobile;
+
     return Scaffold(
       key: _scaffoldKey,
       backgroundColor: LiquidColors.abyss,
@@ -189,159 +208,184 @@ class _PortfolioPageState extends State<PortfolioPage> {
       ),
       body: Listener(
         behavior: HitTestBehavior.translucent,
-        onPointerDown: (event) =>
-            _triggerGravityPulse(event.position, viewportSize),
+        onPointerDown: isMobile
+            ? null
+            : (event) => _triggerGravityPulse(event.position, viewportSize),
         child: MouseRegion(
-          onHover: (event) {
-            if (viewportSize.width > 0 && viewportSize.height > 0) {
-              _pointerNorm.value = Offset(
-                (event.position.dx / viewportSize.width).clamp(0.0, 1.0),
-                (event.position.dy / viewportSize.height).clamp(0.0, 1.0),
-              );
-            }
-          },
+          onHover: isMobile
+              ? null
+              : (event) {
+                  if (viewportSize.width > 0 && viewportSize.height > 0) {
+                    _pointerNorm.value = Offset(
+                      (event.position.dx / viewportSize.width).clamp(0.0, 1.0),
+                      (event.position.dy / viewportSize.height).clamp(0.0, 1.0),
+                    );
+                  }
+                },
           child: PortfolioScrollScope(
             scrollPixels: _scrollPixels,
             visibilityTick: _visibilityTick,
             child: Stack(
               children: [
-              // Cached GPU Space Backdrop + Event-Driven Desktop Interactive FX
-              Positioned.fill(
-                child: CosmicSpaceBackground(
-                  pointerNormalized: _pointerNorm,
-                  scrollNormalized: _scrollNorm,
-                  scrollPixels: _scrollPixels,
-                  scrollVelocity: _scrollVelocity,
-                  pulseOrigin: _pulseOrigin,
-                  pulseTriggerCount: _pulseTriggerCount,
+                // Cached GPU Space Backdrop + Event-Driven Desktop Interactive FX
+                Positioned.fill(
+                  child: CosmicSpaceBackground(
+                    pointerNormalized: _pointerNorm,
+                    scrollNormalized: _scrollNorm,
+                    scrollPixels: _scrollPixels,
+                    scrollVelocity: _scrollVelocity,
+                    pulseOrigin: _pulseOrigin,
+                    pulseTriggerCount: _pulseTriggerCount,
+                  ),
                 ),
-              ),
 
-              // Native-crisp high-FPS CustomScrollView (tight cacheExtent for instant first paint)
-              RepaintBoundary(
-                child: CustomScrollView(
-                  controller: _scrollController,
-                  physics: const AlwaysScrollableScrollPhysics(),
-                  cacheExtent: viewportSize.width < 720 ? 150 : 280,
-                  slivers: [
-                    SliverToBoxAdapter(
-                      child: KeyedSubtree(
-                        key: _sectionKeys[0],
-                        child: HeroSection(
-                          onStartProject: () => _scrollToSection(6),
+                // Native-crisp high-FPS CustomScrollView (tight cacheExtent for instant first paint)
+                RepaintBoundary(
+                  child: CustomScrollView(
+                    controller: _scrollController,
+                    physics: isMobile
+                        ? const BouncingScrollPhysics(
+                            parent: AlwaysScrollableScrollPhysics(),
+                          )
+                        : const AlwaysScrollableScrollPhysics(),
+                    cacheExtent: isMobile ? 160 : 280,
+                    slivers: [
+                      SliverToBoxAdapter(
+                        child: KeyedSubtree(
+                          key: _sectionKeys[0],
+                          child: HeroSection(
+                            onStartProject: () => _scrollToSection(6),
+                          ),
                         ),
                       ),
-                    ),
-                    SliverToBoxAdapter(
-                      child: KeyedSubtree(
-                        key: _sectionKeys[1],
-                        child: const AboutSection(),
-                      ),
-                    ),
-                    SliverToBoxAdapter(
-                      child: KeyedSubtree(
-                        key: _sectionKeys[2],
-                        child: ServicesSection(
-                          onDiscussService: () => _scrollToSection(6),
+                      SliverToBoxAdapter(
+                        child: KeyedSubtree(
+                          key: _sectionKeys[1],
+                          child: const AboutSection(),
                         ),
                       ),
-                    ),
-                    SliverToBoxAdapter(
-                      child: KeyedSubtree(
-                        key: _sectionKeys[3],
-                        child: const ExpertiseSection(),
-                      ),
-                    ),
-                    SliverToBoxAdapter(
-                      child: KeyedSubtree(
-                        key: _sectionKeys[4],
-                        child: const ExperienceSection(),
-                      ),
-                    ),
-                    SliverToBoxAdapter(
-                      child: KeyedSubtree(
-                        key: _sectionKeys[5],
-                        child: const ProjectsSection(),
-                      ),
-                    ),
-                    SliverToBoxAdapter(
-                      child: KeyedSubtree(
-                        key: _sectionKeys[6],
-                        child: ContactSection(
-                          onBackToTop: () => _scrollToSection(0),
+                      SliverToBoxAdapter(
+                        child: KeyedSubtree(
+                          key: _sectionKeys[2],
+                          child: ServicesSection(
+                            onDiscussService: () => _scrollToSection(6),
+                          ),
                         ),
                       ),
-                    ),
-                  ],
+                      SliverToBoxAdapter(
+                        child: KeyedSubtree(
+                          key: _sectionKeys[3],
+                          child: const ExpertiseSection(),
+                        ),
+                      ),
+                      SliverToBoxAdapter(
+                        child: KeyedSubtree(
+                          key: _sectionKeys[4],
+                          child: const ExperienceSection(),
+                        ),
+                      ),
+                      SliverToBoxAdapter(
+                        child: KeyedSubtree(
+                          key: _sectionKeys[5],
+                          child: const ProjectsSection(),
+                        ),
+                      ),
+                      SliverToBoxAdapter(
+                        child: KeyedSubtree(
+                          key: _sectionKeys[6],
+                          child: ContactSection(
+                            onBackToTop: () => _scrollToSection(0),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
 
-              // Floating Liquid-Glass Top Navbar
-              Positioned(
-                top: 0,
-                left: 0,
-                right: 0,
-                child: ValueListenableBuilder<bool>(
-                  valueListenable: _isScrolled,
-                  builder: (context, scrolled, _) {
-                    return ValueListenableBuilder<int>(
+                // Floating Liquid-Glass Top Navbar
+                Positioned(
+                  top: 0,
+                  left: 0,
+                  right: 0,
+                  child: ValueListenableBuilder<bool>(
+                    valueListenable: _isScrolled,
+                    builder: (context, scrolled, _) {
+                      return ValueListenableBuilder<int>(
+                        valueListenable: _activeNav,
+                        builder: (context, active, _) {
+                          return LiquidNavbar(
+                            activeIndex: active,
+                            scrolled: scrolled,
+                            onSelect: _scrollToSection,
+                            onOpenDrawer: () =>
+                                _scaffoldKey.currentState?.openEndDrawer(),
+                          );
+                        },
+                      );
+                    },
+                  ),
+                ),
+
+                // Mobile: Apple/Linear-style Floating Native Bottom Dock
+                if (isMobile)
+                  Positioned(
+                    left: 0,
+                    right: 0,
+                    bottom: 0,
+                    child: ValueListenableBuilder<int>(
                       valueListenable: _activeNav,
                       builder: (context, active, _) {
-                        return LiquidNavbar(
+                        return LiquidMobileBottomDock(
                           activeIndex: active,
-                          scrolled: scrolled,
                           onSelect: _scrollToSection,
-                          onOpenDrawer: () =>
-                              _scaffoldKey.currentState?.openEndDrawer(),
                         );
                       },
-                    );
-                  },
-                ),
-              ),
-
-              // Floating WhatsApp Quick Action
-              Positioned(
-                right: 20,
-                bottom: 20,
-                child: Tooltip(
-                  message: 'Chat on WhatsApp',
-                  child: InkWell(
-                    onTap: () => launchUrl(
-                      Uri.parse(PortfolioData.whatsappUrl),
-                      mode: LaunchMode.externalApplication,
                     ),
-                    borderRadius: BorderRadius.circular(18),
-                    child: Container(
-                      width: 52,
-                      height: 52,
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(18),
-                        gradient: const LinearGradient(
-                          begin: Alignment.topLeft,
-                          end: Alignment.bottomRight,
-                          colors: [Color(0xFF34D399), Color(0xFF14B8A6)],
+                  )
+                else
+                  // Desktop/Tablet: Floating WhatsApp Quick Action
+                  Positioned(
+                    right: 20,
+                    bottom: 20,
+                    child: Tooltip(
+                      message: 'Chat on WhatsApp',
+                      child: AccessibleTap(
+                        label: 'Chat with Hammad on WhatsApp',
+                        focusRadius: 18,
+                        onTap: () => launchUrl(
+                          Uri.parse(PortfolioData.whatsappUrl),
+                          mode: LaunchMode.externalApplication,
                         ),
-                        boxShadow: [
-                          BoxShadow(
-                            color:
-                                const Color(0xFF10B981).withValues(alpha: 0.55),
-                            blurRadius: 24,
-                            offset: const Offset(0, 8),
+                        child: Container(
+                          width: 52,
+                          height: 52,
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(18),
+                            gradient: const LinearGradient(
+                              begin: Alignment.topLeft,
+                              end: Alignment.bottomRight,
+                              colors: [Color(0xFF34D399), Color(0xFF14B8A6)],
+                            ),
+                            boxShadow: [
+                              BoxShadow(
+                                color: const Color(0xFF10B981)
+                                    .withValues(alpha: 0.42),
+                                blurRadius: 16,
+                                offset: const Offset(0, 6),
+                              ),
+                            ],
                           ),
-                        ],
-                      ),
-                      child: const Icon(
-                        Icons.chat_rounded,
-                        color: LiquidColors.abyss,
-                        size: 24,
+                          child: const Icon(
+                            Icons.chat_rounded,
+                            color: LiquidColors.abyss,
+                            size: 24,
+                          ),
+                        ),
                       ),
                     ),
                   ),
-                ),
-              ),
-            ],
-          ),
+              ],
+            ),
           ),
         ),
       ),
