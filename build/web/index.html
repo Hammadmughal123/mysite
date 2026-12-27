@@ -5,7 +5,7 @@
 
   <meta charset="UTF-8">
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="description" content="Hammad Ramzan — Mobile Application Developer specializing in Flutter, Native iOS (Swift), Native Android (Kotlin & Java), Firebase, and real-time apps.">
   <meta name="theme-color" content="#030712">
 
@@ -30,6 +30,7 @@
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-font-smoothing: antialiased; }
     html, body {
       background-color: #030712;
+      color: #f8fafc;
       width: 100%;
       height: 100%;
       overflow: hidden;
@@ -43,60 +44,86 @@
       -webkit-overflow-scrolling: touch !important;
     }
 
+    /* Zero-wait instant first-paint shell */
     #loading-screen {
       position: fixed;
       inset: 0;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      padding: 24px;
-      background:
-        radial-gradient(640px circle at 68% 28%, rgba(37, 99, 235, 0.14), transparent 62%),
-        #030712;
       z-index: 999999;
+      background:
+        radial-gradient(640px circle at 78% 14%, rgba(56, 189, 248, 0.14), transparent 58%),
+        radial-gradient(520px circle at 18% 78%, rgba(99, 102, 241, 0.12), transparent 56%),
+        #030712;
       overflow: hidden;
       opacity: 1;
-      transition: opacity 0.22s ease-out;
+      transition: opacity 0.18s ease-out;
     }
-
     #loading-screen.fade-out {
       opacity: 0;
       pointer-events: none;
     }
 
-    .splash-shell {
+    /* Whisper-thin top luminous engine progress hairline */
+    .boot-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: rgba(148, 163, 184, 0.12);
+      overflow: hidden;
+      z-index: 10;
+    }
+    .boot-beam {
+      width: 44%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, #22d3ee, #818cf8, transparent);
+      animation: slide 0.95s linear infinite;
+    }
+    @keyframes slide {
+      0% { transform: translateX(-115%); }
+      100% { transform: translateX(240%); }
+    }
+
+    /* Desktop compact preview shell */
+    .desktop-shell {
+      display: flex;
+      width: 100%;
+      height: 100%;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .splash-card {
       width: 100%;
       max-width: 400px;
       padding: 32px 28px 26px;
-      border-radius: 18px;
+      border-radius: 20px;
       background: rgba(8, 15, 29, 0.94);
-      border: 1px solid rgba(148, 163, 184, 0.16);
+      border: 1px solid rgba(148, 163, 184, 0.18);
       display: flex;
       flex-direction: column;
       align-items: center;
       text-align: center;
     }
-
     .avatar-ring {
       position: relative;
-      width: 92px;
-      height: 92px;
-      padding: 2.5px;
-      border-radius: 22px;
-      background: linear-gradient(145deg, rgba(56, 189, 248, 0.55), rgba(148, 163, 184, 0.18));
-      margin-bottom: 18px;
+      width: 88px;
+      height: 88px;
+      padding: 2px;
+      border-radius: 20px;
+      background: linear-gradient(145deg, #22d3ee, #818cf8);
+      margin-bottom: 16px;
+      flex-shrink: 0;
     }
-
     .avatar-ring img {
       width: 100%;
       height: 100%;
-      border-radius: 19.5px;
+      border-radius: 18px;
       object-fit: cover;
       object-position: center top;
       display: block;
       background: #0b1222;
     }
-
     .live-dot {
       position: absolute;
       right: -2px;
@@ -107,16 +134,14 @@
       background: #10b981;
       border: 2.5px solid #080f1d;
     }
-
     .kicker {
-      font-size: 10px;
-      font-weight: 600;
+      font-size: 10.5px;
+      font-weight: 700;
       letter-spacing: 2px;
       text-transform: uppercase;
-      color: #38bdf8;
+      color: #22d3ee;
       margin-bottom: 6px;
     }
-
     .name {
       font-size: 23px;
       font-weight: 700;
@@ -125,14 +150,12 @@
       line-height: 1.2;
       margin-bottom: 5px;
     }
-
     .role {
       font-size: 13px;
-      color: #94a3b8;
+      color: #a8b8cc;
       line-height: 1.5;
-      margin-bottom: 22px;
+      margin-bottom: 20px;
     }
-
     .track {
       width: 100%;
       max-width: 190px;
@@ -143,47 +166,279 @@
       position: relative;
     }
 
-    .beam {
-      position: absolute;
-      inset: 0;
-      width: 48%;
-      border-radius: 999px;
-      background: linear-gradient(90deg, transparent, #38bdf8, #818cf8, transparent);
-      animation: slide 1.0s linear infinite;
+    /* Mobile instant native-grade Hero shell (<= 760px) */
+    .mobile-shell {
+      display: none;
     }
-
-    @keyframes slide {
-      0% { transform: translateX(-115%); }
-      100% { transform: translateX(235%); }
-    }
-
-    .status {
-      margin-top: 10px;
-      font-size: 11px;
-      font-weight: 500;
-      color: #64748b;
-    }
-
-    @media (max-width: 480px) {
-      .splash-shell { padding: 26px 20px 22px; }
-      .name { font-size: 20px; }
-      .avatar-ring { width: 82px; height: 82px; border-radius: 18px; }
-      .avatar-ring img { border-radius: 15.5px; }
+    @media (max-width: 760px) {
+      .desktop-shell { display: none; }
+      .mobile-shell {
+        display: flex;
+        flex-direction: column;
+        width: 100%;
+        height: 100%;
+        padding: calc(env(safe-area-inset-top, 0px) + 12px) 18px 20px;
+        overflow: hidden;
+      }
+      .m-nav {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 9px 12px;
+        border-radius: 16px;
+        background: rgba(10, 18, 34, 0.90);
+        border: 1px solid rgba(148, 163, 184, 0.16);
+        margin-bottom: 18px;
+      }
+      .m-brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .m-logo {
+        width: 34px;
+        height: 34px;
+        border-radius: 10px;
+        background: linear-gradient(135deg, #22d3ee, #818cf8);
+        color: #030712;
+        font-weight: 800;
+        font-size: 12.5px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .m-brand-title {
+        font-size: 14px;
+        font-weight: 700;
+        color: #f8fafc;
+        line-height: 1.15;
+      }
+      .m-brand-title span { color: #22d3ee; }
+      .m-brand-sub {
+        font-size: 10px;
+        font-weight: 600;
+        letter-spacing: 1.2px;
+        color: #a8b8cc;
+      }
+      .m-cv-mini {
+        padding: 7px 12px;
+        border-radius: 10px;
+        background: linear-gradient(135deg, #22d3ee, #818cf8);
+        color: #030712;
+        font-size: 12px;
+        font-weight: 700;
+        text-decoration: none;
+      }
+      .m-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        align-self: flex-start;
+        padding: 5px 11px;
+        border-radius: 999px;
+        background: rgba(6, 16, 32, 0.88);
+        border: 1px solid rgba(34, 211, 238, 0.34);
+        font-size: 11.5px;
+        font-weight: 500;
+        color: #cffafe;
+        margin-bottom: 14px;
+      }
+      .m-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: #10b981;
+      }
+      .m-id-card {
+        display: flex;
+        align-items: center;
+        gap: 13px;
+        padding: 12px;
+        border-radius: 20px;
+        background: linear-gradient(135deg, rgba(13, 25, 48, 0.94), rgba(6, 12, 24, 0.92));
+        border: 1px solid rgba(34, 211, 238, 0.34);
+        margin-bottom: 18px;
+      }
+      .m-id-card .avatar-ring {
+        width: 78px;
+        height: 78px;
+        border-radius: 18px;
+        margin-bottom: 0;
+      }
+      .m-id-card .avatar-ring img { border-radius: 16px; }
+      .m-id-name {
+        font-size: 17px;
+        font-weight: 700;
+        color: #f8fafc;
+        letter-spacing: -0.3px;
+        margin-bottom: 3px;
+      }
+      .m-id-role {
+        font-size: 12.5px;
+        font-weight: 600;
+        color: #22d3ee;
+        margin-bottom: 5px;
+      }
+      .m-id-loc {
+        font-size: 11.5px;
+        color: #a8b8cc;
+      }
+      .m-h1 {
+        font-size: 33px;
+        font-weight: 800;
+        line-height: 1.08;
+        letter-spacing: -1.3px;
+        color: #f8fafc;
+        margin-bottom: 12px;
+      }
+      .m-h1-grad {
+        display: block;
+        background: linear-gradient(90deg, #67e8f9, #818cf8, #c084fc);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+      }
+      .m-stacks {
+        display: flex;
+        flex-wrap: nowrap;
+        overflow: hidden;
+        gap: 7px;
+        margin-bottom: 12px;
+      }
+      .m-chip {
+        padding: 5px 9px;
+        border-radius: 8px;
+        background: rgba(11, 21, 41, 0.92);
+        border: 1px solid rgba(148, 163, 184, 0.22);
+        font-size: 11px;
+        font-weight: 600;
+        color: #f8fafc;
+        white-space: nowrap;
+      }
+      .m-summary {
+        font-size: 13.5px;
+        line-height: 1.58;
+        color: #d5e0ee;
+        margin-bottom: 18px;
+      }
+      .m-ctas {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+        margin-bottom: 14px;
+      }
+      .m-btn-primary, .m-btn-secondary {
+        height: 46px;
+        border-radius: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 13.5px;
+        font-weight: 700;
+        text-decoration: none;
+      }
+      .m-btn-primary {
+        background: linear-gradient(135deg, #22d3ee, #818cf8);
+        color: #030712;
+      }
+      .m-btn-secondary {
+        background: rgba(11, 21, 41, 0.92);
+        border: 1px solid rgba(255, 255, 255, 0.20);
+        color: #f8fafc;
+      }
+      .m-metrics {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+      }
+      .m-metric {
+        padding: 11px 12px;
+        border-radius: 14px;
+        background: rgba(9, 18, 34, 0.90);
+        border: 1px solid rgba(148, 163, 184, 0.16);
+      }
+      .m-metric strong {
+        display: block;
+        font-size: 18px;
+        font-weight: 700;
+        color: #f8fafc;
+      }
+      .m-metric span {
+        font-size: 10.5px;
+        font-weight: 600;
+        letter-spacing: 0.9px;
+        color: #a8b8cc;
+        text-transform: uppercase;
+      }
     }
   </style>
 </head>
 <body>
   <div id="loading-screen">
-    <div class="splash-shell">
-      <div class="avatar-ring">
-        <img src="profile.jpg" alt="Hammad Ramzan" width="92" height="92" decoding="async" />
-        <span class="live-dot" aria-hidden="true"></span>
+    <div class="boot-bar" aria-hidden="true"><div class="boot-beam"></div></div>
+
+    <!-- Instant Mobile Native-Style Hero Shell (zero blank wait!) -->
+    <div class="mobile-shell">
+      <div class="m-nav">
+        <div class="m-brand">
+          <div class="m-logo">HR</div>
+          <div>
+            <div class="m-brand-title">Hammad<span>.dev</span></div>
+            <div class="m-brand-sub">MOBILE ARCHITECT</div>
+          </div>
+        </div>
+        <a class="m-cv-mini" href="cv.pdf" download="Hammad_Ramzan_CV.pdf">CV</a>
       </div>
-      <span class="kicker">Mobile Systems Engineer</span>
-      <h1 class="name">Hammad Ramzan</h1>
-      <p class="role">Flutter · Swift (iOS) · Kotlin &amp; Java (Android) · Cloud</p>
-      <div class="track"><div class="beam"></div></div>
-      <span class="status" id="splash-status">Loading portfolio...</span>
+
+      <div class="m-pill"><span class="m-dot"></span>Available for Mobile &amp; Cross-Platform Projects</div>
+
+      <div class="m-id-card">
+        <div class="avatar-ring">
+          <img src="profile.jpg" alt="Hammad Ramzan" width="78" height="78" decoding="async" fetchpriority="high" />
+          <span class="live-dot" aria-hidden="true"></span>
+        </div>
+        <div>
+          <div class="m-id-name">Hammad Ramzan</div>
+          <div class="m-id-role">Flutter · Swift · Kotlin · Java</div>
+          <div class="m-id-loc">Lahore, Pakistan · Remote Ready</div>
+        </div>
+      </div>
+
+      <h1 class="m-h1">Building Fluid<span class="m-h1-grad">Mobile Experiences</span></h1>
+
+      <div class="m-stacks">
+        <span class="m-chip">Flutter</span>
+        <span class="m-chip">Swift · iOS</span>
+        <span class="m-chip">Kotlin</span>
+        <span class="m-chip">Java</span>
+        <span class="m-chip">Firebase</span>
+      </div>
+
+      <p class="m-summary">Mobile engineer with 3+ years of production experience building cross-platform Flutter apps and native Swift (iOS), Kotlin &amp; Java (Android) apps.</p>
+
+      <div class="m-ctas">
+        <a class="m-btn-primary" href="https://wa.me/923131736988" target="_blank" rel="noopener">Start Project</a>
+        <a class="m-btn-secondary" href="cv.pdf" download="Hammad_Ramzan_CV.pdf">Download CV</a>
+      </div>
+
+      <div class="m-metrics">
+        <div class="m-metric"><strong>3+</strong><span>Years Exp.</span></div>
+        <div class="m-metric"><strong>15+</strong><span>Apps Shipped</span></div>
+      </div>
+    </div>
+
+    <!-- Crisp Desktop First-Paint Card -->
+    <div class="desktop-shell">
+      <div class="splash-card">
+        <div class="avatar-ring">
+          <img src="profile.jpg" alt="Hammad Ramzan" width="88" height="88" decoding="async" fetchpriority="high" />
+          <span class="live-dot" aria-hidden="true"></span>
+        </div>
+        <span class="kicker">Mobile Systems Engineer</span>
+        <div class="name">Hammad Ramzan</div>
+        <p class="role">Flutter · Swift (iOS) · Kotlin &amp; Java (Android) · Cloud</p>
+        <div class="track"><div class="boot-beam"></div></div>
+      </div>
     </div>
   </div>
 
@@ -241,7 +496,7 @@ _flutter.buildConfig = {"engineRevision":"692136cb6582dbfc5af3fb33c2515a069f2f66
         loader.classList.add('fade-out');
         setTimeout(function () {
           if (loader && loader.parentNode) loader.remove();
-        }, 240);
+        }, 200);
       }
 
       window.addEventListener('flutter-first-frame', function () {
@@ -250,12 +505,9 @@ _flutter.buildConfig = {"engineRevision":"692136cb6582dbfc5af3fb33c2515a069f2f66
 
       _flutter.loader.load({
         onEntrypointLoaded: async function (engineInitializer) {
-          var status = document.getElementById('splash-status');
-          if (status) status.textContent = 'Starting engine...';
           var appRunner = await engineInitializer.initializeEngine();
-          if (status) status.textContent = 'Opening portfolio...';
           await appRunner.runApp();
-          setTimeout(dismissSplash, 700);
+          setTimeout(dismissSplash, 500);
         }
       });
     })();
