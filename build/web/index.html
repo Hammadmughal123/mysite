@@ -6,7 +6,7 @@
   <meta charset="UTF-8">
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="description" content="Hammad Ramzan — Mobile Application Developer specializing in Flutter, Native iOS (Swift), Native Android (Kotlin & Java), Firebase, and real-time apps.">
+  <meta name="description" content="Hammad Ramzan — Mobile Application Developer specializing in Flutter, Native iOS (Swift), Native Android (Kotlin & Java), AdMob, In-App Purchases, Firebase, and real-time apps.">
   <meta name="theme-color" content="#030712">
 
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -20,11 +20,22 @@
   <title>Hammad Ramzan | Mobile App Developer (Flutter · Swift · Kotlin · Java)</title>
   <link rel="manifest" href="manifest.json">
 
-  <!-- Instant CDN connection for Chromium CanvasKit + high-priority app bundle preload -->
+  <!-- Synchronous mobile detection BEFORE first paint: ZERO splash on phones! -->
+  <script>
+    (function () {
+      var isMobile = window.innerWidth <= 768 ||
+        (window.matchMedia && window.matchMedia('(pointer: coarse)').matches && window.innerWidth <= 920);
+      window.__IS_MOBILE_WEB__ = isMobile;
+      if (isMobile) {
+        document.documentElement.classList.add('is-mobile-web');
+      }
+    })();
+  </script>
+
+  <link rel="preload" href="assets/assets/imgs/hammad-hero.jpeg" as="image" media="(max-width: 768px)" fetchpriority="high">
   <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
   <link rel="dns-prefetch" href="https://www.gstatic.com">
-  <link rel="preload" href="profile.jpg" as="image" fetchpriority="high">
-  <link rel="preload" href="main.dart.js" as="script" fetchpriority="high">
+  <link rel="stylesheet" href="mobile.css" media="(max-width: 920px)">
 
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-font-smoothing: antialiased; }
@@ -35,63 +46,27 @@
       height: 100%;
       overflow: hidden;
       font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
-      touch-action: pan-y;
-      -webkit-overflow-scrolling: touch;
-      overscroll-behavior-y: none;
-    }
-    flt-glass-pane, flt-scene-host, flutter-view {
-      touch-action: pan-y !important;
-      -webkit-overflow-scrolling: touch !important;
     }
 
-    #loading-screen {
+    #mobile-site { display: none; }
+
+    /* Desktop Flutter Web loader (hidden completely on mobile!) */
+    #desktop-loader {
       position: fixed;
       inset: 0;
       z-index: 999999;
-      background:
-        radial-gradient(640px circle at 78% 14%, rgba(56, 189, 248, 0.14), transparent 58%),
-        radial-gradient(520px circle at 18% 78%, rgba(99, 102, 241, 0.12), transparent 56%),
-        #030712;
-      overflow: hidden;
-      opacity: 1;
-      transition: opacity 0.18s ease-out;
-    }
-    #loading-screen.fade-out {
-      opacity: 0;
-      pointer-events: none;
-    }
-
-    .boot-bar {
-      position: fixed;
-      top: 0;
-      left: 0;
-      right: 0;
-      height: 2px;
-      background: rgba(148, 163, 184, 0.12);
-      overflow: hidden;
-      z-index: 10;
-    }
-    .boot-beam {
-      width: 44%;
-      height: 100%;
-      background: linear-gradient(90deg, transparent, #22d3ee, #818cf8, transparent);
-      animation: slide 0.95s linear infinite;
-    }
-    @keyframes slide {
-      0% { transform: translateX(-115%); }
-      100% { transform: translateX(240%); }
-    }
-
-    /* Desktop compact preview shell */
-    .desktop-shell {
       display: flex;
-      width: 100%;
-      height: 100%;
       align-items: center;
       justify-content: center;
       padding: 24px;
+      background:
+        radial-gradient(640px circle at 72% 24%, rgba(56, 189, 248, 0.14), transparent 60%),
+        #030712;
+      opacity: 1;
+      transition: opacity 0.2s ease-out;
     }
-    .splash-card {
+    #desktop-loader.fade-out { opacity: 0; pointer-events: none; }
+    .d-card {
       width: 100%;
       max-width: 400px;
       padding: 32px 28px 26px;
@@ -103,7 +78,7 @@
       align-items: center;
       text-align: center;
     }
-    .avatar-ring {
+    .d-avatar {
       position: relative;
       width: 88px;
       height: 88px;
@@ -111,18 +86,16 @@
       border-radius: 20px;
       background: linear-gradient(145deg, #22d3ee, #818cf8);
       margin-bottom: 16px;
-      flex-shrink: 0;
     }
-    .avatar-ring img {
+    .d-avatar img {
       width: 100%;
       height: 100%;
       border-radius: 18px;
       object-fit: cover;
       object-position: center top;
       display: block;
-      background: #0b1222;
     }
-    .live-dot {
+    .d-dot {
       position: absolute;
       right: -2px;
       bottom: -2px;
@@ -132,7 +105,7 @@
       background: #10b981;
       border: 2.5px solid #080f1d;
     }
-    .kicker {
+    .d-kicker {
       font-size: 10.5px;
       font-weight: 700;
       letter-spacing: 2px;
@@ -140,21 +113,9 @@
       color: #22d3ee;
       margin-bottom: 6px;
     }
-    .name {
-      font-size: 23px;
-      font-weight: 700;
-      color: #f8fafc;
-      letter-spacing: -0.6px;
-      line-height: 1.2;
-      margin-bottom: 5px;
-    }
-    .role {
-      font-size: 13px;
-      color: #a8b8cc;
-      line-height: 1.5;
-      margin-bottom: 20px;
-    }
-    .track {
+    .d-name { font-size: 23px; font-weight: 700; letter-spacing: -0.6px; margin-bottom: 5px; }
+    .d-role { font-size: 13px; color: #a8b8cc; line-height: 1.5; margin-bottom: 20px; }
+    .d-track {
       width: 100%;
       max-width: 190px;
       height: 2px;
@@ -163,247 +124,650 @@
       overflow: hidden;
       position: relative;
     }
-
-    /* Mobile instant cinematic Hero shell (<= 760px) */
-    .mobile-shell { display: none; }
-    @media (max-width: 760px) {
-      .desktop-shell { display: none; }
-      .mobile-shell {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        text-align: center;
-        width: 100%;
-        height: 100%;
-        padding: calc(env(safe-area-inset-top, 0px) + 12px) 18px 20px;
-        overflow: hidden;
-      }
-      .m-nav {
-        width: 100%;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        padding: 8px 12px;
-        border-radius: 16px;
-        background: rgba(10, 18, 34, 0.90);
-        border: 1px solid rgba(148, 163, 184, 0.16);
-        margin-bottom: 18px;
-        text-align: left;
-      }
-      .m-brand { display: flex; align-items: center; gap: 10px; }
-      .m-logo {
-        width: 34px;
-        height: 34px;
-        border-radius: 10px;
-        background: linear-gradient(135deg, #22d3ee, #818cf8);
-        color: #030712;
-        font-weight: 800;
-        font-size: 12.5px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-      }
-      .m-brand-title { font-size: 14px; font-weight: 700; color: #f8fafc; line-height: 1.15; }
-      .m-brand-title span { color: #22d3ee; }
-      .m-brand-sub { font-size: 10px; font-weight: 600; letter-spacing: 1px; color: #a8b8cc; }
-      .m-resume-mini {
-        padding: 8px 12px;
-        border-radius: 10px;
-        background: linear-gradient(135deg, #22d3ee, #818cf8);
-        color: #030712;
-        font-size: 12px;
-        font-weight: 700;
-        text-decoration: none;
-      }
-      .m-pill {
-        display: inline-flex;
-        align-items: center;
-        gap: 7px;
-        padding: 5.5px 12px;
-        border-radius: 999px;
-        background: rgba(6, 16, 32, 0.88);
-        border: 1px solid rgba(34, 211, 238, 0.34);
-        font-size: 11.5px;
-        font-weight: 600;
-        color: #cffafe;
-        margin-bottom: 16px;
-      }
-      .m-dot { width: 7px; height: 7px; border-radius: 50%; background: #10b981; }
-      .m-hero-frame {
-        position: relative;
-        width: 100%;
-        max-width: 420px;
-        aspect-ratio: 4 / 3.25;
-        padding: 5px;
-        border-radius: 23px;
-        background: linear-gradient(135deg, rgba(34, 211, 238, 0.65), rgba(129, 140, 248, 0.38), rgba(167, 139, 250, 0.45));
-        margin-bottom: 18px;
-      }
-      .m-hero-inner {
-        position: relative;
-        width: 100%;
-        height: 100%;
-        border-radius: 18px;
-        overflow: hidden;
-        background: #060d1c;
-      }
-      .m-hero-inner img {
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-        object-position: center 22%;
-        display: block;
-      }
-      .m-hero-shade {
-        position: absolute;
-        inset: 0;
-        background: linear-gradient(to bottom, rgba(3,7,18,0.28) 0%, transparent 32%, rgba(3,7,18,0.92) 100%);
-      }
-      .m-hero-id {
-        position: absolute;
-        left: 10px;
-        right: 10px;
-        bottom: 10px;
-        padding: 9px 12px;
-        border-radius: 13px;
-        background: rgba(5, 11, 24, 0.92);
-        border: 1px solid rgba(34, 211, 238, 0.34);
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        text-align: left;
-      }
-      .m-hero-name { font-size: 14px; font-weight: 700; color: #fff; }
-      .m-hero-loc { font-size: 11px; color: #22d3ee; }
-      .m-hero-tag {
-        padding: 4px 8px;
-        border-radius: 7px;
-        background: rgba(34, 211, 238, 0.16);
-        border: 1px solid rgba(34, 211, 238, 0.38);
-        font-size: 10.5px;
-        font-weight: 700;
-        color: #22d3ee;
-      }
-      .m-h1 {
-        font-size: 34px;
-        font-weight: 800;
-        line-height: 1.08;
-        letter-spacing: -1.3px;
-        color: #f8fafc;
-        margin-bottom: 12px;
-      }
-      .m-h1-grad {
-        display: block;
-        color: #67e8f9;
-      }
-      .m-stacks {
-        display: flex;
-        flex-wrap: wrap;
-        justify-content: center;
-        gap: 6px;
-        margin-bottom: 14px;
-      }
-      .m-chip {
-        padding: 5px 9px;
-        border-radius: 8px;
-        background: rgba(11, 21, 41, 0.92);
-        border: 1px solid rgba(148, 163, 184, 0.24);
-        font-size: 11px;
-        font-weight: 600;
-        color: #f8fafc;
-      }
-      .m-ctas {
-        width: 100%;
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 10px;
-      }
-      .m-btn-primary, .m-btn-secondary {
-        height: 48px;
-        border-radius: 14px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 13px;
-        font-weight: 700;
-        text-decoration: none;
-      }
-      .m-btn-primary {
-        background: linear-gradient(135deg, #22d3ee, #818cf8);
-        color: #030712;
-      }
-      .m-btn-secondary {
-        background: rgba(11, 21, 41, 0.92);
-        border: 1px solid rgba(255, 255, 255, 0.22);
-        color: #f8fafc;
-      }
+    .d-beam {
+      position: absolute;
+      inset: 0;
+      width: 46%;
+      background: linear-gradient(90deg, transparent, #22d3ee, #818cf8, transparent);
+      animation: dslide 0.95s linear infinite;
+    }
+    @keyframes dslide {
+      0% { transform: translateX(-115%); }
+      100% { transform: translateX(240%); }
     }
   </style>
 </head>
 <body>
-  <div id="loading-screen">
-    <div class="boot-bar" aria-hidden="true"><div class="boot-beam"></div></div>
-
-    <!-- Instant Mobile Cinematic Hero Shell (matches Flutter layout cleanly) -->
-    <div class="mobile-shell">
-      <div class="m-nav">
-        <div class="m-brand">
-          <div class="m-logo">HR</div>
-          <div>
-            <div class="m-brand-title">Hammad<span>.dev</span></div>
-            <div class="m-brand-sub">MOBILE ARCHITECT</div>
-          </div>
-        </div>
-        <a class="m-resume-mini" href="cv.pdf" download="Hammad_Ramzan_Resume.pdf">Resume</a>
+  <!-- ======================================================================
+       DESKTOP FLUTTER LOADER (Skipped completely on mobile phones)
+       ====================================================================== -->
+  <div id="desktop-loader">
+    <div class="d-card">
+      <div class="d-avatar">
+        <img src="profile.jpg" alt="Hammad Ramzan" width="88" height="88" decoding="async" />
+        <span class="d-dot" aria-hidden="true"></span>
       </div>
-
-      <div class="m-pill"><span class="m-dot"></span>Available for Mobile &amp; Cross-Platform Projects</div>
-
-      <div class="m-hero-frame">
-        <div class="m-hero-inner">
-          <img src="profile.jpg" alt="Hammad Ramzan" decoding="async" fetchpriority="high" />
-          <div class="m-hero-shade"></div>
-          <div class="m-hero-id">
-            <div>
-              <div class="m-hero-name">Hammad Ramzan</div>
-              <div class="m-hero-loc">Lahore, Pakistan</div>
-            </div>
-            <span class="m-hero-tag">MOBILE DEV</span>
-          </div>
-        </div>
-      </div>
-
-      <h1 class="m-h1">Building Fluid<span class="m-h1-grad">Mobile Experiences</span></h1>
-
-      <div class="m-stacks">
-        <span class="m-chip">Flutter</span>
-        <span class="m-chip">Swift · iOS</span>
-        <span class="m-chip">Kotlin</span>
-        <span class="m-chip">Java</span>
-        <span class="m-chip">Firebase</span>
-      </div>
-
-      <div class="m-ctas">
-        <a class="m-btn-primary" href="https://wa.me/923131736988" target="_blank" rel="noopener">Start Project</a>
-        <a class="m-btn-secondary" href="cv.pdf" download="Hammad_Ramzan_Resume.pdf">Download Resume</a>
-      </div>
+      <span class="d-kicker">Mobile Systems Engineer</span>
+      <div class="d-name">Hammad Ramzan</div>
+      <p class="d-role">Flutter · Swift (iOS) · Kotlin &amp; Java (Android) · Cloud</p>
+      <div class="d-track"><div class="d-beam"></div></div>
     </div>
+  </div>
 
-    <!-- Crisp Desktop First-Paint Card -->
-    <div class="desktop-shell">
-      <div class="splash-card">
-        <div class="avatar-ring">
-          <img src="profile.jpg" alt="Hammad Ramzan" width="88" height="88" decoding="async" fetchpriority="high" />
-          <span class="live-dot" aria-hidden="true"></span>
+  <!-- ======================================================================
+       INSTANT ZERO-SPLASH NATIVE MOBILE PORTFOLIO WEBSITE (<= 768px)
+       Direct landing page, 120Hz native scrolling, Sidebar navigation, Resume
+       ====================================================================== -->
+  <div id="mobile-site">
+    <div class="m-space-bg" aria-hidden="true"></div>
+
+    <!-- Minimal Sticky Top Header (Sidebar menu, NO bottom navbar) -->
+    <header class="m-topbar" id="m-topbar">
+      <div class="m-topbar-inner">
+        <a class="m-brand" href="#home">
+          <div class="m-brand-mark">HR</div>
+          <div>
+            <div class="m-brand-name">Hammad<span>.dev</span></div>
+            <div class="m-brand-sub">Mobile Architect</div>
+          </div>
+        </a>
+        <div class="m-topbar-actions">
+          <a class="m-resume-pill" href="cv.pdf" download="Hammad_Ramzan_Resume.pdf">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Resume
+          </a>
+          <button type="button" class="m-menu-btn" id="m-menu-btn" aria-label="Open sidebar navigation">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="14" y2="17"/></svg>
+          </button>
         </div>
-        <span class="kicker">Mobile Systems Engineer</span>
-        <div class="name">Hammad Ramzan</div>
-        <p class="role">Flutter · Swift (iOS) · Kotlin &amp; Java (Android) · Cloud</p>
-        <div class="track"><div class="boot-beam"></div></div>
+      </div>
+    </header>
+
+    <!-- Slide-Out Sidebar Drawer -->
+    <div class="m-drawer-backdrop" id="m-drawer-backdrop"></div>
+    <aside class="m-drawer" id="m-drawer" aria-hidden="true" aria-label="Sidebar Navigation">
+      <div class="m-drawer-profile">
+        <div class="m-drawer-avatar">
+          <img src="profile.jpg" alt="Hammad Ramzan" width="46" height="46" loading="lazy" />
+          <span class="m-drawer-dot" aria-hidden="true"></span>
+        </div>
+        <div class="m-drawer-meta">
+          <div class="m-drawer-name">Hammad Ramzan</div>
+          <div class="m-drawer-role">Flutter · Swift · Kotlin</div>
+        </div>
+        <button type="button" class="m-drawer-close" id="m-drawer-close" aria-label="Close sidebar">&times;</button>
+      </div>
+
+      <div class="m-drawer-label">NAVIGATION</div>
+      <nav class="m-drawer-nav">
+        <a class="m-drawer-link active" href="#home" data-target="home">Home <span class="m-drawer-num">01</span></a>
+        <a class="m-drawer-link" href="#about" data-target="about">About <span class="m-drawer-num">02</span></a>
+        <a class="m-drawer-link" href="#services" data-target="services">Services <span class="m-drawer-num">03</span></a>
+        <a class="m-drawer-link" href="#expertise" data-target="expertise">Expertise <span class="m-drawer-num">04</span></a>
+        <a class="m-drawer-link" href="#experience" data-target="experience">Experience <span class="m-drawer-num">05</span></a>
+        <a class="m-drawer-link" href="#works" data-target="works">Projects <span class="m-drawer-num">06</span></a>
+        <a class="m-drawer-link" href="#contact" data-target="contact">Contact <span class="m-drawer-num">07</span></a>
+      </nav>
+
+      <div class="m-drawer-footer">
+        <a class="m-btn-primary m-btn-full" href="cv.pdf" download="Hammad_Ramzan_Resume.pdf">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Download Resume
+        </a>
+        <div class="m-drawer-socials">
+          <a class="m-social-sq" href="https://github.com/Hammadmughal123" target="_blank" rel="noopener" aria-label="GitHub">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.69-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11.05 11.05 0 0 1 5.79 0c2.21-1.49 3.18-1.18 3.18-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.41-2.69 5.39-5.26 5.67.41.36.78 1.07.78 2.15 0 1.55-.01 2.8-.01 3.18 0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
+          </a>
+          <a class="m-social-sq" href="https://www.linkedin.com/in/hammad-ramzan-8908aa27a" target="_blank" rel="noopener" aria-label="LinkedIn">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9h4v12H3V9zm7 0h3.8v1.7h.05c.53-1 1.82-2.05 3.75-2.05 4.01 0 4.75 2.64 4.75 6.07V21h-4v-5.58c0-1.33-.03-3.04-1.85-3.04-1.86 0-2.14 1.45-2.14 2.95V21h-4V9z"/></svg>
+          </a>
+          <a class="m-social-sq wa" href="https://wa.me/923160382068" target="_blank" rel="noopener" aria-label="WhatsApp">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+          </a>
+        </div>
+      </div>
+    </aside>
+
+    <main class="m-main">
+      <!-- ==================== 00 / HERO ==================== -->
+      <section class="m-section m-section-hero" id="home" data-nav="home">
+        <div class="m-status-pill">
+          <span class="m-live-dot" aria-hidden="true"></span>
+          Available for Mobile &amp; Cross-Platform Projects
+        </div>
+
+        <h1 class="m-hero-title">
+          Building Fluid<br>
+          <span class="m-grad-text">Mobile Experiences</span>
+        </h1>
+
+        <p class="m-hero-lead">
+          I'm <strong>Hammad Ramzan</strong> — Mobile Systems Engineer crafting 60fps cross-platform apps in <strong>Flutter</strong> and native apps in <strong>Swift (iOS)</strong>, <strong>Kotlin &amp; Java (Android)</strong>.
+        </p>
+
+        <!-- Cinematic Portrait Card (smoothly animates on first load) -->
+        <div class="m-hero-stage">
+          <div class="m-hero-stage-inner">
+            <div class="m-hero-photo-wrap">
+              <img src="assets/assets/imgs/hammad-hero.jpeg" alt="Hammad Ramzan — Mobile Systems Engineer" fetchpriority="high" decoding="async" />
+              <div class="m-hero-vignette"></div>
+              <div class="m-hero-top-badges">
+                <span class="m-badge-glass"><span class="m-dot" style="background:#34d399;"></span>3+ Yrs Production</span>
+                <span class="m-badge-stack">FLUTTER · SWIFT · KOTLIN</span>
+              </div>
+              <div class="m-hero-idbar">
+                <div>
+                  <div class="m-hero-id-name">Hammad Ramzan</div>
+                  <div class="m-hero-id-loc">Lahore, Pakistan · Remote Ready</div>
+                </div>
+                <span class="m-hero-id-role">MOBILE DEV</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Primary Full-Width Dual CTAs -->
+        <div class="m-btn-grid">
+          <a class="m-btn-primary" href="#contact">
+            Start Project
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+          </a>
+          <a class="m-btn-secondary" href="cv.pdf" download="Hammad_Ramzan_Resume.pdf">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#22d3ee" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Download Resume
+          </a>
+        </div>
+
+        <!-- Quick Social & 1-Tap Copy Email Strip -->
+        <div class="m-quick-strip">
+          <a class="m-quick-btn" href="https://github.com/Hammadmughal123" target="_blank" rel="noopener">GitHub</a>
+          <a class="m-quick-btn" href="https://www.linkedin.com/in/hammad-ramzan-8908aa27a" target="_blank" rel="noopener">LinkedIn</a>
+          <button type="button" class="m-quick-btn" data-copy-email>Copy Email</button>
+        </div>
+
+        <!-- Horizontal Swipe Stack Rail -->
+        <div class="m-hscroll" aria-label="Core mobile stacks">
+          <span class="m-stack-pill"><span class="m-dot" style="background:#22d3ee;"></span>Flutter &amp; Dart</span>
+          <span class="m-stack-pill"><span class="m-dot" style="background:#818cf8;"></span>Swift · iOS</span>
+          <span class="m-stack-pill"><span class="m-dot" style="background:#a78bfa;"></span>Kotlin</span>
+          <span class="m-stack-pill"><span class="m-dot" style="background:#38bdf8;"></span>Java · Android</span>
+          <span class="m-stack-pill"><span class="m-dot" style="background:#34d399;"></span>Firebase &amp; Cloud</span>
+          <span class="m-stack-pill"><span class="m-dot" style="background:#d4af37;"></span>AdMob &amp; IAP</span>
+        </div>
+
+        <!-- Linear-Style 2x2 Telemetry Bar -->
+        <div class="m-metrics-shell">
+          <div class="m-metrics-grid">
+            <div class="m-metric-cell">
+              <div class="m-metric-val">3+ <span class="m-dot" style="background:#22d3ee;"></span></div>
+              <div class="m-metric-lbl">Years Exp.</div>
+            </div>
+            <div class="m-metric-cell">
+              <div class="m-metric-val">15+ <span class="m-dot" style="background:#818cf8;"></span></div>
+              <div class="m-metric-lbl">Apps Shipped</div>
+            </div>
+            <div class="m-metric-cell">
+              <div class="m-metric-val">4 <span class="m-dot" style="background:#a78bfa;"></span></div>
+              <div class="m-metric-lbl">Mobile Stacks</div>
+            </div>
+            <div class="m-metric-cell">
+              <div class="m-metric-val">60fps <span class="m-dot" style="background:#34d399;"></span></div>
+              <div class="m-metric-lbl">Native Feel</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 01 / ABOUT ==================== -->
+      <section class="m-section" id="about" data-nav="about">
+        <div class="m-eyebrow">01 / Engineering Profile</div>
+        <h2 class="m-sec-title">Crafted for Speed, Scale &amp; <span class="m-grad-text">Real-World Impact</span></h2>
+
+        <div class="m-studio-card">
+          <div class="m-studio-img">
+            <img src="assets/assets/imgs/hammad-studio.jpeg" alt="Hammad Ramzan at Digixvalley Studio" loading="lazy" decoding="async" />
+            <div class="m-hero-vignette"></div>
+            <div class="m-hero-top-badges">
+              <span class="m-badge-glass"><span class="m-dot" style="background:#34d399;"></span>Active · Digixvalley</span>
+              <span class="m-badge-stack">LAHORE, PK</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="m-card" style="margin-bottom:14px;">
+          <p class="m-bio-box">
+            I engineer scalable mobile applications across Flutter (Dart), Native iOS (Swift &amp; SwiftUI), and Native Android (Kotlin &amp; Java) with GetX, Riverpod, Firebase, and Supabase. From real-time video/voice calling and live GPS tracking to Stripe payments and Play Store / App Store launches, I focus on 60fps performance and standout product design.
+          </p>
+          <div class="m-chip-row">
+            <span class="m-chip" style="color:#cffafe;border-color:rgba(34,211,238,0.28);">✓ Native Swift &amp; Kotlin/Java</span>
+            <span class="m-chip" style="color:#cffafe;border-color:rgba(34,211,238,0.28);">✓ Flutter Cross-Platform</span>
+            <span class="m-chip" style="color:#cffafe;border-color:rgba(34,211,238,0.28);">✓ Real-Time Video &amp; GPS</span>
+            <span class="m-chip" style="color:#cffafe;border-color:rgba(34,211,238,0.28);">✓ Store Launches</span>
+          </div>
+        </div>
+
+        <!-- Horizontal Snap Pillars -->
+        <div class="m-snap-row" aria-label="Engineering pillars">
+          <div class="m-pillar-card" style="border-color:rgba(34,211,238,0.30);">
+            <div class="m-pillar-top">
+              <span class="m-icon-box" style="background:rgba(34,211,238,0.14);color:#22d3ee;">⚡</span>
+              <span class="m-pillar-tag" style="background:rgba(34,211,238,0.14);color:#22d3ee;">16.6ms</span>
+            </div>
+            <div class="m-pillar-title">60fps Fluid UX</div>
+            <p class="m-pillar-text">Frame-budgeted animations, GPU compositing, and silky native gestures.</p>
+          </div>
+          <div class="m-pillar-card" style="border-color:rgba(129,140,248,0.32);">
+            <div class="m-pillar-top">
+              <span class="m-icon-box" style="background:rgba(129,140,248,0.15);color:#818cf8;">◈</span>
+              <span class="m-pillar-tag" style="background:rgba(129,140,248,0.15);color:#818cf8;">CLEAN</span>
+            </div>
+            <div class="m-pillar-title">Scalable Architecture</div>
+            <p class="m-pillar-text">Modular GetX, Riverpod &amp; BLoC layers engineered for long-term scale.</p>
+          </div>
+          <div class="m-pillar-card" style="border-color:rgba(52,211,153,0.30);">
+            <div class="m-pillar-top">
+              <span class="m-icon-box" style="background:rgba(52,211,153,0.14);color:#34d399;">▲</span>
+              <span class="m-pillar-tag" style="background:rgba(52,211,153,0.14);color:#34d399;">LIVE</span>
+            </div>
+            <div class="m-pillar-title">Store-Ready Delivery</div>
+            <p class="m-pillar-text">Signed builds, crash telemetry, and Play Store / App Store launches.</p>
+          </div>
+        </div>
+
+        <div class="m-edu-grid">
+          <div class="m-edu-card">
+            <div class="m-edu-tag">DEGREE</div>
+            <div class="m-edu-deg">BS Information Technology (BS IT)</div>
+            <div class="m-edu-school">Virtual University of Pakistan</div>
+            <div class="m-edu-detail">Hafizabad Campus</div>
+          </div>
+          <div class="m-edu-card">
+            <div class="m-edu-tag" style="color:#22d3ee;">CS TRACK</div>
+            <div class="m-edu-deg">FSc (Pre-Engineering / CS)</div>
+            <div class="m-edu-school">Gift College Hafizabad</div>
+            <div class="m-edu-detail">Completed Jan 2023</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 02 / SERVICES ==================== -->
+      <section class="m-section" id="services" data-nav="services">
+        <div class="m-eyebrow">02 / What I Build</div>
+        <h2 class="m-sec-title">End-to-End <span class="m-grad-text">Mobile Services</span></h2>
+        <p class="m-sec-sub">Production mobile engineering across Native Android, Native iOS, Flutter, and real-time cloud ecosystems.</p>
+
+        <div class="m-card-stack">
+          <article class="m-service-card" style="border-color:rgba(34,211,238,0.32);" data-service-scope="Native Android App (Kotlin / Java)">
+            <div class="m-service-head">
+              <div>
+                <div class="m-service-sub" style="color:#22d3ee;">01 · KOTLIN · JAVA · FLUTTER</div>
+                <h3 class="m-service-title">Android App Development</h3>
+              </div>
+              <span class="m-service-metric" style="background:rgba(34,211,238,0.14);color:#22d3ee;">99.8%</span>
+            </div>
+            <p class="m-service-desc">High-performance native Android apps in Kotlin &amp; Java alongside Flutter builds — engineered for 60fps UX, offline reliability, and Play Store releases.</p>
+            <div class="m-divider"></div>
+            <div class="m-chip-row">
+              <span class="m-chip">Kotlin</span><span class="m-chip">Java</span><span class="m-chip">Flutter</span><span class="m-chip">Play Console</span>
+            </div>
+          </article>
+
+          <article class="m-service-card" style="border-color:rgba(129,140,248,0.32);" data-service-scope="Native iOS App (Swift / SwiftUI)">
+            <div class="m-service-head">
+              <div>
+                <div class="m-service-sub" style="color:#818cf8;">02 · SWIFT · SWIFTUI · FLUTTER</div>
+                <h3 class="m-service-title">iOS App Development</h3>
+              </div>
+              <span class="m-service-metric" style="background:rgba(129,140,248,0.15);color:#818cf8;">60fps</span>
+            </div>
+            <p class="m-service-desc">Pixel-accurate native iOS apps in Swift &amp; SwiftUI alongside Flutter builds with Apple Pay, APNs Push, Universal Links, and App Store deployment.</p>
+            <div class="m-divider"></div>
+            <div class="m-chip-row">
+              <span class="m-chip">Swift</span><span class="m-chip">SwiftUI</span><span class="m-chip">Flutter</span><span class="m-chip">TestFlight</span>
+            </div>
+          </article>
+
+          <article class="m-service-card" style="border-color:rgba(45,212,191,0.32);" data-service-scope="Firebase & Cloud Backend Integration">
+            <div class="m-service-head">
+              <div>
+                <div class="m-service-sub" style="color:#2dd4bf;">03 · REAL-TIME SCALABLE APIS</div>
+                <h3 class="m-service-title">Backend &amp; Cloud Integration</h3>
+              </div>
+              <span class="m-service-metric" style="background:rgba(45,212,191,0.14);color:#2dd4bf;">&lt;35ms</span>
+            </div>
+            <p class="m-service-desc">End-to-end cloud architecture with Firebase, Supabase, Node.js, and RESTful APIs covering auth, real-time databases, cloud functions, and push alerts.</p>
+            <div class="m-divider"></div>
+            <div class="m-chip-row">
+              <span class="m-chip">Firebase</span><span class="m-chip">Supabase</span><span class="m-chip">REST API</span><span class="m-chip">Socket.io</span>
+            </div>
+          </article>
+
+          <article class="m-service-card" style="border-color:rgba(56,189,248,0.32);" data-service-scope="Flutter / Cross-Platform App (Android + iOS)">
+            <div class="m-service-head">
+              <div>
+                <div class="m-service-sub" style="color:#38bdf8;">04 · FAST INTERACTIVE WEB APPS</div>
+                <h3 class="m-service-title">Modern Web Development</h3>
+              </div>
+              <span class="m-service-metric" style="background:rgba(56,189,248,0.14);color:#38bdf8;">100%</span>
+            </div>
+            <p class="m-service-desc">Responsive admin panels, SaaS dashboards, and interactive portals designed to pair seamlessly with your mobile ecosystem.</p>
+            <div class="m-divider"></div>
+            <div class="m-chip-row">
+              <span class="m-chip">Flutter Web</span><span class="m-chip">Responsive UI</span><span class="m-chip">REST API</span><span class="m-chip">Edge CDN</span>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- ==================== 03 / EXPERTISE ==================== -->
+      <section class="m-section" id="expertise" data-nav="expertise">
+        <div class="m-eyebrow">03 / Technical Expertise</div>
+        <h2 class="m-sec-title">Monetization &amp; <span class="m-grad-text">Core Systems</span></h2>
+        <p class="m-sec-sub">Production-tested mobile systems across Google AdMob, Meta Ads, Android/iOS In-App Purchases, real-time media, and native architecture.</p>
+
+        <div class="m-filter-bar" role="tablist" aria-label="Filter expertise">
+          <button type="button" class="m-filter-btn active" data-filter="All">All</button>
+          <button type="button" class="m-filter-btn" data-filter="Monetization">Monetization</button>
+          <button type="button" class="m-filter-btn" data-filter="Core & Native">Core &amp; Native</button>
+          <button type="button" class="m-filter-btn" data-filter="Cloud & Live">Cloud &amp; Live</button>
+        </div>
+
+        <div class="m-card-stack">
+          <div class="m-card m-exp-card" data-cat="Monetization" style="border-color:rgba(52,211,153,0.30);">
+            <div class="m-service-sub" style="color:#34d399;">01 · AD REVENUE</div>
+            <h3 class="m-service-title">Ads &amp; App Monetization</h3>
+            <p class="m-service-desc">High-eCPM monetization pipelines with Google AdMob and Meta Audience Network — native, banner, interstitial, rewarded ads &amp; waterfall mediation.</p>
+            <div class="m-chip-row">
+              <span class="m-chip">Google AdMob</span><span class="m-chip">Meta Ads</span><span class="m-chip">Mediation</span><span class="m-chip">Rewarded Ads</span>
+            </div>
+          </div>
+
+          <div class="m-card m-exp-card" data-cat="Monetization" style="border-color:rgba(56,189,248,0.30);">
+            <div class="m-service-sub" style="color:#38bdf8;">02 · IAP &amp; PAY</div>
+            <h3 class="m-service-title">In-App Purchases &amp; Payments</h3>
+            <p class="m-service-desc">Native Android Google Play Billing &amp; iOS StoreKit subscriptions, consumables, receipt validation, RevenueCat paywalls, plus Stripe &amp; Apple Pay.</p>
+            <div class="m-chip-row">
+              <span class="m-chip">Play Billing</span><span class="m-chip">iOS StoreKit</span><span class="m-chip">RevenueCat</span><span class="m-chip">Stripe</span>
+            </div>
+          </div>
+
+          <div class="m-card m-exp-card" data-cat="Core & Native" style="border-color:rgba(34,211,238,0.30);">
+            <div class="m-service-sub" style="color:#22d3ee;">03 · ARCHITECTURE</div>
+            <h3 class="m-service-title">Native &amp; Flutter Architecture</h3>
+            <p class="m-service-desc">Modular clean architecture across Flutter, Swift (iOS), and Kotlin / Java (Android) with predictable state layers and long-term maintainability.</p>
+            <div class="m-chip-row">
+              <span class="m-chip">Flutter</span><span class="m-chip">Swift · Kotlin</span><span class="m-chip">Riverpod</span><span class="m-chip">BLoC · GetX</span>
+            </div>
+          </div>
+
+          <div class="m-card m-exp-card" data-cat="Cloud & Live" style="border-color:rgba(56,189,248,0.30);">
+            <div class="m-service-sub" style="color:#38bdf8;">04 · LOW LATENCY</div>
+            <h3 class="m-service-title">Real-Time Communication</h3>
+            <p class="m-service-desc">Low-latency HD video calling, voice rooms, live streaming, and instant WebSocket messaging engineered for high-concurrency mobile apps.</p>
+            <div class="m-chip-row">
+              <span class="m-chip">ZegoCloud</span><span class="m-chip">Agora</span><span class="m-chip">WebRTC</span><span class="m-chip">Socket.io</span>
+            </div>
+          </div>
+
+          <div class="m-card m-exp-card" data-cat="Cloud & Live" style="border-color:rgba(129,140,248,0.30);">
+            <div class="m-service-sub" style="color:#818cf8;">05 · CLOUD SYNC</div>
+            <h3 class="m-service-title">Cloud &amp; Backend Sync</h3>
+            <p class="m-service-desc">Scalable cloud databases, secure OAuth / JWT authentication, offline-first caching, cloud functions, and clean RESTful service layers.</p>
+            <div class="m-chip-row">
+              <span class="m-chip">Firebase</span><span class="m-chip">Supabase</span><span class="m-chip">AWS</span><span class="m-chip">REST APIs</span>
+            </div>
+          </div>
+
+          <div class="m-card m-exp-card" data-cat="Core & Native" style="border-color:rgba(167,139,250,0.30);">
+            <div class="m-service-sub" style="color:#a78bfa;">06 · GEO &amp; PUSH</div>
+            <h3 class="m-service-title">Maps, Tracking &amp; Smart Push</h3>
+            <p class="m-service-desc">Live GPS courier &amp; ride tracking, custom map markers, geofencing, plus targeted FCM / OneSignal rich push alerts &amp; deep-link engagement.</p>
+            <div class="m-chip-row">
+              <span class="m-chip">Google Maps</span><span class="m-chip">Geofencing</span><span class="m-chip">FCM</span><span class="m-chip">OneSignal</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 04 / EXPERIENCE ==================== -->
+      <section class="m-section" id="experience" data-nav="experience">
+        <div class="m-eyebrow">04 / Career Trajectory</div>
+        <h2 class="m-sec-title">Work <span class="m-grad-text">Experience</span></h2>
+        <p class="m-sec-sub">Hands-on software house engineering delivering production cross-platform and native mobile apps.</p>
+
+        <div class="m-timeline">
+          <article class="m-tl-item">
+            <span class="m-tl-dot" style="border-color:#34d399;color:#34d399;"></span>
+            <div class="m-card" style="border-color:rgba(52,211,153,0.32);">
+              <div class="m-tl-badges">
+                <span class="m-tl-pill" style="background:rgba(52,211,153,0.14);color:#34d399;">Full-Time</span>
+                <span class="m-tl-pill" style="background:rgba(52,211,153,0.18);color:#34d399;">● CURRENT</span>
+              </div>
+              <h3 class="m-tl-company">Digixvalley Software House</h3>
+              <div class="m-tl-role" style="color:#34d399;">Mobile Application Developer (Flutter · Native)</div>
+              <div class="m-tl-meta"><span>April 2024 – Present</span><span>Lahore, Pakistan</span></div>
+              <p class="m-service-desc">Architecting and scaling production cross-platform Flutter apps alongside native iOS (Swift) and native Android (Kotlin &amp; Java) modules across Play Store and App Store.</p>
+              <div class="m-chip-row">
+                <span class="m-chip">Flutter</span><span class="m-chip">Swift</span><span class="m-chip">Kotlin</span><span class="m-chip">Java</span><span class="m-chip">Firebase</span><span class="m-chip">Riverpod</span>
+              </div>
+            </div>
+          </article>
+
+          <article class="m-tl-item">
+            <span class="m-tl-dot" style="border-color:#22d3ee;color:#22d3ee;"></span>
+            <div class="m-card" style="border-color:rgba(34,211,238,0.28);">
+              <div class="m-tl-badges">
+                <span class="m-tl-pill" style="background:rgba(34,211,238,0.14);color:#22d3ee;">Full-Time</span>
+              </div>
+              <h3 class="m-tl-company">Funzsoft Software House</h3>
+              <div class="m-tl-role" style="color:#22d3ee;">Junior Flutter Developer</div>
+              <div class="m-tl-meta"><span>August 2023 – February 2024</span><span>Lahore, Pakistan</span></div>
+              <p class="m-service-desc">Built and shipped multiple client-facing mobile applications with strong emphasis on UI responsiveness, smooth frame rates, and REST API integration.</p>
+              <div class="m-chip-row">
+                <span class="m-chip">Flutter</span><span class="m-chip">Dart</span><span class="m-chip">UI/UX</span><span class="m-chip">API Integration</span>
+              </div>
+            </div>
+          </article>
+
+          <article class="m-tl-item">
+            <span class="m-tl-dot" style="border-color:#818cf8;color:#818cf8;"></span>
+            <div class="m-card" style="border-color:rgba(129,140,248,0.28);">
+              <div class="m-tl-badges">
+                <span class="m-tl-pill" style="background:rgba(129,140,248,0.15);color:#818cf8;">Internship to Full-Time</span>
+              </div>
+              <h3 class="m-tl-company">Orion Techz Software House</h3>
+              <div class="m-tl-role" style="color:#818cf8;">Junior Flutter Developer</div>
+              <div class="m-tl-meta"><span>February 2023 – July 2023</span><span>Hafizabad, Pakistan</span></div>
+              <p class="m-service-desc">Transitioned from Flutter intern into Junior Developer building new app modules, resolving production defects, and shipping agile releases.</p>
+              <div class="m-chip-row">
+                <span class="m-chip">Flutter</span><span class="m-chip">Dart</span><span class="m-chip">Debugging</span><span class="m-chip">Git</span>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- ==================== 05 / PROJECTS ==================== -->
+      <section class="m-section" id="works" data-nav="works">
+        <div class="m-eyebrow">05 / Selected Works</div>
+        <h2 class="m-sec-title">Featured <span class="m-grad-text">Projects</span></h2>
+        <p class="m-sec-sub">Flagship offline-first apps and production UI systems across Flutter, Native iOS, and Native Android.</p>
+
+        <!-- TOP PINNED FLAGSHIP: QALB-E-HUDA -->
+        <div class="m-flagship-shell">
+          <div class="m-flagship-inner">
+            <div class="m-qalb-head">
+              <div class="m-qalb-icon">
+                <img src="assets/assets/imgs/qalb_icon.jpg" alt="Qalb-e-Huda App Icon" width="56" height="56" loading="lazy" />
+              </div>
+              <div>
+                <span class="m-qalb-badge">LATEST FLAGSHIP RELEASE</span>
+                <h3 class="m-qalb-title">Qalb-e-Huda</h3>
+              </div>
+            </div>
+
+            <p style="font-size:13px;font-weight:600;color:#34d399;margin-bottom:14px;">
+              Heart of Guidance · Offline-First Quran, Hadith &amp; Masnoon Duas Companion
+            </p>
+
+            <!-- Interactive Single-Phone Emerald & Gold Showcase -->
+            <div class="m-qalb-stage">
+              <div class="m-phone-mockup" data-project="qalb">
+                <div class="m-phone-notch"></div>
+                <div class="m-phone-screen">
+                  <img id="m-qalb-img" src="assets/assets/imgs/qalb_home.jpg" alt="Qalb-e-Huda Quran &amp; Home screen" loading="lazy" decoding="async" />
+                </div>
+              </div>
+
+              <div class="m-qalb-tabs" role="tablist" aria-label="Qalb-e-Huda screens">
+                <button type="button" class="m-qalb-tab active" data-screen="0">Quran &amp; Home</button>
+                <button type="button" class="m-qalb-tab" data-screen="1">Hadith</button>
+                <button type="button" class="m-qalb-tab" data-screen="2">Daily Duas</button>
+              </div>
+
+              <div class="m-qalb-stats">
+                <div><strong>114</strong><span>Surahs · 30 Juz</span></div>
+                <div><strong style="color:#34d399;">6 Qaris</strong><span>Audio + Tafsir</span></div>
+                <div><strong>7 Books</strong><span>Offline Hadith</span></div>
+              </div>
+            </div>
+
+            <p class="m-service-desc">
+              Calm, offline-first Islamic companion with book-style Mushaf page flip, 6 renowned Qaris audio, Tafsir Ibn Kathir (Urdu &amp; English), 7 authentic Hadith collections, and Masnoon Duas with Light &amp; Night Dark reading modes.
+            </p>
+
+            <div class="m-chip-row" style="margin-bottom:16px;">
+              <span class="m-chip" style="color:#d1fae5;border-color:rgba(16,185,129,0.34);">Flutter</span>
+              <span class="m-chip" style="color:#d1fae5;border-color:rgba(16,185,129,0.34);">Offline-First DB</span>
+              <span class="m-chip" style="color:#d1fae5;border-color:rgba(16,185,129,0.34);">6 Qaris Audio</span>
+              <span class="m-chip" style="color:#d1fae5;border-color:rgba(16,185,129,0.34);">Tafsir &amp; Search</span>
+            </div>
+
+            <div class="m-btn-grid" style="margin-bottom:0;">
+              <button type="button" class="m-btn-primary m-qalb-btn-primary" data-project="qalb">Full Overview →</button>
+              <a class="m-btn-secondary" href="https://github.com/Hammadmughal123" target="_blank" rel="noopener">GitHub</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- BOTTOM HORIZONTAL SCROLLABLE PROJECTS STRIP -->
+        <div class="m-carousel-head">
+          <div class="m-carousel-title">
+            <span class="m-dot" style="background:#22d3ee;"></span>
+            MORE WORKS (04)
+          </div>
+          <span class="m-carousel-hint">Swipe →</span>
+        </div>
+
+        <div class="m-snap-row" aria-label="More featured projects">
+          <article class="m-proj-card" data-project="social">
+            <div class="m-proj-thumb"><img src="assets/assets/imgs/02.jpg" alt="Social Media Platform" loading="lazy" decoding="async" /></div>
+            <div class="m-proj-body">
+              <div class="m-proj-cat">Flutter App</div>
+              <h3 class="m-proj-name">Social Media Platform</h3>
+              <p class="m-proj-tag">Real-time feed, stories, instant chat &amp; media sharing</p>
+              <div class="m-chip-row"><span class="m-chip">Flutter</span><span class="m-chip">Firebase</span><span class="m-chip">FCM</span></div>
+            </div>
+          </article>
+
+          <article class="m-proj-card" data-project="crm">
+            <div class="m-proj-thumb"><img src="assets/assets/imgs/1.jpeg" alt="Enterprise CRM System UI" loading="lazy" decoding="async" /></div>
+            <div class="m-proj-body">
+              <div class="m-proj-cat" style="color:#818cf8;">UI/UX System</div>
+              <h3 class="m-proj-name">Enterprise CRM System UI</h3>
+              <p class="m-proj-tag">Analytics-driven pipeline &amp; client operations interface</p>
+              <div class="m-chip-row"><span class="m-chip">Flutter</span><span class="m-chip">Figma</span><span class="m-chip">Charts</span></div>
+            </div>
+          </article>
+
+          <article class="m-proj-card" data-project="fitness">
+            <div class="m-proj-thumb"><img src="assets/assets/imgs/03.jpg" alt="Smart Fitness & Workout App" loading="lazy" decoding="async" /></div>
+            <div class="m-proj-body">
+              <div class="m-proj-cat" style="color:#34d399;">Health &amp; Fitness</div>
+              <h3 class="m-proj-name">Smart Fitness &amp; Workout</h3>
+              <p class="m-proj-tag">Guided routines, timers, progress rings &amp; workout tracking</p>
+              <div class="m-chip-row"><span class="m-chip">Flutter</span><span class="m-chip">Dart</span><span class="m-chip">Offline</span></div>
+            </div>
+          </article>
+
+          <article class="m-proj-card" data-project="botanical">
+            <div class="m-proj-thumb"><img src="assets/assets/imgs/04.jpg" alt="Botanical Commerce App" loading="lazy" decoding="async" /></div>
+            <div class="m-proj-body">
+              <div class="m-proj-cat" style="color:#a78bfa;">E-Commerce</div>
+              <h3 class="m-proj-name">Botanical Commerce App</h3>
+              <p class="m-proj-tag">Editorial plant shopping with fluid hero transitions</p>
+              <div class="m-chip-row"><span class="m-chip">Flutter</span><span class="m-chip">Riverpod</span><span class="m-chip">Stripe</span></div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- ==================== 06 / CONTACT ==================== -->
+      <section class="m-section" id="contact" data-nav="contact">
+        <div class="m-eyebrow">06 / Initiate Collaboration</div>
+        <h2 class="m-sec-title">Let's Build Something <span class="m-grad-text">Extraordinary</span></h2>
+        <p class="m-sec-sub">Need a high-performance Flutter, Native iOS (Swift), or Native Android (Kotlin/Java) app? Reach out directly.</p>
+
+        <div class="m-card-stack">
+          <!-- Direct Email Card -->
+          <div class="m-card" style="border-color:rgba(34,211,238,0.32);">
+            <div class="m-service-sub" style="color:#22d3ee;">DIRECT EMAIL</div>
+            <div style="font-size:15.5px;font-weight:700;color:#fff;word-break:break-all;margin-bottom:14px;">hammadramzan2068@gmail.com</div>
+            <div class="m-btn-grid" style="margin-bottom:0;">
+              <button type="button" class="m-quick-btn" style="height:44px;background:rgba(34,211,238,0.14);border-color:rgba(34,211,238,0.42);color:#cffafe;" data-copy-email>Copy Email</button>
+              <a class="m-quick-btn" style="height:44px;color:#fff;" href="mailto:hammadramzan2068@gmail.com">Open Mail</a>
+            </div>
+          </div>
+
+          <!-- Project Brief to WhatsApp -->
+          <form class="m-card" id="m-brief-form" style="border-color:rgba(129,140,248,0.30);">
+            <div class="m-service-sub" style="color:#818cf8;">QUICK PROJECT BRIEF</div>
+            <h3 class="m-service-title" style="margin-bottom:12px;">Send Brief on WhatsApp</h3>
+
+            <div class="m-scope-wrap">
+              <button type="button" class="m-scope-pill active" data-scope="Flutter / Cross-Platform App (Android + iOS)">Flutter App</button>
+              <button type="button" class="m-scope-pill" data-scope="Native iOS App (Swift / SwiftUI)">Native iOS (Swift)</button>
+              <button type="button" class="m-scope-pill" data-scope="Native Android App (Kotlin / Java)">Native Android</button>
+              <button type="button" class="m-scope-pill" data-scope="AdMob, Meta Ads & In-App Purchases">Ads &amp; IAP</button>
+              <button type="button" class="m-scope-pill" data-scope="Firebase & Cloud Backend Integration">Firebase / Cloud</button>
+            </div>
+
+            <input class="m-input" id="m-name" type="text" placeholder="Your name" autocomplete="name" aria-label="Your name" />
+            <textarea class="m-input" id="m-details" rows="3" placeholder="Tell me about your app idea, timeline, or goals..." aria-label="Project details"></textarea>
+
+            <button type="submit" class="m-btn-primary m-btn-full">
+              Start WhatsApp Brief →
+            </button>
+          </form>
+        </div>
+
+        <footer class="m-footer">
+          <div class="m-footer-copy">
+            © <span id="m-year">2026</span> Hammad Ramzan · Mobile Systems Engineer (Flutter · Swift · Kotlin · Java)
+          </div>
+          <a class="m-back-top" href="#home">↑ Back to Top</a>
+        </footer>
+      </section>
+    </main>
+
+    <!-- Floating WhatsApp Quick Action -->
+    <a class="m-wa-fab" href="https://wa.me/923160382068" target="_blank" rel="noopener" aria-label="Chat with Hammad on WhatsApp">
+      <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+    </a>
+
+    <!-- Native-Feel Project Detail Bottom Sheet -->
+    <div class="m-modal-backdrop" id="m-modal-backdrop" aria-hidden="true">
+      <div class="m-modal-sheet" role="dialog" aria-modal="true">
+        <div class="m-modal-handle"></div>
+        <div id="m-modal-content"></div>
       </div>
     </div>
   </div>
 
+  <!-- Mobile interactive logic (skipped on desktop) -->
+  <script defer src="mobile.js"></script>
+
+  <!-- Desktop Flutter Web engine boot (NEVER downloads CanvasKit/main.dart.js on mobile!) -->
   <script>
     (()=>{var C={blink:!0,gecko:!1,webkit:!1,unknown:!1},A=()=>navigator.vendor==="Google Inc."||navigator.userAgent.includes("Edg/")?"blink":navigator.vendor==="Apple Computer, Inc."?"webkit":navigator.vendor===""&&navigator.userAgent.includes("Firefox")?"gecko":"unknown",T=A(),x=()=>typeof ImageDecoder>"u"?!1:T==="blink",R=()=>typeof Intl.v8BreakIterator<"u"&&typeof Intl.Segmenter<"u",j=()=>typeof window.TextCluster<"u",B=()=>{let n=[0,97,115,109,1,0,0,0,1,5,1,95,1,120,0];return WebAssembly.validate(new Uint8Array(n))},K=()=>{let n=document.createElement("canvas");return n.width=1,n.height=1,n.getContext("webgl2")!=null?2:n.getContext("webgl")!=null?1:-1},$=()=>window.chrome&&chrome.runtime&&chrome.runtime.id,f={browserEngine:T,hasImageCodecs:x(),hasChromiumBreakIterators:R(),hasTextCluster:j(),supportsWasmGC:B(),crossOriginIsolated:window.crossOriginIsolated,webGLVersion:K(),isChromeExtension:$()};function m(...n){return new URL(W(...n),document.baseURI).toString()}function W(...n){return n.filter(e=>!!e).map((e,s)=>s===0?L(e):F(L(e))).filter(e=>e.length).join("/")}function F(n){let e=0;for(;e<n.length&&n.charAt(e)==="/";)e++;return n.substring(e)}function L(n){let e=n.length;for(;e>0&&n.charAt(e-1)==="/";)e--;return n.substring(0,e)}function _(n,e){return n.canvasKitBaseUrl?n.canvasKitBaseUrl:e.engineRevision&&!e.useLocalCanvasKit?W("https://www.gstatic.com/flutter-canvaskit",e.engineRevision):"canvaskit"}var g=class{constructor(){this._scriptLoaded=!1}setTrustedTypesPolicy(e){this._ttPolicy=e}async loadEntrypoint(e){let{entrypointUrl:s=m("main.dart.js"),onEntrypointLoaded:t,nonce:r}=e||{};return this._loadJSEntrypoint(s,t,r)}async load(e,s,t,r,i){i??=a=>{a.initializeEngine(t).then(l=>l.runApp())};let{entrypointBaseUrl:o}=t,{entryPointBaseUrl:c}=t;if(!o&&c&&(console.warn("[deprecated] `entryPointBaseUrl` is deprecated and will be removed in a future release. Use `entrypointBaseUrl` instead."),o=c),e.compileTarget==="dart2wasm")return this._loadWasmEntrypoint(e,s,o,i);{let a=e.mainJsPath??"main.dart.js",l=m(o,a);return this._loadJSEntrypoint(l,i,r)}}didCreateEngineInitializer(e){typeof this._didCreateEngineInitializerResolve=="function"&&(this._didCreateEngineInitializerResolve(e),this._didCreateEngineInitializerResolve=null,delete _flutter.loader.didCreateEngineInitializer),typeof this._onEntrypointLoaded=="function"&&this._onEntrypointLoaded(e)}_loadJSEntrypoint(e,s,t){let r=typeof s=="function";if(!this._scriptLoaded){this._scriptLoaded=!0;let i=this._createScriptTag(e,t);if(r)console.debug("Injecting <script> tag. Using callback."),this._onEntrypointLoaded=s,document.head.append(i);else return new Promise((o,c)=>{console.debug("Injecting <script> tag. Using Promises. Use the callback approach instead!"),this._didCreateEngineInitializerResolve=o,i.addEventListener("error",c),document.head.append(i)})}}async _loadWasmEntrypoint(e,s,t,r){if(!this._scriptLoaded){this._scriptLoaded=!0,this._onEntrypointLoaded=r;let{mainWasmPath:i,jsSupportRuntimePath:o}=e,c=m(t,i),a=m(t,o);this._ttPolicy!=null&&(a=this._ttPolicy.createScriptURL(a));let p=(await import(a)).compileStreaming(fetch(c)),d;e.renderer==="skwasm"?d=(async()=>{let u=await s.skwasm;return window._flutter_skwasmInstance=u,{skwasm:u.wasmExports,skwasmWrapper:u,ffi:{memory:u.wasmMemory}}})():d=Promise.resolve({}),await(await(await p).instantiate(await d)).invokeMain()}}_createScriptTag(e,s){let t=document.createElement("script");t.type="application/javascript",s&&(t.nonce=s);let r=e;return this._ttPolicy!=null&&(r=this._ttPolicy.createScriptURL(e)),t.src=r,t}};async function E(n,e,s){if(e<0)return n;let t,r=new Promise((i,o)=>{t=setTimeout(()=>{o(new Error(`${s} took more than ${e}ms to resolve. Moving on.`,{cause:E}))},e)});return Promise.race([n,r]).finally(()=>{clearTimeout(t)})}var v=class{setTrustedTypesPolicy(e){this._ttPolicy=e}loadServiceWorker(e){if(!e||!("serviceWorker"in navigator))return Promise.resolve();let s=()=>{console.warn(`Loading the service worker using Flutter bootstrap is deprecated and will stop working in a future release.
 For more details, see: https://github.com/flutter/flutter/issues/156910`)},t=()=>{let{serviceWorkerVersion:r,serviceWorkerUrl:i=m(`flutter_service_worker.js?v=${r}`),timeoutMillis:o=4e3}=e,c=i;this._ttPolicy!=null&&(c=this._ttPolicy.createScriptURL(c));let a=navigator.serviceWorker.register(c).then(l=>this._getNewServiceWorker(l,r)).then(this._waitForServiceWorkerActivation);return E(a,o,"prepareServiceWorker")};return e.serviceWorkerUrl!=null?(s(),t()):navigator.serviceWorker.getRegistration().then(r=>r?t():Promise.resolve())}async _getNewServiceWorker(e,s){if(!e.active&&(e.installing||e.waiting))return console.debug("Installing/Activating first service worker."),e.installing||e.waiting;if(e.active.scriptURL.endsWith(s))return console.debug("Loading from existing service worker."),e.active;{let t=await e.update();return console.debug("Updating service worker."),t.installing||t.waiting||t.active}}async _waitForServiceWorkerActivation(e){if(!e||e.state==="activated")if(e){console.debug("Service worker already active.");return}else throw new Error("Cannot activate a null service worker!");return new Promise((s,t)=>{e.addEventListener("statechange",()=>{e.state==="activated"&&(console.debug("Activated new service worker."),s())})})}};var y=class{constructor(e,s="flutter-js"){let t=e||[/\.js$/,/\.mjs$/];window.trustedTypes&&(this.policy=trustedTypes.createPolicy(s,{createScriptURL:function(r){if(r.startsWith("blob:"))return r;let i=new URL(r,window.location),o=i.pathname.split("/").pop();if(t.some(a=>a.test(o)))return i.toString();console.error("URL rejected by TrustedTypes policy",s,":",r,"(download prevented)")}}))}};var b=(n,e)=>{let s=window._flutter?.buildConfig?.wasmHashes,t=s?.[e];if(!t&&e.includes("/")){let a=e.split("/").pop();t=s?.[a]}let r="crossOriginStorage"in navigator&&"requestFileHandles"in navigator.crossOriginStorage;r&&console.log("Cross-Origin Storage is supported. See https://wicg.github.io/cross-origin-storage/ for more details.");let i=async a=>{let l={algorithm:"SHA-256",value:a};try{let[p]=await navigator.crossOriginStorage.requestFileHandles([l]),d=await p.getFile();return new Response(d,{headers:{"Content-Type":"application/wasm"}})}catch(p){p.name==="NotAllowedError"?console.warn(`Not allowed to retrieve ${e} (hash: ${a}).`):p.name!=="NotFoundError"&&console.warn(`Unexpected error during retrieval of ${e} (hash: ${a}).`,p)}},o=async()=>{if(r&&t){let l=await i(t);if(l)return l}let a=await fetch(n);if(r&&t&&a.ok){let l={algorithm:"SHA-256",value:t},p=a.clone();(async()=>{try{let d=await p.blob(),[h]=await navigator.crossOriginStorage.requestFileHandles([l],{create:!0}),w=await h.createWritable();await w.write(d),await w.close()}catch(d){console.warn(`Error storing ${e} (hash: ${t}):`,d)}})()}return a},c=WebAssembly.compileStreaming(o());return(a,l)=>((async()=>{let p=await c,d=await WebAssembly.instantiate(p,a);l(d,p)})(),{})};var I=(n,e,s,t)=>(window.flutterCanvasKitLoaded=(async()=>{if(window.flutterCanvasKit)return window.flutterCanvasKit;let r=s.hasChromiumBreakIterators&&s.hasImageCodecs;if(!r&&e.canvasKitVariant=="chromium")throw"Chromium CanvasKit variant specifically requested, but unsupported in this browser";let i=r&&e.canvasKitVariant!=="full",o=i&&e.preferWebParagraph&&s.hasTextCluster,c=t;o?c=m(c,"webparagraph"):i&&(c=m(c,"chromium"));let a=m(c,"canvaskit.js");n.flutterTT.policy&&(a=n.flutterTT.policy.createScriptURL(a));let l="canvaskit.wasm";o?l="webparagraph/canvaskit.wasm":i&&(l="chromium/canvaskit.wasm");let p=b(m(c,"canvaskit.wasm"),l),d=await import(a);return window.flutterCanvasKit=await d.default({instantiateWasm:p}),window.flutterCanvasKit})(),window.flutterCanvasKitLoaded);var U=async(n,e,s,t)=>{let i=!s.hasImageCodecs||!s.hasChromiumBreakIterators?"skwasm_heavy":e.enableWimp?"wimp":"skwasm",o=m(t,`${i}.js`),c=o;n.flutterTT.policy&&(c=n.flutterTT.policy.createScriptURL(c));let a=b(m(t,`${i}.wasm`),`${i}.wasm`),l=await import(c);return!s.crossOriginIsolated&&!e.forceSingleThreadedSkwasm&&!e.suppressMultithreadingWarning&&console.warn(`Flutter Web: Skwasm uses multi-threading and web workers for better performance, but your page needs to be cross-origin isolated to support multi-threading. Skwasm will run in single-threaded mode.
@@ -449,27 +813,38 @@ _flutter.buildConfig = {"engineRevision":"692136cb6582dbfc5af3fb33c2515a069f2f66
 
 
     (function () {
+      if (window.__IS_MOBILE_WEB__) {
+        // Mobile gets instant native HTML/CSS landing page (0ms splash, 0MB CanvasKit!).
+        // If a desktop browser was opened narrow and later widened, reload into Flutter Desktop.
+        window.addEventListener('resize', function () {
+          if (window.innerWidth > 900 && !window.matchMedia('(pointer: coarse)').matches) {
+            window.location.reload();
+          }
+        });
+        return;
+      }
+
       var dismissed = false;
-      function dismissSplash() {
+      function dismissDesktopLoader() {
         if (dismissed) return;
         dismissed = true;
-        var loader = document.getElementById('loading-screen');
+        var loader = document.getElementById('desktop-loader');
         if (!loader) return;
         loader.classList.add('fade-out');
         setTimeout(function () {
           if (loader && loader.parentNode) loader.remove();
-        }, 200);
+        }, 220);
       }
 
       window.addEventListener('flutter-first-frame', function () {
-        requestAnimationFrame(dismissSplash);
+        requestAnimationFrame(dismissDesktopLoader);
       }, { once: true });
 
       _flutter.loader.load({
         onEntrypointLoaded: async function (engineInitializer) {
           var appRunner = await engineInitializer.initializeEngine();
           await appRunner.runApp();
-          setTimeout(dismissSplash, 500);
+          setTimeout(dismissDesktopLoader, 500);
         }
       });
     })();

@@ -46,7 +46,7 @@
       ]
     },
     {
-      "source": "/(index.html|flutter_bootstrap.js|flutter_service_worker.js)",
+      "source": "/(index.html|mobile.css|mobile.js|flutter_bootstrap.js|flutter_service_worker.js)",
       "headers": [
         {
           "key": "Cache-Control",
