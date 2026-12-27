@@ -1,4 +1,3 @@
-import 'dart:ui' show FontFeature;
 import 'package:flutter/material.dart';
 import '../data/portfolio_data.dart';
 import '../theme/liquid_theme.dart';
@@ -245,7 +244,7 @@ class AboutSection extends StatelessWidget {
                 builder: (context, constraints) {
                   final cols = constraints.maxWidth >= 500 ? 2 : 1;
                   const gap = 14.0;
-                  final entries = PortfolioData.education;
+                  const entries = PortfolioData.education;
 
                   if (cols == 2) {
                     return Row(

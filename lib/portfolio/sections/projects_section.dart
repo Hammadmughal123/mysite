@@ -520,8 +520,8 @@ class _ProjectsSectionState extends State<ProjectsSection> {
     final isDesktop = screenW >= 960;
     final isMobile = LiquidBreakpoints.isMobile(context);
     final hPad = LiquidBreakpoints.horizontalPadding(context);
-    final flagship = PortfolioData.flagshipProject;
-    final otherProjects = PortfolioData.projects;
+    const flagship = PortfolioData.flagshipProject;
+    const otherProjects = PortfolioData.projects;
 
     return Padding(
       padding: EdgeInsets.symmetric(

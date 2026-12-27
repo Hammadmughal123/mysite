@@ -1,5 +1,4 @@
 import 'dart:math' as math;
-import 'dart:ui' show FontFeature;
 import 'package:flutter/material.dart';
 import '../data/portfolio_data.dart';
 import '../theme/liquid_theme.dart';
@@ -28,7 +27,7 @@ class ServicesSection extends StatelessWidget {
     final screenW = MediaQuery.sizeOf(context).width;
     final isDesktop = screenW >= 920;
     final isTablet = screenW >= 640 && screenW < 920;
-    final services = PortfolioData.services;
+    const services = PortfolioData.services;
 
     return Padding(
       padding: EdgeInsets.symmetric(

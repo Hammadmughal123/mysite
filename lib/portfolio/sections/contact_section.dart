@@ -192,7 +192,7 @@ class _ContactSectionState extends State<ContactSection> {
             hPad,
             24,
             hPad,
-            isDesktop ? 24 : 112,
+            isDesktop ? 24 : 76,
           ),
           child: Center(
             child: ConstrainedBox(

@@ -316,24 +316,24 @@ class _CosmicSpaceBackgroundState extends State<CosmicSpaceBackground>
     // Mobile: ultra-lean single-vignette cached GPU layer (540px texture,
     // half overdraw, zero tickers -> locked 60fps even on budget phones!)
     if (isMobile) {
-      return IgnorePointer(
+      return const IgnorePointer(
         child: RepaintBoundary(
           child: Stack(
             fit: StackFit.expand,
             children: [
-              const ColoredBox(color: LiquidColors.abyss),
+               ColoredBox(color: LiquidColors.abyss),
               Image(
                 image: ResizeImage(
-                  const AssetImage('assets/imgs/space_moon_bg.jpg'),
+                   AssetImage('assets/imgs/space_moon_bg.jpg'),
                   width: 540,
                 ),
                 excludeFromSemantics: true,
                 fit: BoxFit.cover,
-                alignment: const Alignment(0.15, -0.1),
+                alignment:  Alignment(0.15, -0.1),
                 filterQuality: FilterQuality.low,
                 gaplessPlayback: true,
               ),
-              const DecoratedBox(
+               DecoratedBox(
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
                     begin: Alignment.topCenter,
@@ -354,24 +354,24 @@ class _CosmicSpaceBackgroundState extends State<CosmicSpaceBackground>
     }
 
     // Desktop cached static Milky Way texture
-    final cachedBackdrop = RepaintBoundary(
+    const cachedBackdrop = RepaintBoundary(
       child: Stack(
         fit: StackFit.expand,
         children: [
-          const ColoredBox(color: LiquidColors.abyss),
+          ColoredBox(color: LiquidColors.abyss),
           Image(
             image: ResizeImage(
-              const AssetImage('assets/imgs/space_moon_bg.jpg'),
+              AssetImage('assets/imgs/space_moon_bg.jpg'),
               width: 1280,
             ),
             excludeFromSemantics: true,
             fit: BoxFit.cover,
-            alignment: const Alignment(0.15, -0.1),
+            alignment: Alignment(0.15, -0.1),
             filterQuality: FilterQuality.low,
             gaplessPlayback: true,
           ),
           // Clean editorial dark vignette keeping left typography razor-sharp
-          const DecoratedBox(
+          DecoratedBox(
             decoration: BoxDecoration(
               gradient: LinearGradient(
                 begin: Alignment.centerLeft,
@@ -385,7 +385,7 @@ class _CosmicSpaceBackgroundState extends State<CosmicSpaceBackground>
               ),
             ),
           ),
-          const DecoratedBox(
+          DecoratedBox(
             decoration: BoxDecoration(
               gradient: LinearGradient(
                 begin: Alignment.topCenter,

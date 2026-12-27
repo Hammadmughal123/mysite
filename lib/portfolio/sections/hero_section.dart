@@ -1,7 +1,5 @@
 import 'dart:async';
 import 'dart:math' as math;
-import 'dart:ui' show FontFeature;
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:mysite/app/utils/cv/download_cv.dart';
@@ -36,10 +34,14 @@ class _HeroSectionState extends State<HeroSection> {
   @override
   void initState() {
     super.initState();
-    _roleTimer = Timer.periodic(const Duration(milliseconds: 3200), (_) {
-      if (mounted) {
-        _roleIndex.value = (_roleIndex.value + 1) % PortfolioData.roles.length;
-      }
+    // Wait 6s after initial load so Hero stays 100% calm during boot/LCP/TBT window
+    Future<void>.delayed(const Duration(seconds: 6), () {
+      if (!mounted) return;
+      _roleTimer = Timer.periodic(const Duration(milliseconds: 3500), (_) {
+        if (mounted) {
+          _roleIndex.value = (_roleIndex.value + 1) % PortfolioData.roles.length;
+        }
+      });
     });
   }
 
@@ -135,23 +137,25 @@ class _HeroSectionState extends State<HeroSection> {
     );
   }
 
-  /// Dedicated Mobile-First Hero Layout (<= 760px):
-  /// Fits availability pill, compact animated portrait identity card, display
-  /// headline, core Native + Flutter stack pills, and full-width thumb-friendly
-  /// primary CTAs cleanly ABOVE THE FOLD on every iPhone & Android screen.
+  /// Dashing Cinematic Mobile Hero Layout (<= 760px):
+  /// Centered dark-space luxury composition: glowing live status pill, bold
+  /// luminous-framed studio portrait banner (only photo animates smoothly on
+  /// first load), centered display headline, animated role badge, full-width
+  /// Start Project & Download Resume CTAs, quick social/email strip, and 2x2
+  /// Linear-style metrics card.
   Widget _buildMobileHeroLayout() {
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.center,
       mainAxisSize: MainAxisSize.min,
       children: [
-        // 1. Live Availability Pill
+        // 1. Centered Live Availability Pill
         Container(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+          padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 6.5),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(LiquidRadius.pill),
-            color: const Color(0xD8061020),
+            color: const Color(0xDC061020),
             border: Border.all(
-              color: LiquidColors.cyan.withValues(alpha: 0.34),
+              color: LiquidColors.cyan.withValues(alpha: 0.36),
             ),
           ),
           child: Row(
@@ -173,7 +177,7 @@ class _HeroSectionState extends State<HeroSection> {
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     fontSize: 11.5,
-                    fontWeight: FontWeight.w500,
+                    fontWeight: FontWeight.w600,
                     color: Color(0xFFCFFAFE),
                   ),
                 ),
@@ -181,206 +185,248 @@ class _HeroSectionState extends State<HeroSection> {
             ],
           ),
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: 18),
 
-        // 2. Compact Animated Mobile Portrait Identity Card (only photo animates on load!)
+        // 2. Dashing Cinematic Studio Portrait Stage (animates smoothly once on load!)
         SmoothScrollReveal(
           direction: RevealDirection.bottom,
           animateOnMount: true,
           animateOnMobile: true,
-          distance: 20,
-          duration: const Duration(milliseconds: 480),
-          child: Container(
-            padding: const EdgeInsets.all(1.2),
-            decoration: LiquidColors.bentoRim(
-              accent: LiquidColors.cyan,
-              secondary: LiquidColors.indigo,
-              hovered: true,
-              radius: LiquidRadius.card,
-            ),
+          distance: 22,
+          duration: const Duration(milliseconds: 500),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 420),
             child: Container(
-              padding: const EdgeInsets.all(12),
-              decoration: LiquidColors.bentoSurface(
-                radius: LiquidRadius.card - 1.0,
+              padding: const EdgeInsets.all(1.5),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(24),
+                gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [
+                    LiquidColors.cyan.withValues(alpha: 0.72),
+                    LiquidColors.indigo.withValues(alpha: 0.42),
+                    const Color(0x22FFFFFF),
+                    LiquidColors.violet.withValues(alpha: 0.48),
+                  ],
+                  stops: const [0.0, 0.36, 0.68, 1.0],
+                ),
               ),
-              child: Row(
-                children: [
-                  // Crisp 80x80 Squircle Portrait with Luminous Rim & Live Status Dot
-                  SizedBox(
-                    width: 82,
-                    height: 82,
+              child: Container(
+                padding: const EdgeInsets.all(5),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(22.5),
+                  color: const Color(0xF2060D1C),
+                ),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(18),
+                  clipBehavior: Clip.hardEdge,
+                  child: AspectRatio(
+                    aspectRatio: 4 / 3.25,
                     child: Stack(
-                      clipBehavior: Clip.none,
+                      fit: StackFit.expand,
                       children: [
-                        Container(
-                          width: 80,
-                          height: 80,
-                          padding: const EdgeInsets.all(1.6),
+                        Image.asset(
+                          PortfolioData.heroPortrait,
+                          semanticLabel:
+                              'Portrait of Hammad Ramzan, Mobile Systems Engineer',
+                          fit: BoxFit.cover,
+                          alignment: const Alignment(0, -0.34),
+                          cacheWidth: 540,
+                          filterQuality: FilterQuality.medium,
+                        ),
+                        // Cinema midnight edge grading
+                        const DecoratedBox(
                           decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(18),
-                            gradient: LiquidColors.liquidAccentGradient,
-                          ),
-                          child: ClipRRect(
-                            borderRadius: BorderRadius.circular(16.4),
-                            clipBehavior: Clip.hardEdge,
-                            child: Image.asset(
-                              PortfolioData.heroPortrait,
-                              semanticLabel:
-                                  'Portrait of Hammad Ramzan, Mobile Systems Engineer',
-                              fit: BoxFit.cover,
-                              alignment: const Alignment(0, -0.25),
-                              cacheWidth: 220,
-                              filterQuality: FilterQuality.medium,
+                            gradient: LinearGradient(
+                              begin: Alignment.topCenter,
+                              end: Alignment.bottomCenter,
+                              colors: [
+                                Color(0x52030712),
+                                Colors.transparent,
+                                Color(0x30030712),
+                                Color(0xF2030712),
+                              ],
+                              stops: [0.0, 0.24, 0.56, 1.0],
                             ),
                           ),
                         ),
+                        // Top-left live experience pill
                         Positioned(
-                          right: 0,
-                          bottom: 0,
+                          left: 10,
+                          top: 10,
                           child: Container(
-                            width: 14,
-                            height: 14,
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 9,
+                              vertical: 4.5,
+                            ),
                             decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              color: LiquidColors.emerald,
+                              borderRadius: BorderRadius.circular(999),
+                              color: const Color(0xE8040A16),
                               border: Border.all(
-                                color: LiquidColors.cardBottom,
-                                width: 2.5,
+                                color: LiquidColors.emerald
+                                    .withValues(alpha: 0.42),
+                              ),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Container(
+                                  width: 6,
+                                  height: 6,
+                                  decoration: const BoxDecoration(
+                                    shape: BoxShape.circle,
+                                    color: LiquidColors.emerald,
+                                  ),
+                                ),
+                                const SizedBox(width: 6),
+                                const Text(
+                                  '3+ Yrs Exp',
+                                  style: TextStyle(
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.w600,
+                                    color: Colors.white,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                        // Top-right stack badge
+                        Positioned(
+                          right: 10,
+                          top: 10,
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 9,
+                              vertical: 4.5,
+                            ),
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(8),
+                              color: const Color(0xE8040A16),
+                              border: Border.all(
+                                color:
+                                    LiquidColors.cyan.withValues(alpha: 0.42),
+                              ),
+                            ),
+                            child: const Text(
+                              'FLUTTER · NATIVE',
+                              style: TextStyle(
+                                fontSize: 11,
+                                fontWeight: FontWeight.w700,
+                                letterSpacing: 0.7,
+                                color: LiquidColors.cyan,
                               ),
                             ),
                           ),
                         ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(width: 13),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const Text(
-                          PortfolioData.name,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontSize: 17.5,
-                            fontWeight: FontWeight.w700,
-                            color: LiquidColors.textPrimary,
-                            letterSpacing: -0.3,
-                          ),
-                        ),
-                        const SizedBox(height: 3),
-                        RepaintBoundary(
-                          child: ValueListenableBuilder<int>(
-                            valueListenable: _roleIndex,
-                            builder: (context, idx, _) {
-                              return Text(
-                                PortfolioData.roles[idx],
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
-                                  fontSize: 12.5,
-                                  fontWeight: FontWeight.w600,
-                                  color: LiquidColors.cyan,
-                                ),
-                              );
-                            },
-                          ),
-                        ),
-                        const SizedBox(height: 7),
-                        Row(
-                          children: [
-                            const Icon(
-                              Icons.location_on_rounded,
-                              size: 12,
-                              color: LiquidColors.textMuted,
+                        // Bottom frosted identity glass bar inside frame
+                        Positioned(
+                          left: 10,
+                          right: 10,
+                          bottom: 10,
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 9,
                             ),
-                            const SizedBox(width: 3),
-                            const Expanded(
-                              child: Text(
-                                'Lahore · Remote',
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
-                                  fontSize: 11.5,
-                                  color: LiquidColors.textMuted,
-                                ),
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(13),
+                              color: const Color(0xF0050B18),
+                              border: Border.all(
+                                color:
+                                    LiquidColors.cyan.withValues(alpha: 0.34),
                               ),
                             ),
-                            ValueListenableBuilder<bool>(
-                              valueListenable: _emailCopied,
-                              builder: (context, copied, _) {
-                                return AccessibleTap(
-                                  label: copied
-                                      ? 'Email copied'
-                                      : 'Copy email address',
-                                  focusRadius: 7,
-                                  onTap: _copyEmailQuick,
-                                  child: Container(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 8,
-                                      vertical: 3.5,
-                                    ),
-                                    decoration: BoxDecoration(
-                                      borderRadius: BorderRadius.circular(7),
-                                      color: (copied
-                                              ? LiquidColors.emerald
-                                              : LiquidColors.cyan)
-                                          .withValues(alpha: 0.14),
-                                      border: Border.all(
-                                        color: (copied
-                                                ? LiquidColors.emerald
-                                                : LiquidColors.cyan)
-                                            .withValues(alpha: 0.36),
+                            child: Row(
+                              children: [
+                                const Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Text(
+                                        PortfolioData.name,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: TextStyle(
+                                          fontSize: 14,
+                                          fontWeight: FontWeight.w700,
+                                          color: Colors.white,
+                                          letterSpacing: -0.2,
+                                        ),
                                       ),
-                                    ),
-                                    child: Row(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: [
-                                        Icon(
-                                          copied
-                                              ? Icons.check_rounded
-                                              : Icons.copy_rounded,
-                                          size: 11,
-                                          color: copied
-                                              ? LiquidColors.emerald
-                                              : LiquidColors.cyan,
-                                        ),
-                                        const SizedBox(width: 4),
-                                        Text(
-                                          copied ? 'Copied' : 'Email',
-                                          style: TextStyle(
-                                            fontSize: 11,
-                                            fontWeight: FontWeight.w700,
-                                            color: copied
-                                                ? LiquidColors.emerald
-                                                : LiquidColors.cyan,
+                                      SizedBox(height: 1),
+                                      Row(
+                                        children: [
+                                          Icon(
+                                            Icons.location_on_rounded,
+                                            size: 11.5,
+                                            color: LiquidColors.cyan,
                                           ),
-                                        ),
-                                      ],
+                                          SizedBox(width: 3),
+                                          Expanded(
+                                            child: Text(
+                                              PortfolioData.location,
+                                              maxLines: 1,
+                                              overflow: TextOverflow.ellipsis,
+                                              style: TextStyle(
+                                                fontSize: 11,
+                                                color: LiquidColors.cyan,
+                                              ),
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                const SizedBox(width: 8),
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 8.5,
+                                    vertical: 4.5,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(8),
+                                    color: LiquidColors.cyan
+                                        .withValues(alpha: 0.16),
+                                    border: Border.all(
+                                      color: LiquidColors.cyan
+                                          .withValues(alpha: 0.38),
                                     ),
                                   ),
-                                );
-                              },
+                                  child: const Text(
+                                    'MOBILE DEV',
+                                    style: TextStyle(
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.w700,
+                                      letterSpacing: 0.8,
+                                      color: LiquidColors.cyan,
+                                    ),
+                                  ),
+                                ),
+                              ],
                             ),
-                          ],
+                          ),
                         ),
                       ],
                     ),
                   ),
-                ],
+                ),
               ),
             ),
           ),
         ),
         const SizedBox(height: 20),
 
-        // 3. Crisp Above-the-Fold Display Headline
+        // 3. Bold Centered Display Headline
         const Text(
           'Building Fluid',
+          textAlign: TextAlign.center,
           style: TextStyle(
-            fontSize: 34,
+            fontSize: 35,
             fontWeight: FontWeight.w700,
             letterSpacing: -1.4,
             height: 1.06,
@@ -389,75 +435,112 @@ class _HeroSectionState extends State<HeroSection> {
         ),
         const GradientText(
           'Mobile Experiences',
+          textAlign: TextAlign.center,
           style: TextStyle(
-            fontSize: 34,
+            fontSize: 35,
             fontWeight: FontWeight.w700,
             letterSpacing: -1.4,
             height: 1.08,
           ),
         ),
-        const SizedBox(height: 14),
+        const SizedBox(height: 12),
 
-        // 4. Sleek Single-Row Horizontal Native + Cross-Platform Stack Strip
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          physics: const BouncingScrollPhysics(),
-          child: Row(
-            children: List.generate(_coreStacks.length, (i) {
-              final stack = _coreStacks[i];
-              return Padding(
-                padding: EdgeInsets.only(
-                  right: i < _coreStacks.length - 1 ? 7 : 0,
+        // 4. Centered Luminous Role Switcher Pill (isolated ValueListenableBuilder)
+        RepaintBoundary(
+          child: ValueListenableBuilder<int>(
+            valueListenable: _roleIndex,
+            builder: (context, idx, _) {
+              return Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 13, vertical: 6.5),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(10),
+                  color: LiquidColors.indigo.withValues(alpha: 0.16),
+                  border: Border.all(
+                    color: LiquidColors.indigo.withValues(alpha: 0.42),
+                  ),
                 ),
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 5.5,
-                  ),
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(LiquidRadius.chip),
-                    color: LiquidColors.cardTop,
-                    border: Border.all(
-                      color: stack.color.withValues(alpha: 0.30),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(
+                      Icons.auto_awesome_rounded,
+                      size: 13,
+                      color: LiquidColors.cyan,
                     ),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Container(
-                        width: 5.5,
-                        height: 5.5,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: stack.color,
-                        ),
-                      ),
-                      const SizedBox(width: 6),
-                      Text(
-                        stack.label,
+                    const SizedBox(width: 6),
+                    Flexible(
+                      child: Text(
+                        PortfolioData.roles[idx],
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
-                          fontSize: 11.5,
+                          fontSize: 12.5,
                           fontWeight: FontWeight.w600,
-                          color: LiquidColors.textPrimary,
+                          color: LiquidColors.cyan,
                         ),
                       ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
               );
-            }),
+            },
           ),
         ),
         const SizedBox(height: 14),
 
-        // 5. Concise Mobile Summary
-        const Text(
-          PortfolioData.heroSummary,
-          style: LiquidType.body,
+        // 5. Centered Core Native + Cross-Platform Stack Pills
+        Wrap(
+          alignment: WrapAlignment.center,
+          spacing: 7,
+          runSpacing: 7,
+          children: _coreStacks.map((stack) {
+            return Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(LiquidRadius.chip),
+                color: LiquidColors.cardTop,
+                border: Border.all(color: stack.color.withValues(alpha: 0.32)),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    width: 5.5,
+                    height: 5.5,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: stack.color,
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                  Text(
+                    stack.label,
+                    style: const TextStyle(
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.w600,
+                      color: LiquidColors.textPrimary,
+                    ),
+                  ),
+                ],
+              ),
+            );
+          }).toList(),
+        ),
+        const SizedBox(height: 14),
+
+        // 6. Centered Concise Summary
+        const Padding(
+          padding: EdgeInsets.symmetric(horizontal: 4),
+          child: Text(
+            PortfolioData.heroSummary,
+            textAlign: TextAlign.center,
+            style: LiquidType.body,
+          ),
         ),
         const SizedBox(height: 20),
 
-        // 6. Full-Width Equal Thumb-Friendly Primary Action Buttons
+        // 7. Full-Width Equal Thumb-Friendly Primary Action Buttons
         Row(
           children: [
             Expanded(
@@ -466,7 +549,7 @@ class _HeroSectionState extends State<HeroSection> {
                 focusRadius: LiquidRadius.inner,
                 onTap: widget.onStartProject,
                 child: Container(
-                  height: 48,
+                  height: 50,
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(LiquidRadius.inner),
@@ -478,12 +561,12 @@ class _HeroSectionState extends State<HeroSection> {
                       Text(
                         'Start Project',
                         style: TextStyle(
-                          fontSize: 13.5,
+                          fontSize: 13,
                           fontWeight: FontWeight.w700,
                           color: LiquidColors.abyss,
                         ),
                       ),
-                      SizedBox(width: 6),
+                      SizedBox(width: 5),
                       Icon(
                         Icons.arrow_forward_rounded,
                         size: 16,
@@ -497,17 +580,17 @@ class _HeroSectionState extends State<HeroSection> {
             const SizedBox(width: 10),
             Expanded(
               child: AccessibleTap(
-                label: 'Download CV',
+                label: 'Download Resume',
                 focusRadius: LiquidRadius.inner,
                 onTap: () => downloadCV(),
                 child: Container(
-                  height: 48,
+                  height: 50,
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(LiquidRadius.inner),
                     color: LiquidColors.cardTop,
                     border: Border.all(
-                      color: Colors.white.withValues(alpha: 0.22),
+                      color: Colors.white.withValues(alpha: 0.24),
                     ),
                   ),
                   child: const Row(
@@ -515,16 +598,20 @@ class _HeroSectionState extends State<HeroSection> {
                     children: [
                       Icon(
                         Icons.download_rounded,
-                        size: 16,
+                        size: 15,
                         color: LiquidColors.cyan,
                       ),
-                      SizedBox(width: 6),
-                      Text(
-                        'Download CV',
-                        style: TextStyle(
-                          fontSize: 13.5,
-                          fontWeight: FontWeight.w600,
-                          color: LiquidColors.textPrimary,
+                      SizedBox(width: 5),
+                      Flexible(
+                        child: Text(
+                          'Download Resume',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w600,
+                            color: LiquidColors.textPrimary,
+                          ),
                         ),
                       ),
                     ],
@@ -536,7 +623,7 @@ class _HeroSectionState extends State<HeroSection> {
         ),
         const SizedBox(height: 10),
 
-        // 7. Sleek Full-Width Mobile Quick Social Strip
+        // 8. Sleek 3-Column Quick Strip: GitHub · LinkedIn · Copy Email
         Row(
           children: [
             Expanded(
@@ -556,14 +643,14 @@ class _HeroSectionState extends State<HeroSection> {
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       BrandIcons.github(
-                        size: 16,
+                        size: 15,
                         color: LiquidColors.textSecondary,
                       ),
-                      const SizedBox(width: 8),
+                      const SizedBox(width: 6),
                       const Text(
                         'GitHub',
                         style: TextStyle(
-                          fontSize: 12.5,
+                          fontSize: 12,
                           fontWeight: FontWeight.w600,
                           color: LiquidColors.textSecondary,
                         ),
@@ -573,7 +660,7 @@ class _HeroSectionState extends State<HeroSection> {
                 ),
               ),
             ),
-            const SizedBox(width: 10),
+            const SizedBox(width: 8),
             Expanded(
               child: AccessibleTap(
                 label: 'Open LinkedIn profile',
@@ -591,14 +678,14 @@ class _HeroSectionState extends State<HeroSection> {
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       BrandIcons.linkedin(
-                        size: 15,
+                        size: 14,
                         color: LiquidColors.textSecondary,
                       ),
-                      const SizedBox(width: 8),
+                      const SizedBox(width: 6),
                       const Text(
                         'LinkedIn',
                         style: TextStyle(
-                          fontSize: 12.5,
+                          fontSize: 12,
                           fontWeight: FontWeight.w600,
                           color: LiquidColors.textSecondary,
                         ),
@@ -608,11 +695,62 @@ class _HeroSectionState extends State<HeroSection> {
                 ),
               ),
             ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: ValueListenableBuilder<bool>(
+                valueListenable: _emailCopied,
+                builder: (context, copied, _) {
+                  return AccessibleTap(
+                    label: copied ? 'Email copied' : 'Copy email address',
+                    focusRadius: 12,
+                    onTap: _copyEmailQuick,
+                    child: Container(
+                      height: 42,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(12),
+                        color: copied
+                            ? LiquidColors.emerald.withValues(alpha: 0.14)
+                            : LiquidColors.cardTop,
+                        border: Border.all(
+                          color: copied
+                              ? LiquidColors.emerald.withValues(alpha: 0.44)
+                              : LiquidColors.borderSubtle,
+                        ),
+                      ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(
+                            copied ? Icons.check_rounded : Icons.copy_rounded,
+                            size: 14,
+                            color: copied
+                                ? LiquidColors.emerald
+                                : LiquidColors.cyan,
+                          ),
+                          const SizedBox(width: 6),
+                          Text(
+                            copied ? 'Copied' : 'Email',
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                              color: copied
+                                  ? LiquidColors.emerald
+                                  : LiquidColors.textSecondary,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ),
           ],
         ),
-        const SizedBox(height: 20),
+        const SizedBox(height: 18),
 
-        // 8. Equal 2x2 Telemetry Bar
+        // 9. Equal 2x2 Linear-Style Telemetry Bar
         const _UnifiedMetricsBar(isMobile: true),
       ],
     );
@@ -881,7 +1019,7 @@ class _HeroSectionState extends State<HeroSection> {
                 onTap: widget.onStartProject,
               ),
               _HeroSecondaryButton(
-                label: 'Download CV',
+                label: 'Download Resume',
                 icon: Icons.download_rounded,
                 onTap: () => downloadCV(),
               ),
@@ -938,7 +1076,7 @@ class _UnifiedMetricsBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final stats = PortfolioData.stats;
+    const stats = PortfolioData.stats;
 
     return ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: 580),
@@ -1080,9 +1218,10 @@ class _UnifiedMetricsBar extends StatelessWidget {
   }
 }
 
-/// Luxury 1.5px luminous glass bezel 3D Floating Portrait Stage with clean
-/// non-overlapping Native + Cross-Platform parallax chips. Runs smoothly on
-/// desktop (pauses off-screen) and stays 0%-CPU static on mobile after load.
+/// Luxury 1.5px luminous glass bezel 3D Interactive Portrait Stage with clean
+/// non-overlapping Native + Cross-Platform parallax chips.
+/// 100% event-driven on desktop cursor hover (ZERO idle 60fps repeat tickers ->
+/// 0% idle CPU and zero Lighthouse TBT penalty).
 class _Floating3DPortraitStage extends StatefulWidget {
   const _Floating3DPortraitStage();
 
@@ -1091,57 +1230,11 @@ class _Floating3DPortraitStage extends StatefulWidget {
       _Floating3DPortraitStageState();
 }
 
-class _Floating3DPortraitStageState extends State<_Floating3DPortraitStage>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _floatCtrl;
+class _Floating3DPortraitStageState extends State<_Floating3DPortraitStage> {
   final ValueNotifier<Offset> _tiltOffset = ValueNotifier<Offset>(Offset.zero);
-  ValueListenable<int>? _visTickListenable;
-  ValueListenable<double>? _scrollPixelsListenable;
-
-  @override
-  void initState() {
-    super.initState();
-    _floatCtrl = AnimationController(
-      vsync: this,
-      duration: const Duration(seconds: 7),
-    );
-  }
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    _scrollPixelsListenable = PortfolioScrollScope.maybeOf(context);
-    final next = PortfolioScrollScope.visibilityTickOf(context);
-    if (next != _visTickListenable) {
-      _visTickListenable?.removeListener(_syncAnimationWithScroll);
-      _visTickListenable = next;
-      _visTickListenable?.addListener(_syncAnimationWithScroll);
-    }
-    _syncAnimationWithScroll();
-  }
-
-  void _syncAnimationWithScroll() {
-    if (!mounted) return;
-    // Mobile: keep portrait clean & crisp with zero continuous background ticker
-    if (LiquidBreakpoints.isMobile(context)) {
-      if (_floatCtrl.isAnimating) {
-        _floatCtrl.stop(canceled: false);
-      }
-      return;
-    }
-    final px = _scrollPixelsListenable?.value ?? 0.0;
-    final shouldRun = px < 950.0;
-    if (shouldRun && !_floatCtrl.isAnimating) {
-      _floatCtrl.repeat();
-    } else if (!shouldRun && _floatCtrl.isAnimating) {
-      _floatCtrl.stop(canceled: false);
-    }
-  }
 
   @override
   void dispose() {
-    _visTickListenable?.removeListener(_syncAnimationWithScroll);
-    _floatCtrl.dispose();
     _tiltOffset.dispose();
     super.dispose();
   }
@@ -1348,7 +1441,7 @@ class _Floating3DPortraitStageState extends State<_Floating3DPortraitStage>
           );
         }
 
-        // Wide Desktop: interactive 3D tilt + floating motion + fully bounded outer chips
+        // Wide Desktop: event-driven 3D hover tilt + bounded outer parallax chips (0% idle CPU)
         final stageWidth = math.min(availW, frameWidth + 96.0);
         return RepaintBoundary(
           child: MouseRegion(
@@ -1364,19 +1457,15 @@ class _Floating3DPortraitStageState extends State<_Floating3DPortraitStage>
             child: SizedBox(
               width: stageWidth,
               height: frameHeight + 48,
-              child: AnimatedBuilder(
-                animation: Listenable.merge([_floatCtrl, _tiltOffset]),
+              child: ValueListenableBuilder<Offset>(
+                valueListenable: _tiltOffset,
                 child: portraitCard,
-                builder: (context, child) {
-                  final phase = _floatCtrl.value * 2 * math.pi;
-                  final floatY = math.sin(phase) * 7.5;
-                  final tilt = _tiltOffset.value;
+                builder: (context, tilt, child) {
                   final rx = -tilt.dy * 0.11;
                   final ry = tilt.dx * 0.11;
 
                   final stageMatrix = Matrix4.identity()
                     ..setEntry(3, 2, 0.0010)
-                    ..setTranslationRaw(0.0, floatY, 0.0)
                     ..rotateX(rx)
                     ..rotateY(ry);
 
@@ -1403,9 +1492,9 @@ class _Floating3DPortraitStageState extends State<_Floating3DPortraitStage>
                         ),
                       ),
 
-                      // Rotating holographic orbital ring (cached in RepaintBoundary)
+                      // Subtle hover-reactive orbital ring (cached in RepaintBoundary)
                       Transform.rotate(
-                        angle: phase * 0.45,
+                        angle: (tilt.dx - tilt.dy) * 0.24,
                         child: RepaintBoundary(
                           child: CustomPaint(
                             size: Size(frameWidth + 32, frameWidth + 32),
@@ -1424,7 +1513,7 @@ class _Floating3DPortraitStageState extends State<_Floating3DPortraitStage>
                       // Outer Top-Left Chip: Flutter Cross-Platform (bounded inside stage)
                       Positioned(
                         left: 4,
-                        top: 26 + math.sin(phase + 1.0) * 6.0 + tilt.dy * 8,
+                        top: 26 + tilt.dy * 8,
                         child: Transform.translate(
                           offset: Offset(tilt.dx * 8, 0),
                           child: const _FloatingGlassChip(
@@ -1439,7 +1528,7 @@ class _Floating3DPortraitStageState extends State<_Floating3DPortraitStage>
                       // Outer Upper-Right Chip: Native iOS Swift (bounded inside stage)
                       Positioned(
                         right: 4,
-                        top: 102 + math.cos(phase + 0.4) * 6.5 + tilt.dy * 10,
+                        top: 102 + tilt.dy * 10,
                         child: Transform.translate(
                           offset: Offset(tilt.dx * 10, 0),
                           child: const _FloatingGlassChip(
@@ -1454,7 +1543,7 @@ class _Floating3DPortraitStageState extends State<_Floating3DPortraitStage>
                       // Outer Lower-Left Chip: Native Android Kotlin & Java (clear of ID bar!)
                       Positioned(
                         left: 4,
-                        bottom: 136 + math.sin(phase + 2.3) * 5.5 + tilt.dy * 8,
+                        bottom: 136 + tilt.dy * 8,
                         child: Transform.translate(
                           offset: Offset(tilt.dx * 8, 0),
                           child: const _FloatingGlassChip(

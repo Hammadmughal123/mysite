@@ -9,7 +9,7 @@ Future<void> downloadCVImpl() async {
     final blob = html.Blob([bytes], 'application/pdf');
     final url = html.Url.createObjectUrlFromBlob(blob);
     final anchor = html.AnchorElement(href: url)
-      ..setAttribute('download', 'Hammad_Ramzan_CV.pdf')
+      ..setAttribute('download', 'Hammad_Ramzan_Resume.pdf')
       ..target = '_blank';
     html.document.body?.append(anchor);
     anchor.click();
@@ -30,7 +30,7 @@ Future<void> downloadCVImpl() async {
   } catch (_) {
     final timestamp = DateTime.now().millisecondsSinceEpoch;
     final fallbackAnchor = html.AnchorElement(href: 'cv.pdf?v=$timestamp')
-      ..setAttribute('download', 'Hammad_Ramzan_CV.pdf')
+      ..setAttribute('download', 'Hammad_Ramzan_Resume.pdf')
       ..target = '_blank';
     html.document.body?.append(fallbackAnchor);
     fallbackAnchor.click();
