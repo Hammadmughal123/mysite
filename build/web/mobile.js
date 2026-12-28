@@ -1,6 +1,6 @@
 (function () {
   'use strict';
-  if (!window.__IS_MOBILE_WEB__) return;
+  var initialized = false;
 
   var EMAIL = 'hammadramzan2068@gmail.com';
   var WA_NUM = '923160382068';
@@ -126,6 +126,8 @@
   };
 
   function init() {
+    if (initialized || !window.__IS_MOBILE_WEB__) return;
+    initialized = true;
     var topbar = document.getElementById('m-topbar');
     var drawer = document.getElementById('m-drawer');
     var backdrop = document.getElementById('m-drawer-backdrop');
@@ -395,9 +397,17 @@
     if (yrEl) yrEl.textContent = String(new Date().getFullYear());
   }
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', init);
-  } else {
+  function bootOrDefer() {
     init();
+    window.addEventListener('resize', function () {
+      if (window.__SYNC_VIEWPORT_MODE__) window.__SYNC_VIEWPORT_MODE__();
+      init();
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', bootOrDefer);
+  } else {
+    bootOrDefer();
   }
 })();

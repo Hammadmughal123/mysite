@@ -20,141 +20,855 @@
   <title>Hammad Ramzan | Mobile App Developer (Flutter · Swift · Kotlin · Java)</title>
   <link rel="manifest" href="manifest.json">
 
-  <!-- Synchronous mobile detection BEFORE first paint: ZERO splash on phones! -->
+  <!-- Synchronous viewport detection BEFORE first paint: ZERO splash on Desktop AND Mobile! -->
   <script>
     (function () {
-      var isMobile = window.innerWidth <= 768 ||
-        (window.matchMedia && window.matchMedia('(pointer: coarse)').matches && window.innerWidth <= 920);
-      window.__IS_MOBILE_WEB__ = isMobile;
-      if (isMobile) {
-        document.documentElement.classList.add('is-mobile-web');
+      function syncViewportMode() {
+        var isMobile = window.innerWidth <= 768 ||
+          (window.matchMedia && window.matchMedia('(pointer: coarse)').matches && window.innerWidth <= 920);
+        window.__IS_MOBILE_WEB__ = isMobile;
+        document.documentElement.classList.toggle('is-mobile-web', isMobile);
+        document.documentElement.classList.toggle('is-desktop-web', !isMobile);
       }
+      syncViewportMode();
+      window.__SYNC_VIEWPORT_MODE__ = syncViewportMode;
     })();
   </script>
 
-  <link rel="preload" href="assets/assets/imgs/hammad-hero.jpeg" as="image" media="(max-width: 920px)" fetchpriority="high">
-  <link rel="preconnect" href="https://fonts.googleapis.com" media="(max-width: 920px)">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin media="(max-width: 920px)">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" media="(max-width: 920px)">
-  <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
-  <link rel="dns-prefetch" href="https://www.gstatic.com">
+  <link rel="preload" href="assets/assets/imgs/hammad-hero.jpeg" as="image" fetchpriority="high">
+  <link rel="preload" href="assets/assets/imgs/space_moon_bg.jpg" as="image" media="(min-width: 769px)" fetchpriority="high">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Outfit:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap">
+  <link rel="stylesheet" href="desktop.css" media="(min-width: 769px)">
   <link rel="stylesheet" href="mobile.css" media="(max-width: 920px)">
 
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-font-smoothing: antialiased; }
     html, body {
       background-color: #030712;
-      color: #f8fafc;
+      color: #f4f7fb;
       width: 100%;
-      height: 100%;
-      overflow: hidden;
-      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+      min-height: 100%;
+      font-family: "Outfit", "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
     }
-
-    #mobile-site { display: none; }
-
-    /* Desktop Flutter Web loader (hidden completely on mobile!) */
-    #desktop-loader {
-      position: fixed;
-      inset: 0;
-      z-index: 999999;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 24px;
-      background:
-        radial-gradient(640px circle at 72% 24%, rgba(56, 189, 248, 0.14), transparent 60%),
-        #030712;
-      opacity: 1;
-      transition: opacity 0.2s ease-out;
-    }
-    #desktop-loader.fade-out { opacity: 0; pointer-events: none; }
-    .d-card {
-      width: 100%;
-      max-width: 400px;
-      padding: 32px 28px 26px;
-      border-radius: 20px;
-      background: rgba(8, 15, 29, 0.94);
-      border: 1px solid rgba(148, 163, 184, 0.18);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      text-align: center;
-    }
-    .d-avatar {
-      position: relative;
-      width: 88px;
-      height: 88px;
-      padding: 2px;
-      border-radius: 20px;
-      background: linear-gradient(145deg, #22d3ee, #818cf8);
-      margin-bottom: 16px;
-    }
-    .d-avatar img {
-      width: 100%;
-      height: 100%;
-      border-radius: 18px;
-      object-fit: cover;
-      object-position: center top;
-      display: block;
-    }
-    .d-dot {
-      position: absolute;
-      right: -2px;
-      bottom: -2px;
-      width: 12px;
-      height: 12px;
-      border-radius: 50%;
-      background: #10b981;
-      border: 2.5px solid #080f1d;
-    }
-    .d-kicker {
-      font-size: 10.5px;
-      font-weight: 700;
-      letter-spacing: 2px;
-      text-transform: uppercase;
-      color: #22d3ee;
-      margin-bottom: 6px;
-    }
-    .d-name { font-size: 23px; font-weight: 700; letter-spacing: -0.6px; margin-bottom: 5px; }
-    .d-role { font-size: 13px; color: #a8b8cc; line-height: 1.5; margin-bottom: 20px; }
-    .d-track {
-      width: 100%;
-      max-width: 190px;
-      height: 2px;
-      border-radius: 999px;
-      background: rgba(148, 163, 184, 0.16);
-      overflow: hidden;
-      position: relative;
-    }
-    .d-beam {
-      position: absolute;
-      inset: 0;
-      width: 46%;
-      background: linear-gradient(90deg, transparent, #22d3ee, #818cf8, transparent);
-      animation: dslide 0.95s linear infinite;
-    }
-    @keyframes dslide {
-      0% { transform: translateX(-115%); }
-      100% { transform: translateX(240%); }
-    }
+    #mobile-site, #desktop-site { display: none; }
+    html.is-mobile-web #mobile-site { display: block; }
+    html.is-desktop-web #desktop-site { display: block; }
   </style>
 </head>
 <body>
   <!-- ======================================================================
-       DESKTOP FLUTTER LOADER (Skipped completely on mobile phones)
+       INSTANT ZERO-SPLASH NATIVE DESKTOP PORTFOLIO (> 768px)
+       Cosmic Moon Backdrop · Dashing Glass Bento · Locked 120Hz Animations
        ====================================================================== -->
-  <div id="desktop-loader">
-    <div class="d-card">
-      <div class="d-avatar">
-        <img src="profile.jpg" alt="Hammad Ramzan" width="88" height="88" decoding="async" />
-        <span class="d-dot" aria-hidden="true"></span>
-      </div>
-      <span class="d-kicker">Mobile Systems Engineer</span>
-      <div class="d-name">Hammad Ramzan</div>
-      <p class="d-role">Flutter · Swift (iOS) · Kotlin &amp; Java (Android) · Cloud</p>
-      <div class="d-track"><div class="d-beam"></div></div>
+  <div id="desktop-site">
+    <div class="d-scroll-bar" id="d-scroll-bar" aria-hidden="true"></div>
+    <div class="d-backdrop" aria-hidden="true">
+      <div class="d-space-photo" id="d-space-photo"></div>
+      <div class="d-stars-layer"></div>
+      <div class="d-space-vignette"></div>
     </div>
+
+    <!-- Compact Floating Glass Top Navbar -->
+    <header class="d-nav-wrap" id="d-nav-wrap">
+      <nav class="d-nav" aria-label="Primary Navigation">
+        <a class="d-brand" href="#d-home">
+          <span class="d-brand-mark">HR</span>
+          <span>
+            <div class="d-brand-title">Hammad<span>.dev</span></div>
+            <div class="d-brand-sub">MOBILE ARCHITECT</div>
+          </span>
+        </a>
+
+        <div class="d-nav-links" id="d-nav-links">
+          <span class="d-nav-indicator" id="d-nav-indicator" aria-hidden="true"></span>
+          <a class="d-nav-link active" href="#d-home" data-dtarget="d-home">Home</a>
+          <a class="d-nav-link" href="#d-about" data-dtarget="d-about">About</a>
+          <a class="d-nav-link" href="#d-services" data-dtarget="d-services">Services</a>
+          <a class="d-nav-link" href="#d-expertise" data-dtarget="d-expertise">Expertise</a>
+          <a class="d-nav-link" href="#d-experience" data-dtarget="d-experience">Experience</a>
+          <a class="d-nav-link" href="#d-works" data-dtarget="d-works">Works</a>
+          <a class="d-nav-link" href="#d-contact" data-dtarget="d-contact">Contact</a>
+        </div>
+
+        <div class="d-nav-actions">
+          <a class="d-nav-icon" href="https://github.com/Hammadmughal123" target="_blank" rel="noopener" aria-label="GitHub">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.69-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11.05 11.05 0 0 1 5.79 0c2.21-1.49 3.18-1.18 3.18-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.41-2.69 5.39-5.26 5.67.41.36.78 1.07.78 2.15 0 1.55-.01 2.8-.01 3.18 0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
+          </a>
+          <a class="d-nav-icon" href="https://www.linkedin.com/in/hammad-ramzan-8908aa27a" target="_blank" rel="noopener" aria-label="LinkedIn">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9h4v12H3V9zm7 0h3.8v1.7h.05c.53-1 1.82-2.05 3.75-2.05 4.01 0 4.75 2.64 4.75 6.07V21h-4v-5.58c0-1.33-.03-3.04-1.85-3.04-1.86 0-2.14 1.45-2.14 2.95V21h-4V9z"/></svg>
+          </a>
+          <a class="d-nav-cv" href="cv.pdf" download="Hammad_Ramzan_Resume.pdf">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Resume
+          </a>
+        </div>
+      </nav>
+    </header>
+
+    <main class="d-main">
+      <!-- ==================== 00 / HERO ==================== -->
+      <section class="d-section d-hero" id="d-home" data-dnav="d-home">
+        <div class="d-container">
+          <div class="d-hero-grid">
+            <div>
+              <div class="d-status-badge" data-reveal="up" data-reveal-once style="--stagger: 0ms;">
+                <span class="d-live-dot" aria-hidden="true"></span>
+                Available for Mobile &amp; Cross-Platform Projects
+              </div>
+
+              <h1 class="d-hero-h1" data-reveal="up" data-reveal-once style="--stagger: 50ms;">
+                Building Fluid<br>
+                <span class="d-grad">Mobile Experiences</span>
+              </h1>
+
+              <div class="d-role-row" data-reveal="up" data-reveal-once style="--stagger: 95ms;">
+                <span class="d-role-pill">
+                  <span class="d-dot" style="background:#22d3ee;"></span>
+                  <span id="d-role-text">Mobile Systems Architect</span>
+                </span>
+              </div>
+
+              <p class="d-hero-lead" data-reveal="up" data-reveal-once style="--stagger: 135ms;">
+                I'm <strong>Hammad Ramzan</strong> — mobile engineer with 3+ years of production experience shipping 60fps cross-platform apps in <strong>Flutter</strong> and native apps in <strong>Swift (iOS)</strong>, <strong>Kotlin &amp; Java (Android)</strong> with real-time cloud backends.
+              </p>
+
+              <div class="d-hero-stacks" data-reveal="up" data-reveal-once style="--stagger: 170ms;">
+                <span class="d-stack-tag"><span class="d-dot" style="background:#22d3ee;"></span>Flutter &amp; Dart</span>
+                <span class="d-stack-tag"><span class="d-dot" style="background:#818cf8;"></span>Swift · iOS</span>
+                <span class="d-stack-tag"><span class="d-dot" style="background:#a78bfa;"></span>Kotlin</span>
+                <span class="d-stack-tag"><span class="d-dot" style="background:#38bdf8;"></span>Java · Android</span>
+                <span class="d-stack-tag"><span class="d-dot" style="background:#34d399;"></span>Firebase &amp; Cloud</span>
+              </div>
+
+              <div class="d-hero-actions" data-reveal="up" data-reveal-once style="--stagger: 210ms;">
+                <a class="d-btn d-btn-primary" href="#d-contact">
+                  Start a Project
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+                </a>
+                <a class="d-btn d-btn-ghost" href="cv.pdf" download="Hammad_Ramzan_Resume.pdf">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                  Download Resume
+                </a>
+                <button type="button" class="d-copy-pill" data-dcopy-email>
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                  <span>Copy Email</span>
+                </button>
+              </div>
+
+              <div class="d-metrics-bar" data-reveal="up" data-reveal-once style="--stagger: 250ms;">
+                <div class="d-metric">
+                  <div class="d-metric-val"><span data-count="3" data-suffix="+">3+</span> <span class="d-dot" style="background:#22d3ee;"></span></div>
+                  <div class="d-metric-lbl">Years Exp.</div>
+                </div>
+                <div class="d-metric">
+                  <div class="d-metric-val"><span data-count="15" data-suffix="+">15+</span> <span class="d-dot" style="background:#818cf8;"></span></div>
+                  <div class="d-metric-lbl">Apps Shipped</div>
+                </div>
+                <div class="d-metric">
+                  <div class="d-metric-val"><span data-count="4" data-suffix="">4</span> <span class="d-dot" style="background:#a78bfa;"></span></div>
+                  <div class="d-metric-lbl">Mobile Stacks</div>
+                </div>
+                <div class="d-metric">
+                  <div class="d-metric-val"><span data-count="60" data-suffix="fps">60fps</span> <span class="d-dot" style="background:#34d399;"></span></div>
+                  <div class="d-metric-lbl">Native Feel</div>
+                </div>
+              </div>
+            </div>
+
+            <div data-reveal="right" data-reveal-once style="--stagger: 100ms;">
+              <div class="d-portrait-shell" data-parallax="18">
+                <div class="d-portrait-inner">
+                  <div class="d-portrait-frame">
+                    <img src="assets/assets/imgs/hammad-hero.jpeg" alt="Hammad Ramzan — Mobile Systems Engineer" width="570" height="760" fetchpriority="high" decoding="async" />
+                    <div class="d-portrait-vignette"></div>
+                    <div class="d-portrait-top">
+                      <span class="d-glass-tag"><span class="d-live-dot"></span>3+ Yrs Exp</span>
+                      <span class="d-glass-tag" style="color:#7dd3fc;">FLUTTER · NATIVE</span>
+                    </div>
+                  </div>
+                  <div class="d-portrait-foot">
+                    <div>
+                      <div class="d-pf-name">Hammad Ramzan</div>
+                      <div class="d-pf-loc">Lahore, Pakistan · Remote Ready</div>
+                    </div>
+                    <span class="d-pf-role">MOBILE DEV</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 01 / ABOUT ==================== -->
+      <section class="d-section" id="d-about" data-dnav="d-about">
+        <div class="d-container">
+          <div class="d-sec-head" data-reveal="up">
+            <div>
+              <div class="d-eyebrow">01 / Engineering Profile</div>
+              <h2 class="d-sec-title">Crafted for Speed, Scale &amp; <span class="d-grad">Real-World Impact</span></h2>
+            </div>
+            <div class="d-head-pill">
+              <span class="d-live-dot"></span>
+              <span>LAHORE, PK · UTC+5</span>
+              <span class="d-head-pill-sep"></span>
+              <span class="d-head-pill-accent">REMOTE READY</span>
+            </div>
+          </div>
+
+          <div class="d-about-grid">
+            <div class="d-bento d-studio-bento" style="--card-accent:#22d3ee;" data-reveal="left">
+              <div class="d-studio-photo">
+                <img src="assets/assets/imgs/hammad-studio.jpeg" alt="Hammad Ramzan working at Digixvalley Studio" width="600" height="800" loading="lazy" decoding="async" data-parallax-img="24" />
+              </div>
+              <div class="d-studio-stats">
+                <div class="d-studio-stat">
+                  <strong style="color:#22d3ee;">3+ Yrs</strong>
+                  <span>Production</span>
+                </div>
+                <div class="d-studio-stat">
+                  <strong style="color:#818cf8;">15+</strong>
+                  <span>Shipped Apps</span>
+                </div>
+                <div class="d-studio-stat">
+                  <strong style="color:#34d399;">60fps</strong>
+                  <span>Native Feel</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="d-about-right">
+              <div class="d-bento d-bio-card" style="--card-accent:#22d3ee;--stagger: 50ms;" data-reveal="right">
+                <p class="d-bio-quote">
+                  I engineer scalable mobile applications across Flutter (Dart), Native iOS (Swift &amp; SwiftUI), and Native Android (Kotlin &amp; Java) with GetX, Riverpod, Firebase, and Supabase. From real-time video/voice calling and live GPS tracking to Stripe payments and Play Store / App Store launches, I focus on 60fps performance and standout product design.
+                </p>
+                <div class="d-check-row">
+                  <span class="d-check-pill">✓ Native Swift &amp; Kotlin/Java</span>
+                  <span class="d-check-pill">✓ Flutter Cross-Platform</span>
+                  <span class="d-check-pill">✓ Real-Time Video &amp; GPS</span>
+                  <span class="d-check-pill">✓ Stripe &amp; Store Launches</span>
+                </div>
+              </div>
+
+              <div class="d-pillars-grid">
+                <div class="d-bento d-pillar" style="--card-accent:#22d3ee;--stagger: 60ms;" data-reveal="up">
+                  <div class="d-pillar-top">
+                    <span class="d-icon-medallion sm" style="color:#22d3ee;">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                    </span>
+                    <span class="d-pillar-badge" style="color:#22d3ee;">16.6ms</span>
+                  </div>
+                  <div class="d-pillar-title">60fps Fluid UX</div>
+                  <p class="d-pillar-text">Frame-budgeted animations, GPU compositing, and silky native gestures.</p>
+                </div>
+
+                <div class="d-bento d-pillar" style="--card-accent:#818cf8;--stagger: 120ms;" data-reveal="up">
+                  <div class="d-pillar-top">
+                    <span class="d-icon-medallion sm" style="color:#818cf8;">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+                    </span>
+                    <span class="d-pillar-badge" style="color:#818cf8;">CLEAN</span>
+                  </div>
+                  <div class="d-pillar-title">Scalable Architecture</div>
+                  <p class="d-pillar-text">Modular GetX, Riverpod &amp; BLoC layers engineered for long-term scale.</p>
+                </div>
+
+                <div class="d-bento d-pillar" style="--card-accent:#34d399;--stagger: 180ms;" data-reveal="up">
+                  <div class="d-pillar-top">
+                    <span class="d-icon-medallion sm" style="color:#34d399;">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                    </span>
+                    <span class="d-pillar-badge" style="color:#34d399;">LIVE</span>
+                  </div>
+                  <div class="d-pillar-title">Store-Ready Delivery</div>
+                  <p class="d-pillar-text">Signed builds, crash telemetry, and Play Store / App Store launches.</p>
+                </div>
+              </div>
+
+              <div class="d-edu-divider" data-reveal="up" style="--stagger: 140ms;">ACADEMIC FOUNDATION</div>
+              <div class="d-edu-grid" data-reveal="up" style="--stagger: 180ms;">
+                <div class="d-bento d-edu-card" style="--card-accent:#818cf8;">
+                  <div class="d-edu-tag">DEGREE</div>
+                  <div class="d-edu-deg">BS Information Technology (BS IT)</div>
+                  <div class="d-edu-school">Virtual University of Pakistan · Hafizabad Campus</div>
+                </div>
+                <div class="d-bento d-edu-card" style="--card-accent:#22d3ee;">
+                  <div class="d-edu-tag" style="color:#22d3ee;">CS TRACK</div>
+                  <div class="d-edu-deg">FSc (Pre-Engineering / CS)</div>
+                  <div class="d-edu-school">Gift College Hafizabad · Completed Jan 2023</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 02 / SERVICES ==================== -->
+      <section class="d-section" id="d-services" data-dnav="d-services">
+        <div class="d-container">
+          <div class="d-sec-head" data-reveal="up">
+            <div>
+              <div class="d-eyebrow">02 / What I Build</div>
+              <h2 class="d-sec-title">End-to-End <span class="d-grad">Services</span></h2>
+              <p class="d-sec-sub">Engineering native and cross-platform mobile apps, cloud backends, and modern web interfaces — from architecture to store launch.</p>
+            </div>
+          </div>
+
+          <div class="d-services-grid">
+            <article class="d-bento d-svc-card d-span-7" style="--card-accent:#22d3ee;--stagger: 30ms;" data-reveal="left" data-dservice-scope="Native Android App (Kotlin / Java)">
+              <span class="d-card-wm" aria-hidden="true">01</span>
+              <div>
+                <div class="d-svc-top">
+                  <div class="d-svc-id">
+                    <span class="d-icon-medallion" style="color:#22d3ee;">
+                      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+                    </span>
+                    <div>
+                      <span class="d-svc-num">01</span>
+                      <span class="d-svc-sub">KOTLIN · JAVA · FLUTTER</span>
+                    </div>
+                  </div>
+                  <span class="d-svc-metric">99.8% Crash-Free</span>
+                </div>
+                <h3 class="d-svc-title">Android App Development</h3>
+                <p class="d-svc-desc">High-performance native Android apps in Kotlin &amp; Java as well as cross-platform Flutter builds — engineered for 60fps UX, offline reliability, and Play Store production releases.</p>
+                <ul class="d-svc-list">
+                  <li>Native Kotlin / Java (Jetpack &amp; MVVM) or modular Flutter architecture</li>
+                  <li>Background services, custom SDKs, platform bridges &amp; signed AAB pipelines</li>
+                </ul>
+              </div>
+              <div class="d-svc-foot">
+                <div class="d-chip-row"><span class="d-chip">Kotlin</span><span class="d-chip">Java</span><span class="d-chip">Flutter</span><span class="d-chip">Play Console</span></div>
+                <span class="d-svc-arrow" aria-hidden="true">↗</span>
+              </div>
+            </article>
+
+            <article class="d-bento d-svc-card d-span-5" style="--card-accent:#818cf8;--stagger: 90ms;" data-reveal="right" data-dservice-scope="Native iOS App (Swift / SwiftUI)">
+              <span class="d-card-wm" aria-hidden="true">02</span>
+              <div>
+                <div class="d-svc-top">
+                  <div class="d-svc-id">
+                    <span class="d-icon-medallion" style="color:#818cf8;">
+                      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="3"/><line x1="10" y1="5" x2="14" y2="5"/></svg>
+                    </span>
+                    <div>
+                      <span class="d-svc-num" style="color:#818cf8;">02</span>
+                      <span class="d-svc-sub">SWIFT · SWIFTUI · FLUTTER</span>
+                    </div>
+                  </div>
+                  <span class="d-svc-metric" style="color:#a5b4fc;border-color:rgba(129,140,248,0.34);background:rgba(129,140,248,0.12);">60fps Metal</span>
+                </div>
+                <h3 class="d-svc-title">iOS App Development</h3>
+                <p class="d-svc-desc">Pixel-accurate native iOS apps in Swift &amp; SwiftUI alongside Flutter builds adhering to Apple HIG, with Apple Pay, APNs Push, and App Store deployment.</p>
+                <ul class="d-svc-list">
+                  <li>Native Swift / SwiftUI or Cupertino Flutter UI</li>
+                  <li>TestFlight beta tracks, Universal Links &amp; review compliance</li>
+                </ul>
+              </div>
+              <div class="d-svc-foot">
+                <div class="d-chip-row"><span class="d-chip">Swift</span><span class="d-chip">SwiftUI</span><span class="d-chip">Flutter</span><span class="d-chip">TestFlight</span></div>
+                <span class="d-svc-arrow" aria-hidden="true">↗</span>
+              </div>
+            </article>
+
+            <article class="d-bento d-svc-card d-span-5" style="--card-accent:#2dd4bf;--stagger: 40ms;" data-reveal="left" data-dservice-scope="Firebase & Cloud Backend Integration">
+              <span class="d-card-wm" aria-hidden="true">03</span>
+              <div>
+                <div class="d-svc-top">
+                  <div class="d-svc-id">
+                    <span class="d-icon-medallion" style="color:#2dd4bf;">
+                      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg>
+                    </span>
+                    <div>
+                      <span class="d-svc-num" style="color:#2dd4bf;">03</span>
+                      <span class="d-svc-sub">REAL-TIME SCALABLE APIS</span>
+                    </div>
+                  </div>
+                  <span class="d-svc-metric" style="color:#5eead4;border-color:rgba(45,212,191,0.34);background:rgba(45,212,191,0.12);">&lt;35ms Sync</span>
+                </div>
+                <h3 class="d-svc-title">Backend &amp; Cloud Integration</h3>
+                <p class="d-svc-desc">End-to-end cloud architecture with Firebase, Supabase, Node.js, and RESTful APIs covering auth, real-time databases, cloud functions, and notifications.</p>
+                <ul class="d-svc-list">
+                  <li>OAuth / JWT auth, WebSockets &amp; offline-first sync</li>
+                  <li>Stripe webhooks, FCM push routing &amp; cloud functions</li>
+                </ul>
+              </div>
+              <div class="d-svc-foot">
+                <div class="d-chip-row"><span class="d-chip">Firebase</span><span class="d-chip">Supabase</span><span class="d-chip">REST API</span><span class="d-chip">Socket.io</span></div>
+                <span class="d-svc-arrow" aria-hidden="true">↗</span>
+              </div>
+            </article>
+
+            <article class="d-bento d-svc-card d-span-7" style="--card-accent:#38bdf8;--stagger: 100ms;" data-reveal="right" data-dservice-scope="Flutter / Cross-Platform App (Android + iOS)">
+              <span class="d-card-wm" aria-hidden="true">04</span>
+              <div>
+                <div class="d-svc-top">
+                  <div class="d-svc-id">
+                    <span class="d-icon-medallion" style="color:#38bdf8;">
+                      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+                    </span>
+                    <div>
+                      <span class="d-svc-num" style="color:#38bdf8;">04</span>
+                      <span class="d-svc-sub">FAST INTERACTIVE WEB APPS</span>
+                    </div>
+                  </div>
+                  <span class="d-svc-metric">100% Responsive</span>
+                </div>
+                <h3 class="d-svc-title">Modern Web Development</h3>
+                <p class="d-svc-desc">Responsive web dashboards, admin panels, and interactive portals engineered to pair seamlessly with your mobile ecosystem and shared API contracts.</p>
+                <ul class="d-svc-list">
+                  <li>Desktop-to-mobile admin dashboards &amp; SaaS control portals</li>
+                  <li>Sub-second edge CDN deployment, micro-interactions &amp; SEO-clean architecture</li>
+                </ul>
+              </div>
+              <div class="d-svc-foot">
+                <div class="d-chip-row"><span class="d-chip">Flutter Web</span><span class="d-chip">Responsive UI</span><span class="d-chip">REST API</span><span class="d-chip">Edge CDN</span></div>
+                <span class="d-svc-arrow" aria-hidden="true">↗</span>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 03 / EXPERTISE ==================== -->
+      <section class="d-section" id="d-expertise" data-dnav="d-expertise">
+        <div class="d-container">
+          <div class="d-sec-head" data-reveal="up">
+            <div>
+              <div class="d-eyebrow">03 / Technical Matrix</div>
+              <h2 class="d-sec-title">Technical <span class="d-grad">Expertise</span></h2>
+              <p class="d-sec-sub">Production-tested mobile systems across Google AdMob &amp; Meta Ads monetization, Android/iOS in-app purchases, real-time media, and native architecture.</p>
+            </div>
+            <div class="d-filter-bar" role="tablist" aria-label="Filter expertise">
+              <button type="button" class="d-filter-btn active" data-dfilter="All">All</button>
+              <button type="button" class="d-filter-btn" data-dfilter="Monetization">Monetization</button>
+              <button type="button" class="d-filter-btn" data-dfilter="Core & Native">Core &amp; Native</button>
+              <button type="button" class="d-filter-btn" data-dfilter="Cloud & Live">Cloud &amp; Live</button>
+            </div>
+          </div>
+
+          <!-- Smooth Infinite Tech Marquee Ribbon -->
+          <div class="d-marquee-wrap" data-reveal="up" style="--stagger: 50ms;" aria-label="Technology stack">
+            <div class="d-marquee-track">
+              <span class="d-m-pill"><span class="d-dot" style="background:#22d3ee;"></span>Flutter</span>
+              <span class="d-m-pill"><span class="d-dot" style="background:#38bdf8;"></span>Dart</span>
+              <span class="d-m-pill"><span class="d-dot" style="background:#818cf8;"></span>Swift</span>
+              <span class="d-m-pill"><span class="d-dot" style="background:#818cf8;"></span>SwiftUI</span>
+              <span class="d-m-pill"><span class="d-dot" style="background:#a78bfa;"></span>Kotlin</span>
+              <span class="d-m-pill"><span class="d-dot" style="background:#38bdf8;"></span>Java</span>
+              <span class="d-m-pill"><span class="d-dot" style="background:#34d399;"></span>Google AdMob</span>
+              <span class="d-m-pill"><span class="d-dot" style="background:#34d399;"></span>Meta Ads</span>
+              <span class="d-m-pill"><span class="d-dot" style="background:#22d3ee;"></span>Play Billing</span>
+              <span class="d-m-pill"><span class="d-dot" style="background:#818cf8;"></span>StoreKit</span>
+              <span class="d-m-pill"><span class="d-dot" style="background:#34d399;"></span>RevenueCat</span>
+              <span class="d-m-pill"><span class="d-dot" style="background:#f59e0b;"></span>Firebase</span>
+              <span class="d-m-pill"><span class="d-dot" style="background:#34d399;"></span>Supabase</span>
+              <span class="d-m-pill"><span class="d-dot" style="background:#22d3ee;"></span>Riverpod</span>
+              <span class="d-m-pill"><span class="d-dot" style="background:#818cf8;"></span>BLoC · GetX</span>
+              <span class="d-m-pill"><span class="d-dot" style="background:#38bdf8;"></span>WebRTC · ZegoCloud</span>
+              <span class="d-m-pill"><span class="d-dot" style="background:#a78bfa;"></span>Socket.io</span>
+              <span class="d-m-pill"><span class="d-dot" style="background:#34d399;"></span>Google Maps</span>
+              <span class="d-m-pill"><span class="d-dot" style="background:#818cf8;"></span>Stripe</span>
+              <span class="d-m-pill"><span class="d-dot" style="background:#22d3ee;"></span>OneSignal</span>
+              <!-- Duplicate for seamless infinite loop -->
+              <span class="d-m-pill" aria-hidden="true"><span class="d-dot" style="background:#22d3ee;"></span>Flutter</span>
+              <span class="d-m-pill" aria-hidden="true"><span class="d-dot" style="background:#38bdf8;"></span>Dart</span>
+              <span class="d-m-pill" aria-hidden="true"><span class="d-dot" style="background:#818cf8;"></span>Swift</span>
+              <span class="d-m-pill" aria-hidden="true"><span class="d-dot" style="background:#818cf8;"></span>SwiftUI</span>
+              <span class="d-m-pill" aria-hidden="true"><span class="d-dot" style="background:#a78bfa;"></span>Kotlin</span>
+              <span class="d-m-pill" aria-hidden="true"><span class="d-dot" style="background:#38bdf8;"></span>Java</span>
+              <span class="d-m-pill" aria-hidden="true"><span class="d-dot" style="background:#34d399;"></span>Google AdMob</span>
+              <span class="d-m-pill" aria-hidden="true"><span class="d-dot" style="background:#34d399;"></span>Meta Ads</span>
+              <span class="d-m-pill" aria-hidden="true"><span class="d-dot" style="background:#22d3ee;"></span>Play Billing</span>
+              <span class="d-m-pill" aria-hidden="true"><span class="d-dot" style="background:#818cf8;"></span>StoreKit</span>
+              <span class="d-m-pill" aria-hidden="true"><span class="d-dot" style="background:#34d399;"></span>RevenueCat</span>
+              <span class="d-m-pill" aria-hidden="true"><span class="d-dot" style="background:#f59e0b;"></span>Firebase</span>
+              <span class="d-m-pill" aria-hidden="true"><span class="d-dot" style="background:#34d399;"></span>Supabase</span>
+              <span class="d-m-pill" aria-hidden="true"><span class="d-dot" style="background:#22d3ee;"></span>Riverpod</span>
+              <span class="d-m-pill" aria-hidden="true"><span class="d-dot" style="background:#818cf8;"></span>BLoC · GetX</span>
+              <span class="d-m-pill" aria-hidden="true"><span class="d-dot" style="background:#38bdf8;"></span>WebRTC · ZegoCloud</span>
+              <span class="d-m-pill" aria-hidden="true"><span class="d-dot" style="background:#a78bfa;"></span>Socket.io</span>
+              <span class="d-m-pill" aria-hidden="true"><span class="d-dot" style="background:#34d399;"></span>Google Maps</span>
+              <span class="d-m-pill" aria-hidden="true"><span class="d-dot" style="background:#818cf8;"></span>Stripe</span>
+              <span class="d-m-pill" aria-hidden="true"><span class="d-dot" style="background:#22d3ee;"></span>OneSignal</span>
+            </div>
+          </div>
+
+          <div class="d-exp-grid">
+            <div class="d-bento d-exp-card" style="--card-accent:#34d399;--stagger: 20ms;" data-dcat="Monetization" data-reveal="left">
+              <div class="d-exp-head">
+                <div class="d-exp-head-left">
+                  <span class="d-icon-medallion sm" style="color:#34d399;">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                  </span>
+                  <span class="d-exp-badge" style="color:#34d399;">AD REVENUE</span>
+                </div>
+                <span class="d-exp-num">01</span>
+              </div>
+              <h3 class="d-exp-title">Ads &amp; App Monetization</h3>
+              <p class="d-exp-desc">High-eCPM monetization pipelines with Google AdMob and Meta Audience Network — native, banner, interstitial, rewarded ads &amp; waterfall mediation.</p>
+              <div class="d-chip-row"><span class="d-chip">Google AdMob</span><span class="d-chip">Meta Ads</span><span class="d-chip">Mediation</span><span class="d-chip">Rewarded Ads</span></div>
+            </div>
+
+            <div class="d-bento d-exp-card" style="--card-accent:#38bdf8;--stagger: 70ms;" data-dcat="Monetization" data-reveal="right">
+              <div class="d-exp-head">
+                <div class="d-exp-head-left">
+                  <span class="d-icon-medallion sm" style="color:#38bdf8;">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+                  </span>
+                  <span class="d-exp-badge" style="color:#38bdf8;">IAP &amp; PAY</span>
+                </div>
+                <span class="d-exp-num">02</span>
+              </div>
+              <h3 class="d-exp-title">In-App Purchases &amp; Payments</h3>
+              <p class="d-exp-desc">Native Android Google Play Billing &amp; iOS StoreKit subscriptions, consumables, receipt validation, RevenueCat paywalls, plus Stripe &amp; Apple Pay.</p>
+              <div class="d-chip-row"><span class="d-chip">Play Billing</span><span class="d-chip">iOS StoreKit</span><span class="d-chip">RevenueCat</span><span class="d-chip">Stripe</span></div>
+            </div>
+
+            <div class="d-bento d-exp-card" style="--card-accent:#22d3ee;--stagger: 40ms;" data-dcat="Core & Native" data-reveal="left">
+              <div class="d-exp-head">
+                <div class="d-exp-head-left">
+                  <span class="d-icon-medallion sm" style="color:#22d3ee;">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+                  </span>
+                  <span class="d-exp-badge" style="color:#22d3ee;">ARCHITECTURE</span>
+                </div>
+                <span class="d-exp-num">03</span>
+              </div>
+              <h3 class="d-exp-title">Native &amp; Flutter Architecture</h3>
+              <p class="d-exp-desc">Modular clean architecture across Flutter, Swift (iOS), and Kotlin / Java (Android) with predictable state layers and long-term maintainability.</p>
+              <div class="d-chip-row"><span class="d-chip">Flutter</span><span class="d-chip">Swift · Kotlin</span><span class="d-chip">Riverpod</span><span class="d-chip">BLoC · GetX</span></div>
+            </div>
+
+            <div class="d-bento d-exp-card" style="--card-accent:#38bdf8;--stagger: 90ms;" data-dcat="Cloud & Live" data-reveal="right">
+              <div class="d-exp-head">
+                <div class="d-exp-head-left">
+                  <span class="d-icon-medallion sm" style="color:#38bdf8;">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+                  </span>
+                  <span class="d-exp-badge" style="color:#38bdf8;">LOW LATENCY</span>
+                </div>
+                <span class="d-exp-num">04</span>
+              </div>
+              <h3 class="d-exp-title">Real-Time Communication</h3>
+              <p class="d-exp-desc">Low-latency HD video calling, voice rooms, live streaming, and instant WebSocket messaging engineered for high-concurrency mobile apps.</p>
+              <div class="d-chip-row"><span class="d-chip">ZegoCloud</span><span class="d-chip">Agora</span><span class="d-chip">WebRTC</span><span class="d-chip">Socket.io</span></div>
+            </div>
+
+            <div class="d-bento d-exp-card" style="--card-accent:#818cf8;--stagger: 50ms;" data-dcat="Cloud & Live" data-reveal="left">
+              <div class="d-exp-head">
+                <div class="d-exp-head-left">
+                  <span class="d-icon-medallion sm" style="color:#818cf8;">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+                  </span>
+                  <span class="d-exp-badge" style="color:#818cf8;">CLOUD SYNC</span>
+                </div>
+                <span class="d-exp-num">05</span>
+              </div>
+              <h3 class="d-exp-title">Cloud &amp; Backend Sync</h3>
+              <p class="d-exp-desc">Scalable cloud databases, secure OAuth / JWT authentication, offline-first caching, cloud functions, and clean RESTful service layers.</p>
+              <div class="d-chip-row"><span class="d-chip">Firebase</span><span class="d-chip">Supabase</span><span class="d-chip">AWS</span><span class="d-chip">REST APIs</span></div>
+            </div>
+
+            <div class="d-bento d-exp-card" style="--card-accent:#a78bfa;--stagger: 100ms;" data-dcat="Core & Native" data-reveal="right">
+              <div class="d-exp-head">
+                <div class="d-exp-head-left">
+                  <span class="d-icon-medallion sm" style="color:#a78bfa;">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                  </span>
+                  <span class="d-exp-badge" style="color:#a78bfa;">GEO &amp; PUSH</span>
+                </div>
+                <span class="d-exp-num">06</span>
+              </div>
+              <h3 class="d-exp-title">Maps, Tracking &amp; Smart Push</h3>
+              <p class="d-exp-desc">Live GPS courier &amp; ride tracking, custom map markers, geofencing, plus targeted FCM / OneSignal rich push alerts &amp; deep-link engagement.</p>
+              <div class="d-chip-row"><span class="d-chip">Google Maps</span><span class="d-chip">Geofencing</span><span class="d-chip">FCM</span><span class="d-chip">OneSignal</span></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 04 / EXPERIENCE ==================== -->
+      <section class="d-section" id="d-experience" data-dnav="d-experience">
+        <div class="d-container">
+          <div class="d-sec-head" data-reveal="up">
+            <div>
+              <div class="d-eyebrow">04 / Career Trajectory</div>
+              <h2 class="d-sec-title">Work <span class="d-grad">Experience</span></h2>
+              <p class="d-sec-sub">Hands-on software house engineering delivering production cross-platform and native mobile apps across Pakistan's tech ecosystem.</p>
+            </div>
+            <div class="d-head-pill">
+              <span class="d-live-dot"></span>
+              <span>3+ YEARS PRODUCTION</span>
+            </div>
+          </div>
+
+          <div class="d-timeline" id="d-timeline">
+            <div class="d-tl-track" aria-hidden="true"><div class="d-tl-fill" id="d-tl-fill"></div></div>
+            <div class="d-tl-row is-current">
+              <article class="d-bento d-tl-card d-tl-left" style="--card-accent:#34d399;" data-reveal="left">
+                <div class="d-tl-top">
+                  <span class="d-tl-date">APR 2024 – PRESENT</span>
+                  <span class="d-tl-badge live">● CURRENT</span>
+                </div>
+                <h3 class="d-tl-company">Digixvalley Software House</h3>
+                <div class="d-tl-role" style="color:#34d399;">Mobile Application Developer (Flutter · Native)</div>
+                <div class="d-tl-loc">Full-Time · Lahore, Pakistan</div>
+                <p class="d-tl-desc">Architecting and scaling production cross-platform Flutter apps alongside native iOS (Swift) and native Android (Kotlin &amp; Java) modules across Play Store and App Store.</p>
+                <div class="d-chip-row"><span class="d-chip">Flutter</span><span class="d-chip">Swift</span><span class="d-chip">Kotlin</span><span class="d-chip">Java</span><span class="d-chip">Firebase</span><span class="d-chip">Riverpod</span></div>
+              </article>
+              <span class="d-tl-node" aria-hidden="true"></span>
+            </div>
+
+            <div class="d-tl-row">
+              <span class="d-tl-node" aria-hidden="true"></span>
+              <article class="d-bento d-tl-card d-tl-right" style="--card-accent:#22d3ee;" data-reveal="right">
+                <div class="d-tl-top">
+                  <span class="d-tl-date">AUG 2023 – FEB 2024</span>
+                  <span class="d-tl-badge">FULL-TIME</span>
+                </div>
+                <h3 class="d-tl-company">Funzsoft Software House</h3>
+                <div class="d-tl-role">Junior Flutter Developer</div>
+                <div class="d-tl-loc">Full-Time · Lahore, Pakistan</div>
+                <p class="d-tl-desc">Built and shipped multiple client-facing mobile applications with strong emphasis on UI responsiveness, smooth frame rates, and REST API integration.</p>
+                <div class="d-chip-row"><span class="d-chip">Flutter</span><span class="d-chip">Dart</span><span class="d-chip">UI/UX</span><span class="d-chip">API Integration</span></div>
+              </article>
+            </div>
+
+            <div class="d-tl-row">
+              <article class="d-bento d-tl-card d-tl-left" style="--card-accent:#818cf8;" data-reveal="left">
+                <div class="d-tl-top">
+                  <span class="d-tl-date">FEB 2023 – JUL 2023</span>
+                  <span class="d-tl-badge">INTERNSHIP TO FULL-TIME</span>
+                </div>
+                <h3 class="d-tl-company">Orion Techz Software House</h3>
+                <div class="d-tl-role" style="color:#818cf8;">Junior Flutter Developer</div>
+                <div class="d-tl-loc">Hafizabad, Pakistan</div>
+                <p class="d-tl-desc">Transitioned from Flutter intern into Junior Developer building new app modules, resolving production defects, and collaborating in agile sprints.</p>
+                <div class="d-chip-row"><span class="d-chip">Flutter</span><span class="d-chip">Dart</span><span class="d-chip">Debugging</span><span class="d-chip">Git</span></div>
+              </article>
+              <span class="d-tl-node" style="border-color:#818cf8;" aria-hidden="true"></span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 05 / SELECTED WORKS ==================== -->
+      <section class="d-section" id="d-works" data-dnav="d-works">
+        <div class="d-container">
+          <div class="d-sec-head" data-reveal="up">
+            <div>
+              <div class="d-eyebrow">05 / Selected Works</div>
+              <h2 class="d-sec-title">Featured <span class="d-grad">Projects</span></h2>
+              <p class="d-sec-sub">Flagship offline-first apps and production UI systems across Flutter, Native iOS, and Native Android.</p>
+            </div>
+          </div>
+
+          <!-- Pinned Flagship: Qalb-e-Huda 3-Phone Keynote -->
+          <div class="d-flagship-shell" data-reveal="scale">
+            <div class="d-flagship-inner">
+              <div>
+                <div class="d-qalb-head">
+                  <div class="d-qalb-icon">
+                    <img src="assets/assets/imgs/qalb_icon.jpg" alt="Qalb-e-Huda App Icon" width="50" height="50" loading="lazy" />
+                  </div>
+                  <div>
+                    <span class="d-gold-badge">LATEST FLAGSHIP RELEASE</span>
+                    <h3 class="d-qalb-title">Qalb-e-Huda</h3>
+                  </div>
+                </div>
+                <p class="d-qalb-tagline">Heart of Guidance · Offline-First Quran, Hadith &amp; Masnoon Duas Companion</p>
+                <p class="d-qalb-desc">
+                  Calm, offline-first Islamic companion featuring book-style Mushaf page flipping, 6 renowned Qaris audio, Tafsir Ibn Kathir (Urdu &amp; English), 7 authentic Hadith collections, and Masnoon Duas with Light &amp; Night Dark reading modes.
+                </p>
+                <div class="d-qalb-stats">
+                  <div class="d-qs-cell"><strong>114</strong><span>Surahs · 30 Juz</span></div>
+                  <div class="d-qs-cell"><strong style="color:#34d399;">6 Qaris</strong><span>Audio + Tafsir</span></div>
+                  <div class="d-qs-cell"><strong>7 Books</strong><span>Offline Hadith</span></div>
+                </div>
+                <div class="d-chip-row">
+                  <span class="d-chip d-chip-emerald">Flutter</span>
+                  <span class="d-chip d-chip-emerald">Offline-First DB</span>
+                  <span class="d-chip d-chip-emerald">6 Qaris Audio</span>
+                  <span class="d-chip d-chip-emerald">Tafsir &amp; Search</span>
+                </div>
+                <div class="d-qalb-actions">
+                  <button type="button" class="d-btn d-btn-emerald" data-dproject="qalb">Full Overview →</button>
+                  <a class="d-btn d-btn-ghost" href="https://github.com/Hammadmughal123" target="_blank" rel="noopener">GitHub</a>
+                </div>
+              </div>
+
+              <div class="d-qalb-stage">
+                <div class="d-phone-fan" aria-label="Qalb-e-Huda app screens">
+                  <button type="button" class="d-fan-item pos-center" data-dfan-item="0" aria-label="Qalb-e-Huda Quran &amp; Home screen">
+                    <img src="assets/assets/imgs/qalb_home.jpg" alt="Qalb-e-Huda Home &amp; Quran" width="439" height="760" loading="lazy" decoding="async" />
+                  </button>
+                  <button type="button" class="d-fan-item pos-right" data-dfan-item="1" aria-label="Qalb-e-Huda Hadith Books screen">
+                    <img src="assets/assets/imgs/qalb_hadith.jpg" alt="Qalb-e-Huda Hadith Books" width="438" height="760" loading="lazy" decoding="async" />
+                  </button>
+                  <button type="button" class="d-fan-item pos-left" data-dfan-item="2" aria-label="Qalb-e-Huda Daily Duas screen">
+                    <img src="assets/assets/imgs/qalb_duas.jpg" alt="Qalb-e-Huda Daily Duas" width="431" height="760" loading="lazy" decoding="async" />
+                  </button>
+                </div>
+                <div class="d-fan-tabs" role="tablist" aria-label="Switch Qalb-e-Huda screen">
+                  <button type="button" class="d-fan-tab active" data-dfan="0">Quran &amp; Home</button>
+                  <button type="button" class="d-fan-tab" data-dfan="1">Hadith Books</button>
+                  <button type="button" class="d-fan-tab" data-dfan="2">Daily Duas</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Horizontal Projects Carousel -->
+          <div class="d-carousel-bar" data-reveal="up">
+            <div class="d-carousel-lbl"><span class="d-dot" style="background:#22d3ee;"></span>MORE WORKS (04)</div>
+            <div class="d-carousel-btns">
+              <button type="button" class="d-car-btn" id="d-car-prev" aria-label="Scroll projects left">←</button>
+              <button type="button" class="d-car-btn" id="d-car-next" aria-label="Scroll projects right">→</button>
+            </div>
+          </div>
+
+          <div class="d-proj-track" id="d-proj-track">
+            <article class="d-bento d-proj-card" style="--card-accent:#22d3ee;--stagger: 0ms;" data-dproject="social" data-reveal="up">
+              <div class="d-proj-stage white"><img src="assets/assets/imgs/02.jpg" alt="Social Media Platform" width="720" height="430" loading="lazy" decoding="async" /></div>
+              <div class="d-proj-body">
+                <div class="d-proj-meta"><span class="d-proj-cat">Flutter App</span><span class="d-proj-open">Case Study ↗</span></div>
+                <h3 class="d-proj-name">Social Media Platform</h3>
+                <p class="d-proj-tag">Real-time feed, stories, instant chat &amp; media sharing</p>
+                <div class="d-chip-row"><span class="d-chip">Flutter</span><span class="d-chip">Firebase</span><span class="d-chip">FCM</span></div>
+              </div>
+            </article>
+
+            <article class="d-bento d-proj-card" style="--card-accent:#818cf8;--stagger: 80ms;" data-dproject="crm" data-reveal="up">
+              <div class="d-proj-stage soft"><img src="assets/assets/imgs/1.jpeg" alt="Enterprise CRM System UI" width="760" height="423" loading="lazy" decoding="async" /></div>
+              <div class="d-proj-body">
+                <div class="d-proj-meta"><span class="d-proj-cat" style="color:#818cf8;">UI/UX System</span><span class="d-proj-open">Case Study ↗</span></div>
+                <h3 class="d-proj-name">Enterprise CRM System UI</h3>
+                <p class="d-proj-tag">Analytics-driven pipeline &amp; client operations interface</p>
+                <div class="d-chip-row"><span class="d-chip">Flutter</span><span class="d-chip">Figma</span><span class="d-chip">Charts</span></div>
+              </div>
+            </article>
+
+            <article class="d-bento d-proj-card" style="--card-accent:#34d399;--stagger: 160ms;" data-dproject="fitness" data-reveal="up">
+              <div class="d-proj-stage white"><img src="assets/assets/imgs/03.jpg" alt="Smart Fitness &amp; Workout App" width="720" height="430" loading="lazy" decoding="async" /></div>
+              <div class="d-proj-body">
+                <div class="d-proj-meta"><span class="d-proj-cat" style="color:#34d399;">Health &amp; Fitness</span><span class="d-proj-open">Case Study ↗</span></div>
+                <h3 class="d-proj-name">Smart Fitness &amp; Workout</h3>
+                <p class="d-proj-tag">Guided routines, timers, progress rings &amp; workout tracking</p>
+                <div class="d-chip-row"><span class="d-chip">Flutter</span><span class="d-chip">Dart</span><span class="d-chip">Offline</span></div>
+              </div>
+            </article>
+
+            <article class="d-bento d-proj-card" style="--card-accent:#a78bfa;--stagger: 240ms;" data-dproject="botanical" data-reveal="up">
+              <div class="d-proj-stage white"><img src="assets/assets/imgs/04.jpg" alt="Botanical Commerce App" width="720" height="435" loading="lazy" decoding="async" /></div>
+              <div class="d-proj-body">
+                <div class="d-proj-meta"><span class="d-proj-cat" style="color:#a78bfa;">E-Commerce</span><span class="d-proj-open">Case Study ↗</span></div>
+                <h3 class="d-proj-name">Botanical Commerce App</h3>
+                <p class="d-proj-tag">Editorial plant shopping with fluid hero transitions</p>
+                <div class="d-chip-row"><span class="d-chip">Flutter</span><span class="d-chip">Riverpod</span><span class="d-chip">Stripe</span></div>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 06 / CONTACT ==================== -->
+      <section class="d-section" id="d-contact" data-dnav="d-contact">
+        <div class="d-container">
+          <div class="d-sec-head" data-reveal="up">
+            <div>
+              <div class="d-eyebrow">06 / Initiate Collaboration</div>
+              <h2 class="d-sec-title">Let's Build Something <span class="d-grad">Extraordinary</span></h2>
+              <p class="d-sec-sub">Need a high-performance Flutter, Native iOS (Swift), or Native Android (Kotlin/Java) app? Reach out directly for fast collaboration.</p>
+            </div>
+            <div class="d-head-pill">
+              <span class="d-live-dot"></span>
+              <span>FAST RESPONSE · &lt;24H</span>
+            </div>
+          </div>
+
+          <div class="d-contact-grid">
+            <div class="d-contact-left" data-reveal="left">
+              <div class="d-bento d-channel-card" style="--card-accent:#22d3ee;">
+                <div class="d-ch-label">DIRECT EMAIL</div>
+                <div class="d-ch-email">hammadramzan2068@gmail.com</div>
+                <div class="d-ch-btns">
+                  <button type="button" class="d-btn d-btn-sm d-btn-ghost" data-dcopy-email><span>Copy Email</span></button>
+                  <a class="d-btn d-btn-sm d-btn-primary" href="mailto:hammadramzan2068@gmail.com">Open Mail</a>
+                </div>
+              </div>
+
+              <div class="d-social-grid">
+                <a class="d-social-card wa" href="https://wa.me/923160382068" target="_blank" rel="noopener">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+                  WhatsApp
+                </a>
+                <a class="d-social-card" href="https://www.linkedin.com/in/hammad-ramzan-8908aa27a" target="_blank" rel="noopener">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9h4v12H3V9zm7 0h3.8v1.7h.05c.53-1 1.82-2.05 3.75-2.05 4.01 0 4.75 2.64 4.75 6.07V21h-4v-5.58c0-1.33-.03-3.04-1.85-3.04-1.86 0-2.14 1.45-2.14 2.95V21h-4V9z"/></svg>
+                  LinkedIn
+                </a>
+                <a class="d-social-card" href="https://github.com/Hammadmughal123" target="_blank" rel="noopener">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.69-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11.05 11.05 0 0 1 5.79 0c2.21-1.49 3.18-1.18 3.18-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.41-2.69 5.39-5.26 5.67.41.36.78 1.07.78 2.15 0 1.55-.01 2.8-.01 3.18 0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
+                  GitHub
+                </a>
+              </div>
+
+              <div class="d-bento d-loc-card" style="--card-accent:#34d399;">
+                <div>
+                  <div class="d-ch-label" style="margin-bottom:2px;">LOCATION &amp; PHONE</div>
+                  <div style="font-size:13.5px;font-weight:600;color:#f4f7fb;">Lahore, Pakistan · +92 316 0382068</div>
+                </div>
+                <span class="d-live-dot" aria-hidden="true"></span>
+              </div>
+            </div>
+
+            <form class="d-bento d-brief-card" id="d-brief-form" style="--card-accent:#818cf8;--stagger: 70ms;" data-reveal="right">
+              <div class="d-ch-label" style="color:#818cf8;">QUICK PROJECT BRIEF</div>
+              <h3 class="d-brief-title">Send Project Brief on WhatsApp</h3>
+
+              <div class="d-scope-wrap" role="group" aria-label="Select project scope">
+                <button type="button" class="d-scope-pill active" data-dscope="Flutter / Cross-Platform App (Android + iOS)">Flutter App</button>
+                <button type="button" class="d-scope-pill" data-dscope="Native iOS App (Swift / SwiftUI)">Native iOS (Swift)</button>
+                <button type="button" class="d-scope-pill" data-dscope="Native Android App (Kotlin / Java)">Native Android</button>
+                <button type="button" class="d-scope-pill" data-dscope="AdMob, Meta Ads & In-App Purchases">Ads &amp; IAP</button>
+                <button type="button" class="d-scope-pill" data-dscope="Firebase & Cloud Backend Integration">Firebase / Cloud</button>
+              </div>
+
+              <input class="d-input" id="d-name" type="text" placeholder="Your name" autocomplete="name" aria-label="Your name" />
+              <textarea class="d-input d-textarea" id="d-details" rows="3" placeholder="Tell me about your app idea, target platform, or timeline..." aria-label="Project details"></textarea>
+
+              <button type="submit" class="d-btn d-btn-primary" style="width:100%;">
+                Start WhatsApp Brief →
+              </button>
+            </form>
+          </div>
+
+          <footer class="d-footer">
+            <div class="d-footer-copy">
+              © <span id="d-year">2026</span> Hammad Ramzan · Mobile Systems Engineer (Flutter · Swift · Kotlin · Java)
+            </div>
+            <a class="d-back-top" href="#d-home">↑ Back to Top</a>
+          </footer>
+        </div>
+      </section>
+    </main>
+
+    <!-- Floating WhatsApp Quick Action -->
+    <a class="d-wa-fab" href="https://wa.me/923160382068" target="_blank" rel="noopener" aria-label="Chat with Hammad on WhatsApp" title="Chat on WhatsApp">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+    </a>
+
+    <!-- Desktop Case-Study Modal -->
+    <div class="d-modal-backdrop" id="d-modal-backdrop" aria-hidden="true">
+      <div class="d-modal-dialog" role="dialog" aria-modal="true" aria-label="Project case study">
+        <div id="d-modal-body"></div>
+      </div>
+    </div>
+
+    <!-- Desktop Toast -->
+    <div class="d-toast" id="d-toast" role="status" aria-live="polite"></div>
   </div>
 
   <!-- ======================================================================
@@ -856,50 +1570,8 @@
     <div class="m-toast" id="m-toast" role="status" aria-live="polite"></div>
   </div>
 
-  <!-- Mobile interactive logic (skipped on desktop) -->
+  <!-- Instant native interactive scripts (zero CanvasKit / zero splash!) -->
+  <script defer src="desktop.js"></script>
   <script defer src="mobile.js"></script>
-
-  <!-- Desktop Flutter Web engine boot (NEVER downloads CanvasKit/main.dart.js on mobile!) -->
-  <script>
-    {{flutter_js}}
-    {{flutter_build_config}}
-
-    (function () {
-      if (window.__IS_MOBILE_WEB__) {
-        // Mobile gets instant native HTML/CSS landing page (0ms splash, 0MB CanvasKit!).
-        // If a desktop browser was opened narrow and later widened, reload into Flutter Desktop.
-        window.addEventListener('resize', function () {
-          if (window.innerWidth > 900 && !window.matchMedia('(pointer: coarse)').matches) {
-            window.location.reload();
-          }
-        });
-        return;
-      }
-
-      var dismissed = false;
-      function dismissDesktopLoader() {
-        if (dismissed) return;
-        dismissed = true;
-        var loader = document.getElementById('desktop-loader');
-        if (!loader) return;
-        loader.classList.add('fade-out');
-        setTimeout(function () {
-          if (loader && loader.parentNode) loader.remove();
-        }, 220);
-      }
-
-      window.addEventListener('flutter-first-frame', function () {
-        requestAnimationFrame(dismissDesktopLoader);
-      }, { once: true });
-
-      _flutter.loader.load({
-        onEntrypointLoaded: async function (engineInitializer) {
-          var appRunner = await engineInitializer.initializeEngine();
-          await appRunner.runApp();
-          setTimeout(dismissDesktopLoader, 500);
-        }
-      });
-    })();
-  </script>
 </body>
 </html>
