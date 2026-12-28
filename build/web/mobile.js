@@ -8,7 +8,7 @@
 
   var QALB_SCREENS = [
     { src: 'assets/assets/imgs/qalb_home.jpg', label: 'Quran & Home' },
-    { src: 'assets/assets/imgs/qalb_hadith.jpg', label: 'Hadith Books' },
+    { src: 'assets/assets/imgs/qalb_hadith.jpg', label: 'Hadith' },
     { src: 'assets/assets/imgs/qalb_duas.jpg', label: 'Daily Duas' }
   ];
 
@@ -19,6 +19,7 @@
       tagline: 'Heart of Guidance · Offline-First Quran, Hadith & Masnoon Duas Companion',
       img: 'assets/assets/imgs/qalb_home.jpg',
       isPhone: true,
+      gallery: QALB_SCREENS,
       description: 'Qalb-e-Huda (Heart of Guidance) is a calm, offline-first Islamic companion designed for daily Quran recitation, authentic Hadith study, and Masnoon Duas — crafted with zero clutter and soothing Light & Night Dark reading modes.',
       tech: ['Flutter', 'Offline-First DB', '6 Qaris Audio', 'Tafsir & Search', 'Firebase Auth'],
       groups: [
@@ -55,6 +56,7 @@
       category: 'Flutter App',
       tagline: 'Real-time feed, stories, instant chat & media sharing',
       img: 'assets/assets/imgs/02.jpg',
+      stageClass: 'm-stage-white',
       description: 'A full-featured cross-platform social networking application built with Flutter and Firebase, delivering real-time feeds, rich media uploads, interactive notifications, and smooth gesture navigation.',
       tech: ['Flutter', 'Firebase', 'FCM', 'GetX'],
       groups: [{
@@ -72,6 +74,7 @@
       category: 'UI/UX System',
       tagline: 'Analytics-driven pipeline & client operations interface',
       img: 'assets/assets/imgs/1.jpeg',
+      stageClass: 'm-stage-soft',
       description: 'A sleek, high-clarity Customer Relationship Management design system and Flutter dashboard interface featuring deal pipelines, lead velocity analytics, and modular responsive components.',
       tech: ['Flutter', 'Figma', 'Responsive UI', 'Charts'],
       groups: [{
@@ -89,6 +92,7 @@
       category: 'Health & Fitness',
       tagline: 'Guided routines, timers, progress rings & workout tracking',
       img: 'assets/assets/imgs/03.jpg',
+      stageClass: 'm-stage-white',
       description: 'A dynamic fitness companion app crafted in Flutter with custom workout intervals, animated progress telemetry, local persistence, and motivational daily streak reminders.',
       tech: ['Flutter', 'Dart', 'Local Storage', 'Animations'],
       groups: [{
@@ -106,6 +110,7 @@
       category: 'E-Commerce',
       tagline: 'Editorial plant shopping with fluid hero transitions',
       img: 'assets/assets/imgs/04.jpg',
+      stageClass: 'm-stage-white',
       description: 'A refined mobile storefront experience built in Flutter showcasing fluid hero animations, smart plant care cards, instant search filters, and an effortless cart & checkout flow.',
       tech: ['Flutter', 'Riverpod', 'Custom UI', 'Stripe'],
       groups: [{
@@ -127,12 +132,26 @@
     var menuBtn = document.getElementById('m-menu-btn');
     var closeBtn = document.getElementById('m-drawer-close');
     var drawerLinks = document.querySelectorAll('.m-drawer-link');
+    var toastEl = document.getElementById('m-toast');
+    var toastTimer = null;
+
+    function showToast(message) {
+      if (!toastEl) return;
+      toastEl.textContent = message;
+      toastEl.classList.add('show');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(function () {
+        toastEl.classList.remove('show');
+      }, 2000);
+    }
 
     function openDrawer() {
       if (!drawer || !backdrop) return;
       drawer.classList.add('open');
       backdrop.classList.add('open');
       drawer.setAttribute('aria-hidden', 'false');
+      if (menuBtn) menuBtn.setAttribute('aria-expanded', 'true');
+      document.body.classList.add('m-lock-scroll');
     }
 
     function closeDrawer() {
@@ -140,6 +159,8 @@
       drawer.classList.remove('open');
       backdrop.classList.remove('open');
       drawer.setAttribute('aria-hidden', 'true');
+      if (menuBtn) menuBtn.setAttribute('aria-expanded', 'false');
+      document.body.classList.remove('m-lock-scroll');
     }
 
     if (menuBtn) menuBtn.addEventListener('click', openDrawer);
@@ -154,7 +175,22 @@
       });
     });
 
-    // Passive scroll listener for topbar elevation + active drawer highlight
+    // Progressive section reveal via IntersectionObserver
+    var revealEls = document.querySelectorAll('.m-reveal');
+    if ('IntersectionObserver' in window && revealEls.length) {
+      document.documentElement.classList.add('m-js-ready');
+      var observer = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+            observer.unobserve(entry.target);
+          }
+        });
+      }, { rootMargin: '0px 0px -8% 0px', threshold: 0.04 });
+      revealEls.forEach(function (el) { observer.observe(el); });
+    }
+
+    // Passive scroll listener for sticky topbar + active drawer item
     var sections = Array.prototype.slice.call(document.querySelectorAll('section[data-nav]'));
     var scrollTick = false;
     window.addEventListener('scroll', function () {
@@ -164,13 +200,13 @@
         scrollTick = false;
         var y = window.scrollY || window.pageYOffset || 0;
         if (topbar) {
-          if (y > 24) topbar.classList.add('scrolled');
-          else topbar.classList.remove('scrolled');
+          topbar.classList.toggle('scrolled', y > 18);
         }
         var current = 'home';
         for (var i = 0; i < sections.length; i++) {
-          var rect = sections[i].getBoundingClientRect();
-          if (rect.top <= 140) current = sections[i].getAttribute('data-nav');
+          if (sections[i].getBoundingClientRect().top <= 130) {
+            current = sections[i].getAttribute('data-nav');
+          }
         }
         drawerLinks.forEach(function (l) {
           l.classList.toggle('active', l.getAttribute('data-target') === current);
@@ -178,33 +214,39 @@
       });
     }, { passive: true });
 
-    // 1-tap Copy Email buttons
+    // 1-tap Copy Email with toast feedback
     document.querySelectorAll('[data-copy-email]').forEach(function (btn) {
       btn.addEventListener('click', function () {
-        var origHtml = btn.innerHTML;
-        function showCopied() {
+        var labelSpan = btn.querySelector('span');
+        var origText = labelSpan ? labelSpan.textContent : btn.textContent;
+        function onCopied() {
           btn.classList.add('copied');
-          btn.textContent = 'Copied!';
+          if (labelSpan) labelSpan.textContent = 'Copied';
+          else btn.textContent = 'Copied';
+          showToast('Email copied to clipboard');
           setTimeout(function () {
             btn.classList.remove('copied');
-            btn.innerHTML = origHtml;
+            if (labelSpan) labelSpan.textContent = origText;
+            else btn.textContent = origText;
           }, 1800);
         }
         if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(EMAIL).then(showCopied).catch(showCopied);
+          navigator.clipboard.writeText(EMAIL).then(onCopied).catch(onCopied);
         } else {
           var ta = document.createElement('textarea');
           ta.value = EMAIL;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
           document.body.appendChild(ta);
           ta.select();
           try { document.execCommand('copy'); } catch (_) {}
           ta.remove();
-          showCopied();
+          onCopied();
         }
       });
     });
 
-    // Expertise filter pills
+    // Expertise segmented filter
     var filterBtns = document.querySelectorAll('.m-filter-btn');
     var expCards = document.querySelectorAll('.m-exp-card');
     filterBtns.forEach(function (btn) {
@@ -213,28 +255,35 @@
         filterBtns.forEach(function (b) { b.classList.remove('active'); });
         btn.classList.add('active');
         expCards.forEach(function (card) {
-          var cardCat = card.getAttribute('data-cat');
-          card.classList.toggle('hidden', cat !== 'All' && cardCat !== cat);
+          card.classList.toggle('hidden', cat !== 'All' && card.getAttribute('data-cat') !== cat);
         });
       });
     });
 
-    // Qalb-e-Huda 3-screen interactive switcher
+    // Qalb-e-Huda 3-screen switcher with subtle crossfade
     var qalbImg = document.getElementById('m-qalb-img');
     var qalbTabs = document.querySelectorAll('.m-qalb-tab');
     qalbTabs.forEach(function (tab) {
       tab.addEventListener('click', function () {
         var idx = parseInt(tab.getAttribute('data-screen') || '0', 10);
-        qalbTabs.forEach(function (t) { t.classList.remove('active'); });
+        qalbTabs.forEach(function (t) {
+          t.classList.remove('active');
+          t.setAttribute('aria-selected', 'false');
+        });
         tab.classList.add('active');
+        tab.setAttribute('aria-selected', 'true');
         if (qalbImg && QALB_SCREENS[idx]) {
-          qalbImg.src = QALB_SCREENS[idx].src;
-          qalbImg.alt = 'Qalb-e-Huda ' + QALB_SCREENS[idx].label + ' screen';
+          qalbImg.classList.add('is-swapping');
+          setTimeout(function () {
+            qalbImg.src = QALB_SCREENS[idx].src;
+            qalbImg.alt = 'Qalb-e-Huda ' + QALB_SCREENS[idx].label + ' screen';
+            qalbImg.classList.remove('is-swapping');
+          }, 100);
         }
       });
     });
 
-    // Project Bottom-Sheet Modal
+    // Project Detail Bottom Sheet
     var modalBackdrop = document.getElementById('m-modal-backdrop');
     var modalContent = document.getElementById('m-modal-content');
 
@@ -242,6 +291,7 @@
       if (!modalBackdrop) return;
       modalBackdrop.classList.remove('open');
       modalBackdrop.setAttribute('aria-hidden', 'true');
+      document.body.classList.remove('m-lock-scroll');
     }
 
     function openProjectModal(key) {
@@ -261,15 +311,17 @@
         '<div class="m-modal-head">' +
           '<div>' +
             '<div class="m-proj-cat">' + p.category + '</div>' +
-            '<h3 style="font-size:21px;font-weight:800;color:#fff;margin-bottom:4px;">' + p.title + '</h3>' +
-            '<p style="font-size:12.5px;color:#34d399;font-weight:600;">' + p.tagline + '</p>' +
+            '<h3 class="m-modal-title">' + p.title + '</h3>' +
+            '<p class="m-modal-tag">' + p.tagline + '</p>' +
           '</div>' +
-          '<button type="button" class="m-drawer-close" id="m-modal-close" aria-label="Close modal">&times;</button>' +
+          '<button type="button" class="m-icon-close" id="m-modal-close" aria-label="Close project details">' +
+            '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>' +
+          '</button>' +
         '</div>' +
         '<img class="m-modal-img" src="' + p.img + '" alt="' + p.title + ' preview" />' +
-        '<p style="font-size:13.5px;line-height:1.62;color:#d5e0ee;margin-bottom:14px;">' + p.description + '</p>' +
+        '<p class="m-modal-desc">' + p.description + '</p>' +
         groupsHtml +
-        '<div class="m-chip-row" style="margin-bottom:16px;">' + chipsHtml + '</div>' +
+        '<div class="m-chip-row m-modal-tags">' + chipsHtml + '</div>' +
         '<a class="m-btn-primary m-btn-full" href="' + p.github + '" target="_blank" rel="noopener">View on GitHub</a>';
 
       var mClose = document.getElementById('m-modal-close');
@@ -277,6 +329,7 @@
 
       modalBackdrop.classList.add('open');
       modalBackdrop.setAttribute('aria-hidden', 'false');
+      document.body.classList.add('m-lock-scroll');
     }
 
     if (modalBackdrop) {
@@ -291,7 +344,7 @@
       });
     });
 
-    // Service card click -> select scope & scroll to Contact
+    // Service card tap -> select project scope & scroll to Contact
     var selectedScope = 'Flutter / Cross-Platform App (Android + iOS)';
     var scopeBtns = document.querySelectorAll('.m-scope-pill');
     function setScope(scopeVal) {
@@ -329,7 +382,7 @@
       });
     }
 
-    // Close modals/drawer on Escape
+    // Close overlays on Escape
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape') {
         closeDrawer();
@@ -337,7 +390,7 @@
       }
     });
 
-    // Dynamic year in footer
+    // Dynamic footer year
     var yrEl = document.getElementById('m-year');
     if (yrEl) yrEl.textContent = String(new Date().getFullYear());
   }
