@@ -66,22 +66,68 @@ html.is-mobile-web #desktop-loader {
   display: none !important;
 }
 
-/* Subtle Architectural Obsidian Backdrop (zero zoomed photo noise) */
+/* Top 2.5px GPU Scroll Reading Bar */
+.m-scroll-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2.5px;
+  z-index: 110;
+  background: linear-gradient(90deg, #22d3ee, #818cf8, #c084fc);
+  transform-origin: left center;
+  transform: scaleX(0);
+  pointer-events: none;
+  will-change: transform;
+  box-shadow: 0 0 12px rgba(34, 211, 238, 0.55);
+}
+
+/* Un-Zoomed Cosmic Space Moon Backdrop for Mobile (Single GPU Layer, 0 Lag) */
 .m-canvas-bg {
   position: fixed;
   inset: 0;
   z-index: 0;
   pointer-events: none;
-  background-color: var(--bg);
-  background-image:
-    radial-gradient(520px circle at 88% -4%, rgba(56, 189, 248, 0.10), transparent 58%),
-    radial-gradient(460px circle at 8% 36%, rgba(129, 140, 248, 0.06), transparent 56%),
-    radial-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px);
-  background-size: 100% 100%, 100% 100%, 24px 24px;
-  background-position: 0 0, 0 0, center top;
-  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 68%, rgba(0, 0, 0, 0.45) 100%);
-  mask-image: linear-gradient(180deg, #000 0%, #000 68%, rgba(0, 0, 0, 0.45) 100%);
+  overflow: hidden;
+  background-color: #030712;
   transform: translateZ(0);
+}
+
+.m-space-photo {
+  position: absolute;
+  inset: 0;
+  background-image: url("assets/assets/imgs/space_moon_bg.jpg");
+  background-size: min(195vw, 960px) auto;
+  background-position: 54% top;
+  background-repeat: no-repeat;
+  opacity: 0.72;
+}
+
+.m-stars-layer {
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(1.4px 1.4px at 18% 18%, rgba(255, 255, 255, 0.8), transparent),
+    radial-gradient(1.2px 1.2px at 78% 14%, rgba(125, 211, 252, 0.8), transparent),
+    radial-gradient(1.4px 1.4px at 84% 46%, rgba(165, 180, 252, 0.7), transparent),
+    radial-gradient(1.3px 1.3px at 22% 66%, rgba(103, 232, 249, 0.65), transparent),
+    radial-gradient(1.2px 1.2px at 66% 80%, rgba(255, 255, 255, 0.65), transparent);
+  animation: m-star-twinkle 6s ease-in-out infinite alternate;
+  opacity: 0.65;
+}
+
+@keyframes m-star-twinkle {
+  from { opacity: 0.40; }
+  to { opacity: 0.82; }
+}
+
+.m-space-vignette {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(420px circle at 84% 6%, rgba(34, 211, 238, 0.14), transparent 60%),
+    radial-gradient(380px circle at 12% 48%, rgba(129, 140, 248, 0.11), transparent 60%),
+    linear-gradient(180deg, rgba(3, 7, 18, 0.44) 0%, rgba(3, 7, 18, 0.56) 36%, rgba(3, 7, 18, 0.90) 64%, #030712 86%);
 }
 
 .m-main {
@@ -90,12 +136,10 @@ html.is-mobile-web #desktop-loader {
   width: 100%;
   max-width: 560px;
   margin: 0 auto;
-  padding: calc(env(safe-area-inset-top, 0px) + 70px) 18px calc(env(safe-area-inset-bottom, 0px) + 28px);
+  padding: calc(env(safe-area-inset-top, 0px) + 76px) 18px calc(env(safe-area-inset-bottom, 0px) + 28px);
 }
 
-/* ==========================================================================
-   Minimal Sticky Topbar
-   ========================================================================== */
+/* Minimal Sticky Liquid Glass Topbar */
 .m-topbar {
   position: fixed;
   top: 0;
@@ -103,10 +147,11 @@ html.is-mobile-web #desktop-loader {
   right: 0;
   z-index: 90;
   padding-top: env(safe-area-inset-top, 0px);
-  background: rgba(7, 9, 15, 0.74);
-  -webkit-backdrop-filter: blur(18px);
-  backdrop-filter: blur(18px);
-  border-bottom: 1px solid transparent;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.07) 0%, rgba(7, 11, 22, 0.78) 60%, rgba(5, 9, 18, 0.88) 100%);
+  -webkit-backdrop-filter: blur(14px) saturate(150%);
+  backdrop-filter: blur(14px) saturate(150%);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: inset 0 -1px 0 rgba(34, 211, 238, 0.10);
   transition: background 0.2s ease, border-color 0.2s ease;
 }
 
@@ -117,7 +162,7 @@ html.is-mobile-web #desktop-loader {
 
 .m-topbar-inner {
   max-width: 560px;
-  height: 54px;
+  height: 60px;
   margin: 0 auto;
   padding: 0 18px;
   display: flex;
@@ -129,6 +174,7 @@ html.is-mobile-web #desktop-loader {
   display: inline-flex;
   align-items: center;
   gap: 9px;
+  min-height: 44px;
   text-decoration: none;
   color: var(--ink);
 }
@@ -169,23 +215,23 @@ html.is-mobile-web #desktop-loader {
 .m-cv-btn {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  height: 34px;
-  padding: 0 12px;
+  gap: 6px;
+  height: 44px;
+  padding: 0 14px;
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.06);
   border: 1px solid var(--line-strong);
   color: var(--ink);
-  font-size: 12px;
+  font-size: 12.5px;
   font-weight: 600;
   text-decoration: none;
   white-space: nowrap;
 }
 
 .m-menu-btn {
-  width: 36px;
-  height: 36px;
-  border-radius: 10px;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
   background: transparent;
   border: 1px solid var(--line);
   color: var(--ink);
@@ -294,9 +340,9 @@ html.is-mobile-web #desktop-loader {
 }
 
 .m-icon-close {
-  width: 34px;
-  height: 34px;
-  border-radius: 10px;
+  width: 44px;
+  height: 44px;
+  border-radius: 11px;
   border: 1px solid var(--line);
   background: rgba(255, 255, 255, 0.04);
   color: var(--ink-sec);
@@ -369,7 +415,7 @@ html.is-mobile-web #desktop-loader {
 }
 
 .m-social-tile {
-  height: 42px;
+  height: 46px;
   border-radius: 11px;
   background: rgba(255, 255, 255, 0.04);
   border: 1px solid var(--line);
@@ -741,13 +787,13 @@ html.is-mobile-web #desktop-loader {
 }
 
 .m-utility-btn {
-  height: 39px;
-  border-radius: 10px;
+  height: 44px;
+  border-radius: 11px;
   background: transparent;
   border: 1px solid var(--line);
   color: var(--ink-sec);
   font-family: inherit;
-  font-size: 12px;
+  font-size: 12.5px;
   font-weight: 600;
   display: inline-flex;
   align-items: center;
@@ -764,13 +810,16 @@ html.is-mobile-web #desktop-loader {
   color: var(--emerald-soft);
 }
 
-/* Single-Row 4-Column Architectural Telemetry Bar */
+/* Spatial UI Telemetry Dock */
 .m-telemetry-bar {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  border-radius: var(--radius-md);
-  background: var(--surface);
-  border: 1px solid var(--line);
+  border-radius: 15px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.08) 0%, rgba(9, 17, 34, 0.76) 48%, rgba(5, 10, 22, 0.86) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.17);
+  box-shadow:
+    inset 0 1px 0.8px rgba(255, 255, 255, 0.30),
+    0 18px 36px -18px rgba(0, 0, 0, 0.86);
   margin-bottom: 14px;
   overflow: hidden;
 }
@@ -828,13 +877,17 @@ html.is-mobile-web #desktop-loader {
 /* ==========================================================================
    01 / PROFILE — Exact 3:4 Uncropped Studio Photo + Principles Ledger
    ========================================================================== */
+/* Glassmorphic Uncropped 3:4 Studio Card */
 .m-studio-card {
   margin: 0 auto 20px;
   max-width: 316px;
   border-radius: var(--radius-xl);
-  padding: 8px;
-  background: var(--surface);
-  border: 1px solid var(--line);
+  padding: 9px;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.08) 0%, rgba(12, 22, 44, 0.62) 38%, rgba(6, 12, 26, 0.78) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.28),
+    0 20px 44px -22px rgba(0, 0, 0, 0.86);
 }
 
 .m-studio-frame {
@@ -884,30 +937,42 @@ html.is-mobile-web #desktop-loader {
   margin-bottom: 22px;
 }
 
-/* Distinct Architectural Ledger for Engineering Principles */
+/* Claymorphic Sculpted Engineering Principle Cards */
 .m-ledger {
-  border-top: 1px solid var(--line);
-  border-bottom: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
 }
 
 .m-ledger-row {
   display: flex;
   align-items: flex-start;
   gap: 13px;
-  padding: 15px 0;
-  border-bottom: 1px solid var(--line);
+  padding: 16px;
+  border-radius: 22px;
+  background: linear-gradient(
+    145deg,
+    color-mix(in srgb, var(--card-accent, #22d3ee) 15%, #14213b) 0%,
+    #0b1428 58%,
+    #070d1c 100%
+  );
+  border: 1px solid color-mix(in srgb, var(--card-accent, #22d3ee) 26%, rgba(255, 255, 255, 0.12));
+  box-shadow:
+    inset 0 6px 12px rgba(255, 255, 255, 0.12),
+    inset 0 -8px 14px rgba(1, 4, 12, 0.72),
+    0 14px 26px -12px rgba(0, 0, 0, 0.80);
 }
 
-.m-ledger-row:last-child {
-  border-bottom: none;
-}
-
+/* Claymorphic tactile icon pillows on Mobile About Ledger */
 .m-ledger-icon {
-  width: 36px;
-  height: 36px;
-  border-radius: 10px;
-  background: var(--surface);
-  border: 1px solid var(--line);
+  width: 38px;
+  height: 38px;
+  border-radius: 13px;
+  background: linear-gradient(145deg, #162440, #0a1224);
+  border: 1px solid rgba(56, 189, 248, 0.28);
+  box-shadow:
+    inset 0 4px 8px rgba(255, 255, 255, 0.14),
+    inset 0 -4px 8px rgba(0, 0, 0, 0.62);
   color: var(--accent);
   display: inline-flex;
   align-items: center;
@@ -949,15 +1014,16 @@ html.is-mobile-web #desktop-loader {
   gap: 10px;
 }
 
+/* Minimalist Swiss Education Rows */
 .m-edu-row {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
   gap: 10px;
   padding: 14px 15px;
-  border-radius: var(--radius-md);
-  background: var(--surface);
-  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: rgba(6, 10, 20, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.10);
 }
 
 .m-edu-deg {
@@ -982,13 +1048,54 @@ html.is-mobile-web #desktop-loader {
   gap: 14px;
 }
 
+/* Sleek Spatial Glass Bento Services Cards + Glowing Icon Medallions */
 .m-service-card {
-  padding: 18px;
-  border-radius: var(--radius-lg);
-  background: var(--surface);
-  border: 1px solid var(--line);
+  position: relative;
+  overflow: hidden;
+  padding: 19px;
+  border-radius: 18px;
+  background:
+    radial-gradient(240px circle at 96% 0%, color-mix(in srgb, var(--card-accent, #22d3ee) 16%, transparent), transparent 64%),
+    linear-gradient(155deg, rgba(12, 22, 44, 0.78) 0%, rgba(6, 11, 24, 0.90) 100%);
+  border: 1px solid color-mix(in srgb, var(--card-accent, #22d3ee) 28%, rgba(255, 255, 255, 0.14));
+  box-shadow:
+    inset 0 1px 0.8px rgba(255, 255, 255, 0.22),
+    0 18px 36px -20px rgba(0, 0, 0, 0.88);
   cursor: pointer;
-  transition: border-color 0.18s ease;
+  transition: border-color 0.18s ease, transform 0.14s ease;
+}
+
+.m-card-wm {
+  position: absolute;
+  right: 14px;
+  top: 6px;
+  font-family: var(--font-display);
+  font-size: 52px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.06em;
+  color: rgba(255, 255, 255, 0.032);
+  pointer-events: none;
+  user-select: none;
+}
+
+.m-icon-medallion {
+  width: 35px;
+  height: 35px;
+  border-radius: 10px;
+  background: color-mix(in srgb, currentColor 13%, rgba(6, 12, 24, 0.92));
+  border: 1px solid color-mix(in srgb, currentColor 34%, transparent);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.m-icon-medallion.sm {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
 }
 
 .m-service-card:active {
@@ -1014,6 +1121,7 @@ html.is-mobile-web #desktop-loader {
   font-size: 11px;
   font-weight: 600;
   color: var(--accent);
+  margin-right: 5px;
 }
 
 .m-service-stack {
@@ -1099,14 +1207,57 @@ html.is-mobile-web #desktop-loader {
 /* ==========================================================================
    03 / EXPERTISE — Segmented Filter + Compact Spec Cards
    ========================================================================== */
+/* Infinite Mobile Tech Stack Marquee Ribbon */
+.m-marquee-wrap {
+  position: relative;
+  overflow: hidden;
+  border-radius: 12px;
+  background: rgba(8, 15, 30, 0.72);
+  border: 1px solid rgba(148, 163, 184, 0.18);
+  padding: 9px 0;
+  margin-bottom: 14px;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+}
+
+.m-marquee-track {
+  display: flex;
+  gap: 8px;
+  width: max-content;
+  animation: m-marquee 26s linear infinite;
+}
+
+@keyframes m-marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+.m-m-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4.5px 10px;
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.045);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--ink-sec);
+  white-space: nowrap;
+}
+
+/* Neomorphic Expertise Filter + Cards on Mobile */
 .m-filter-bar {
   display: flex;
   gap: 6px;
   overflow-x: auto;
-  padding: 4px;
-  border-radius: 12px;
-  background: var(--surface);
-  border: 1px solid var(--line);
+  padding: 5px;
+  border-radius: 13px;
+  background: #080f1f;
+  border: 1px solid rgba(148, 163, 184, 0.12);
+  box-shadow:
+    inset 3px 3px 7px rgba(1, 4, 12, 0.88),
+    inset -2px -2px 6px rgba(48, 72, 120, 0.20);
   margin-bottom: 16px;
   scrollbar-width: none;
 }
@@ -1117,14 +1268,19 @@ html.is-mobile-web #desktop-loader {
 
 .m-filter-btn {
   flex: 0 0 auto;
-  padding: 7.5px 12px;
+  min-height: 44px;
+  min-width: 52px;
+  padding: 0 15px;
   border-radius: 9px;
   border: 1px solid transparent;
   background: transparent;
   color: var(--ink-muted);
   font-family: inherit;
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   cursor: pointer;
 }
 
@@ -1140,10 +1296,13 @@ html.is-mobile-web #desktop-loader {
 }
 
 .m-exp-card {
-  padding: 16px 17px;
-  border-radius: var(--radius-md);
-  background: var(--surface);
-  border: 1px solid var(--line);
+  padding: 17px 18px;
+  border-radius: 18px;
+  background: linear-gradient(145deg, #0d162c, #080f1f);
+  border: 1px solid rgba(56, 82, 132, 0.22);
+  box-shadow:
+    -4px -4px 10px rgba(42, 66, 114, 0.20),
+    6px 6px 14px rgba(1, 4, 12, 0.88);
 }
 
 .m-exp-card.hidden {
@@ -1154,7 +1313,21 @@ html.is-mobile-web #desktop-loader {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 8px;
+  margin-bottom: 10px;
+}
+
+.m-exp-head-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.m-exp-card .m-icon-medallion {
+  background: #080f1f;
+  border-color: rgba(56, 82, 132, 0.25);
+  box-shadow:
+    inset 3px 3px 7px rgba(1, 4, 12, 0.90),
+    inset -2px -2px 5px rgba(54, 82, 136, 0.22);
 }
 
 .m-exp-badge {
@@ -1190,24 +1363,35 @@ html.is-mobile-web #desktop-loader {
 }
 
 /* ==========================================================================
-   04 / EXPERIENCE — Minimal Hairline Career Timeline
+   04 / EXPERIENCE — Scroll-Scrubbed Spine + Skeuomorphic Titanium Cards
    ========================================================================== */
 .m-timeline {
   position: relative;
-  padding-left: 22px;
+  padding-left: 24px;
   display: flex;
   flex-direction: column;
-  gap: 26px;
+  gap: 18px;
 }
 
-.m-timeline::before {
-  content: "";
+.m-tl-track {
   position: absolute;
   left: 5px;
-  top: 8px;
-  bottom: 8px;
-  width: 1px;
-  background: var(--line-strong);
+  top: 12px;
+  bottom: 12px;
+  width: 2px;
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 99px;
+  overflow: hidden;
+}
+
+.m-tl-fill {
+  width: 100%;
+  height: 100%;
+  transform-origin: top center;
+  transform: scaleY(0);
+  background: linear-gradient(180deg, #34d399, #22d3ee, #818cf8);
+  box-shadow: 0 0 10px rgba(34, 211, 238, 0.60);
+  will-change: transform;
 }
 
 .m-tl-item {
@@ -1216,19 +1400,41 @@ html.is-mobile-web #desktop-loader {
 
 .m-tl-dot {
   position: absolute;
-  left: -21px;
-  top: 5px;
-  width: 9px;
-  height: 9px;
+  left: -23px;
+  top: 18px;
+  width: 11px;
+  height: 11px;
   border-radius: 50%;
-  background: var(--bg);
-  border: 2px solid var(--ink-muted);
+  background: #030712;
+  border: 2px solid rgba(148, 163, 184, 0.40);
+  transition: transform 0.28s ease, border-color 0.25s ease, background 0.25s ease, box-shadow 0.28s ease;
 }
 
-.m-tl-current .m-tl-dot {
+.m-tl-dot.is-lit {
+  border-color: #22d3ee;
+  background: #22d3ee;
+  transform: scale(1.2);
+  box-shadow: 0 0 0 5px rgba(34, 211, 238, 0.18), 0 0 12px rgba(34, 211, 238, 0.50);
+}
+
+.m-tl-current .m-tl-dot,
+.m-tl-current .m-tl-dot.is-lit {
   border-color: var(--emerald);
   background: var(--emerald);
-  box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.18);
+  box-shadow: 0 0 0 5px rgba(16, 185, 129, 0.22), 0 0 12px rgba(16, 185, 129, 0.55);
+}
+
+.m-tl-card {
+  padding: 18px;
+  border-radius: 16px;
+  background:
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.018) 0 1px, transparent 1px 3px),
+    linear-gradient(175deg, rgba(24, 34, 54, 0.92) 0%, rgba(11, 17, 31, 0.96) 52%, rgba(7, 11, 22, 0.98) 100%);
+  border: 1px solid rgba(186, 204, 228, 0.22);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.26),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.80),
+    0 14px 28px -14px rgba(0, 0, 0, 0.90);
 }
 
 .m-tl-date-row {
@@ -1480,14 +1686,18 @@ html.is-mobile-web #desktop-loader {
 }
 
 .m-qalb-tab {
-  padding: 8px 4px;
+  min-height: 44px;
+  padding: 0 6px;
   border-radius: 9px;
   border: 1px solid transparent;
   background: transparent;
   color: var(--text-muted);
   font-family: inherit;
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   cursor: pointer;
 }
 
@@ -1604,11 +1814,13 @@ html.is-mobile-web #desktop-loader {
 /* ==========================================================================
    06 / CONTACT — High-Trust Collaboration Hub + iOS-Safe 16px Inputs
    ========================================================================== */
+/* Glassmorphic Contact Card + Maximalist Project Brief Card */
 .m-contact-card {
-  padding: 18px;
+  padding: 19px;
   border-radius: var(--radius-lg);
-  background: var(--surface);
-  border: 1px solid var(--line);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.08) 0%, rgba(11, 21, 42, 0.62) 40%, rgba(6, 12, 26, 0.78) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.26);
   margin-bottom: 12px;
 }
 
@@ -1662,10 +1874,17 @@ html.is-mobile-web #desktop-loader {
 }
 
 .m-brief-card {
-  padding: 18px;
-  border-radius: var(--radius-lg);
-  background: var(--surface);
-  border: 1px solid var(--line);
+  padding: 20px;
+  border-radius: 20px;
+  background:
+    radial-gradient(240px circle at 100% 0%, rgba(129, 140, 248, 0.20), transparent 64%),
+    radial-gradient(220px circle at 0% 100%, rgba(34, 211, 238, 0.14), transparent 62%),
+    repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.018) 0 1px, transparent 1px 12px),
+    linear-gradient(155deg, rgba(13, 22, 44, 0.92), rgba(6, 11, 23, 0.97));
+  border: 1.5px solid rgba(129, 140, 248, 0.36);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.22),
+    0 20px 44px -20px rgba(0, 0, 0, 0.92);
 }
 
 .m-brief-title {
@@ -1684,14 +1903,18 @@ html.is-mobile-web #desktop-loader {
 }
 
 .m-scope-pill {
-  padding: 7px 11px;
-  border-radius: 9px;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 10px;
   border: 1px solid var(--line);
   background: rgba(255, 255, 255, 0.03);
   color: var(--ink-sec);
   font-family: inherit;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   cursor: pointer;
 }
 
@@ -1753,12 +1976,14 @@ html.is-mobile-web #desktop-loader {
   flex-shrink: 0;
   display: inline-flex;
   align-items: center;
-  padding: 7px 12px;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 16px;
   border-radius: 999px;
   background: var(--surface);
   border: 1px solid var(--line);
   color: var(--ink-sec);
-  font-size: 12px;
+  font-size: 12.5px;
   font-weight: 600;
   text-decoration: none;
 }
@@ -1939,21 +2164,46 @@ html.is-mobile-web #desktop-loader {
   transform: translate(-50%, 0);
 }
 
-/* Subtle Scroll Reveal (progressive, respects reduced motion) */
-.m-reveal {
-  opacity: 1;
-  transform: none;
-}
-
+/* Locked-120fps Bi-Directional 3D Spring Scroll Reveals on Mobile (Zero Blur Lag) */
 @media (prefers-reduced-motion: no-preference) {
-  .m-js-ready .m-reveal {
+  .m-js-ready [data-mreveal] {
     opacity: 0;
-    transform: translateY(14px);
-    transition: opacity 0.42s ease, transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+    transition:
+      opacity 0.62s cubic-bezier(0.22, 1, 0.36, 1) var(--stagger, 0ms),
+      transform 0.72s cubic-bezier(0.22, 1, 0.36, 1) var(--stagger, 0ms);
   }
-  .m-js-ready .m-reveal.is-visible {
+  .m-js-ready [data-mreveal="up"] {
+    transform: perspective(900px) translate3d(0, 40px, -22px) rotateX(8deg) scale(0.95);
+  }
+  .m-js-ready [data-mreveal="scale"] {
+    transform: perspective(950px) translate3d(0, 32px, -26px) rotateX(6deg) scale(0.94);
+  }
+  .m-js-ready [data-mreveal="up"][data-from="top"] {
+    transform: perspective(900px) translate3d(0, -38px, -20px) rotateX(-8deg) scale(0.95);
+  }
+  .m-js-ready [data-mreveal="scale"][data-from="top"] {
+    transform: perspective(950px) translate3d(0, -30px, -22px) rotateX(-6deg) scale(0.945);
+  }
+  .m-js-ready [data-mreveal].is-in {
     opacity: 1;
-    transform: translateY(0);
+    transform: perspective(900px) translate3d(0, 0, 0) rotateX(0deg) scale(1);
+  }
+
+  /* Masked Clip-Path Curtain Wipe on Mobile Section Headlines */
+  .m-js-ready .m-sec-head .m-sec-title {
+    clip-path: inset(0 0 100% 0);
+    transform: translate3d(0, 20px, 0);
+    transition:
+      clip-path 0.74s cubic-bezier(0.22, 1, 0.36, 1) 50ms,
+      transform 0.74s cubic-bezier(0.22, 1, 0.36, 1) 50ms;
+  }
+  .m-js-ready .m-sec-head[data-from="top"] .m-sec-title {
+    clip-path: inset(100% 0 0 0);
+    transform: translate3d(0, -18px, 0);
+  }
+  .m-js-ready .m-sec-head.is-in .m-sec-title {
+    clip-path: inset(0 0 0% 0);
+    transform: translate3d(0, 0, 0);
   }
 }
 

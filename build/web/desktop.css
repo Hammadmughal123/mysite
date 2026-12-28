@@ -141,17 +141,22 @@ html.is-desktop-web #mobile-site {
   pointer-events: none;
 }
 
+/* 1. LIQUID GLASS — Refractive Floating Top Navbar */
 .d-nav {
   pointer-events: auto;
   max-width: var(--d-max);
   height: 54px;
   margin: 0 auto;
   padding: 0 14px 0 16px;
-  border-radius: 15px;
-  background: rgba(6, 11, 23, 0.72);
-  border: 1px solid rgba(148, 163, 184, 0.18);
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
+  border-radius: 16px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.085) 0%, rgba(10, 18, 36, 0.68) 44%, rgba(5, 10, 22, 0.82) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow:
+    inset 0 1px 0.8px rgba(255, 255, 255, 0.36),
+    inset 0 -1px 0 rgba(34, 211, 238, 0.16),
+    0 12px 32px -14px rgba(0, 0, 0, 0.85);
+  -webkit-backdrop-filter: blur(12px) saturate(165%);
+  backdrop-filter: blur(12px) saturate(165%);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -160,9 +165,12 @@ html.is-desktop-web #mobile-site {
 }
 
 .d-nav-wrap.scrolled .d-nav {
-  background: rgba(5, 10, 21, 0.88);
-  border-color: rgba(34, 211, 238, 0.26);
-  box-shadow: 0 16px 38px -18px rgba(0, 0, 0, 0.90);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.10) 0%, rgba(7, 13, 27, 0.84) 44%, rgba(4, 9, 19, 0.92) 100%);
+  border-color: rgba(103, 232, 249, 0.34);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.42),
+    inset 0 -1px 0 rgba(34, 211, 238, 0.24),
+    0 18px 42px -16px rgba(0, 0, 0, 0.94);
 }
 
 .d-brand {
@@ -763,20 +771,24 @@ html.is-desktop-web #mobile-site {
 }
 
 /* Compact 4-Column Architectural Telemetry Strip */
+/* 2. SPATIAL UI — Floating Depth Telemetry Dock + Luminous Portrait Stage */
 .d-metrics-bar {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   max-width: min(100%, 580px);
-  border-radius: 14px;
-  background: rgba(8, 15, 30, 0.78);
-  border: 1px solid rgba(148, 163, 184, 0.20);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.10);
+  border-radius: 16px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.08) 0%, rgba(9, 17, 34, 0.74) 48%, rgba(5, 10, 22, 0.84) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow:
+    inset 0 1px 0.8px rgba(255, 255, 255, 0.34),
+    0 20px 44px -18px rgba(0, 0, 0, 0.88),
+    0 0 28px -14px rgba(56, 189, 248, 0.28);
   overflow: hidden;
 }
 
 .d-metric {
-  padding: 12px 14px;
-  border-right: 1px solid var(--d-line);
+  padding: 13px 14px;
+  border-right: 1px solid rgba(255, 255, 255, 0.10);
 }
 
 .d-metric:last-child {
@@ -800,27 +812,30 @@ html.is-desktop-web #mobile-site {
   margin-top: 2px;
 }
 
-/* Right Executive Studio Portrait Card — Compact Sleek Height, Generous Width */
+/* Spatial UI Portrait Stage — Compact Sleek Height, Floating Refractive Specular Rim */
 .d-portrait-shell {
   position: relative;
   max-width: clamp(340px, 29vw, 430px);
   width: 100%;
   margin-left: auto;
-  padding: 1.2px;
-  border-radius: 22px;
-  background: linear-gradient(145deg, rgba(34, 211, 238, 0.62), rgba(255, 255, 255, 0.10) 45%, rgba(129, 140, 248, 0.50));
-  box-shadow: 0 28px 60px -24px rgba(0, 0, 0, 0.90), 0 0 36px -16px rgba(34, 211, 238, 0.30);
+  padding: 1.5px;
+  border-radius: 24px;
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.50), rgba(34, 211, 238, 0.56) 28%, rgba(255, 255, 255, 0.10) 56%, rgba(129, 140, 248, 0.55));
+  box-shadow:
+    0 34px 68px -24px rgba(0, 0, 0, 0.94),
+    0 0 46px -16px rgba(34, 211, 238, 0.38);
   transition: transform 0.32s var(--d-ease);
 }
 
 .d-portrait-shell:hover {
-  transform: translateY(-4px);
+  transform: translateY(-5px);
 }
 
 .d-portrait-inner {
-  border-radius: 20.8px;
-  padding: 8px;
-  background: linear-gradient(160deg, rgba(11, 20, 39, 0.94), rgba(5, 10, 21, 0.97));
+  border-radius: 22.5px;
+  padding: 9px;
+  background: linear-gradient(160deg, rgba(16, 28, 52, 0.88), rgba(6, 12, 24, 0.94));
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.26);
 }
 
 .d-portrait-frame {
@@ -922,8 +937,15 @@ html.is-desktop-web #mobile-site {
   align-items: start;
 }
 
+/* 3. GLASSMORPHISM — Frosted Translucent Cosmic Studio & Bio Bento */
 .d-studio-bento {
-  padding: 10px;
+  padding: 11px;
+  background:
+    linear-gradient(135deg, rgba(255, 255, 255, 0.08) 0%, rgba(12, 22, 44, 0.56) 36%, rgba(6, 12, 26, 0.70) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.19);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.30),
+    0 22px 48px -22px rgba(0, 0, 0, 0.85);
 }
 
 .d-studio-photo {
@@ -984,6 +1006,12 @@ html.is-desktop-web #mobile-site {
 
 .d-bio-card {
   padding: 22px 24px;
+  background:
+    linear-gradient(135deg, rgba(255, 255, 255, 0.08) 0%, rgba(11, 21, 42, 0.58) 38%, rgba(6, 12, 26, 0.72) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.28),
+    0 20px 44px -22px rgba(0, 0, 0, 0.84);
 }
 
 .d-bio-quote {
@@ -1017,8 +1045,37 @@ html.is-desktop-web #mobile-site {
   gap: 14px;
 }
 
+/* 4. CLAYMORPHISM — Soft Sculpted Tactile 3D Pillows (Engineering Pillars) */
 .d-pillar {
-  padding: 18px;
+  padding: 20px;
+  border-radius: 24px;
+  background: linear-gradient(
+    145deg,
+    color-mix(in srgb, var(--card-accent, #22d3ee) 16%, #14213b) 0%,
+    #0b1428 58%,
+    #070d1c 100%
+  );
+  border: 1px solid color-mix(in srgb, var(--card-accent, #22d3ee) 26%, rgba(255, 255, 255, 0.12));
+  box-shadow:
+    inset 0 7px 14px rgba(255, 255, 255, 0.12),
+    inset 0 -10px 18px rgba(1, 4, 12, 0.72),
+    0 18px 32px -14px rgba(0, 0, 0, 0.82);
+}
+
+.d-pillar:hover {
+  box-shadow:
+    inset 0 8px 16px rgba(255, 255, 255, 0.17),
+    inset 0 -10px 18px rgba(1, 4, 12, 0.76),
+    0 24px 40px -14px rgba(0, 0, 0, 0.90),
+    0 0 28px -10px color-mix(in srgb, var(--card-accent, #22d3ee) 40%, transparent);
+}
+
+.d-pillar .d-icon-medallion {
+  border-radius: 14px;
+  box-shadow:
+    inset 0 4px 8px rgba(255, 255, 255, 0.22),
+    inset 0 -4px 8px rgba(0, 0, 0, 0.55),
+    0 6px 14px -4px rgba(0, 0, 0, 0.6);
 }
 
 .d-pillar-top {
@@ -1088,8 +1145,18 @@ html.is-desktop-web #mobile-site {
   gap: 14px;
 }
 
+/* 5. MINIMALISM — Swiss Precision Clean Hairline Academic Cards */
 .d-edu-card {
   padding: 16px 18px;
+  border-radius: 12px;
+  background: rgba(6, 10, 20, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  box-shadow: none;
+}
+
+.d-edu-card:hover {
+  border-color: rgba(255, 255, 255, 0.26);
+  box-shadow: none;
 }
 
 .d-edu-tag {
@@ -1126,12 +1193,35 @@ html.is-desktop-web #mobile-site {
 .d-span-7 { grid-column: span 7; }
 .d-span-5 { grid-column: span 5; }
 
+/* 6. SPATIAL GLASS BENTO — Sleek Luminous Asymmetric Services Cards */
 .d-svc-card {
-  padding: 22px;
+  padding: 23px 24px;
+  border-radius: 18px;
+  background:
+    radial-gradient(300px circle at 96% 0%, color-mix(in srgb, var(--card-accent, #22d3ee) 15%, transparent), transparent 64%),
+    linear-gradient(155deg, rgba(12, 22, 44, 0.76) 0%, rgba(6, 11, 24, 0.88) 100%);
+  border: 1px solid color-mix(in srgb, var(--card-accent, #22d3ee) 26%, rgba(255, 255, 255, 0.14));
+  box-shadow:
+    inset 0 1px 0.8px rgba(255, 255, 255, 0.22),
+    0 20px 44px -22px rgba(0, 0, 0, 0.88);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   cursor: pointer;
+}
+
+.d-svc-card:hover {
+  border-color: color-mix(in srgb, var(--card-accent, #22d3ee) 54%, rgba(255, 255, 255, 0.20));
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.30),
+    0 26px 52px -20px rgba(0, 0, 0, 0.94),
+    0 0 32px -12px color-mix(in srgb, var(--card-accent, #22d3ee) 40%, transparent);
+}
+
+.d-svc-card .d-svc-metric {
+  border-radius: 999px;
+  border-width: 1px;
+  box-shadow: none;
 }
 
 .d-svc-top {
@@ -1251,19 +1341,23 @@ html.is-desktop-web #mobile-site {
 /* ==========================================================================
    03 / EXPERTISE — Filterable Bento Matrix + Smooth Infinite Tech Marquee
    ========================================================================== */
+/* 7. NEOMORPHISM — Soft Extruded Dark Tactile Relief (Expertise Filter + Cards) */
 .d-filter-bar {
   display: inline-flex;
-  gap: 4px;
-  padding: 4px;
-  border-radius: 10px;
-  background: var(--d-surface);
-  border: 1px solid var(--d-line);
+  gap: 5px;
+  padding: 5px;
+  border-radius: 13px;
+  background: #081021;
+  border: 1px solid rgba(148, 163, 184, 0.12);
+  box-shadow:
+    inset 4px 4px 9px rgba(1, 4, 12, 0.90),
+    inset -3px -3px 7px rgba(46, 72, 120, 0.22);
   flex-shrink: 0;
 }
 
 .d-filter-btn {
   padding: 7px 14px;
-  border-radius: 8px;
+  border-radius: 9px;
   border: none;
   background: transparent;
   color: var(--d-ink-muted);
@@ -1271,7 +1365,7 @@ html.is-desktop-web #mobile-site {
   font-size: 13.5px;
   font-weight: 600;
   cursor: pointer;
-  transition: color 0.16s ease, background 0.16s ease;
+  transition: color 0.16s ease, background 0.16s ease, box-shadow 0.16s ease;
 }
 
 .d-filter-btn:hover {
@@ -1279,8 +1373,12 @@ html.is-desktop-web #mobile-site {
 }
 
 .d-filter-btn.active {
-  background: #f4f7fb;
-  color: #050810;
+  background: linear-gradient(145deg, #162340, #0d162a);
+  color: #ffffff;
+  box-shadow:
+    -2px -2px 6px rgba(56, 84, 138, 0.28),
+    3px 3px 8px rgba(1, 4, 12, 0.85),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
 }
 
 /* Infinite Marquee Ribbon */
@@ -1333,7 +1431,28 @@ html.is-desktop-web #mobile-site {
 }
 
 .d-exp-card {
-  padding: 20px 22px;
+  padding: 22px 24px;
+  border-radius: 20px;
+  background: linear-gradient(145deg, #0d162c, #080f1f);
+  border: 1px solid rgba(56, 82, 132, 0.22);
+  box-shadow:
+    -6px -6px 14px rgba(42, 66, 114, 0.22),
+    8px 8px 18px rgba(1, 4, 12, 0.90);
+}
+
+.d-exp-card:hover {
+  box-shadow:
+    -7px -7px 16px rgba(52, 82, 140, 0.28),
+    10px 10px 22px rgba(1, 4, 12, 0.96),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+.d-exp-card .d-icon-medallion {
+  background: #080f1f;
+  border-color: rgba(56, 82, 132, 0.25);
+  box-shadow:
+    inset 3px 3px 7px rgba(1, 4, 12, 0.90),
+    inset -2px -2px 6px rgba(54, 82, 136, 0.24);
 }
 
 .d-exp-card.is-hidden {
@@ -1448,8 +1567,34 @@ html.is-desktop-web #mobile-site {
   box-shadow: 0 0 0 6px rgba(16, 185, 129, 0.20), 0 0 16px rgba(16, 185, 129, 0.55);
 }
 
+/* 8. SKEUOMORPHISM — Machined Anodized Titanium Plates + Hardware LED Badges */
 .d-tl-card {
-  padding: 20px 22px;
+  padding: 22px 24px;
+  border-radius: 16px;
+  background:
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.018) 0 1px, transparent 1px 3px),
+    linear-gradient(175deg, rgba(24, 34, 54, 0.92) 0%, rgba(11, 17, 31, 0.96) 52%, rgba(7, 11, 22, 0.98) 100%);
+  border: 1px solid rgba(186, 204, 228, 0.22);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.28),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.80),
+    0 16px 32px -14px rgba(0, 0, 0, 0.92);
+}
+
+.d-tl-card .d-tl-badge {
+  background: linear-gradient(180deg, rgba(36, 49, 74, 0.95), rgba(16, 24, 42, 0.98));
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    0 2px 5px rgba(0, 0, 0, 0.6);
+}
+
+.d-tl-card .d-tl-badge.live {
+  background: linear-gradient(180deg, rgba(16, 185, 129, 0.26), rgba(6, 78, 59, 0.45));
+  border-color: rgba(52, 211, 153, 0.55);
+  box-shadow:
+    inset 0 1px 0 rgba(167, 243, 208, 0.42),
+    0 0 14px -2px rgba(16, 185, 129, 0.45);
 }
 
 .d-tl-left { grid-column: 1; }
@@ -1784,10 +1929,22 @@ html.is-desktop-web #mobile-site {
   display: none;
 }
 
+/* 9. MAXIMALISM — Vibrant Layered Chromatic Showcase Cards (MORE WORKS) */
 .d-proj-card {
   flex: 0 0 clamp(295px, 26vw, 370px);
   scroll-snap-align: start;
-  padding: 10px;
+  padding: 11px;
+  border-radius: 20px;
+  background:
+    radial-gradient(240px circle at 100% 100%, color-mix(in srgb, var(--card-accent, #22d3ee) 24%, transparent), transparent 64%),
+    radial-gradient(200px circle at 0% 0%, rgba(167, 139, 250, 0.16), transparent 62%),
+    repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.022) 0 1px, transparent 1px 10px),
+    linear-gradient(155deg, rgba(14, 24, 48, 0.94), rgba(6, 11, 24, 0.98));
+  border: 1.5px solid color-mix(in srgb, var(--card-accent, #22d3ee) 44%, rgba(255, 255, 255, 0.16));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    0 20px 42px -18px rgba(0, 0, 0, 0.92),
+    0 0 28px -14px color-mix(in srgb, var(--card-accent, #22d3ee) 45%, transparent);
   cursor: pointer;
 }
 
@@ -1874,8 +2031,13 @@ html.is-desktop-web #mobile-site {
   gap: 14px;
 }
 
+/* Maximalist + Glass Fusion Contact Collaboration Hub */
 .d-channel-card {
-  padding: 18px 20px;
+  padding: 20px 22px;
+  background:
+    linear-gradient(135deg, rgba(255, 255, 255, 0.08) 0%, rgba(11, 21, 42, 0.62) 40%, rgba(6, 12, 26, 0.78) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.28);
 }
 
 .d-ch-label {
@@ -1944,7 +2106,17 @@ html.is-desktop-web #mobile-site {
 }
 
 .d-brief-card {
-  padding: 22px 24px;
+  padding: 24px 26px;
+  border-radius: 20px;
+  background:
+    radial-gradient(320px circle at 100% 0%, rgba(129, 140, 248, 0.20), transparent 64%),
+    radial-gradient(280px circle at 0% 100%, rgba(34, 211, 238, 0.14), transparent 62%),
+    repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.018) 0 1px, transparent 1px 12px),
+    linear-gradient(155deg, rgba(13, 22, 44, 0.92), rgba(6, 11, 23, 0.97));
+  border: 1.5px solid rgba(129, 140, 248, 0.36);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.24),
+    0 24px 50px -22px rgba(0, 0, 0, 0.92);
 }
 
 .d-brief-title {

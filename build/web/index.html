@@ -32,11 +32,12 @@
       }
       syncViewportMode();
       window.__SYNC_VIEWPORT_MODE__ = syncViewportMode;
+      window.addEventListener('resize', syncViewportMode, { passive: true });
     })();
   </script>
 
   <link rel="preload" href="assets/assets/imgs/hammad-hero.jpeg" as="image" fetchpriority="high">
-  <link rel="preload" href="assets/assets/imgs/space_moon_bg.jpg" as="image" media="(min-width: 769px)" fetchpriority="high">
+  <link rel="preload" href="assets/assets/imgs/space_moon_bg.jpg" as="image" fetchpriority="high">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Outfit:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap">
@@ -876,7 +877,12 @@
        Obsidian editorial studio layout — crisp typography, uncropped media.
        ====================================================================== -->
   <div id="mobile-site">
-    <div class="m-canvas-bg" aria-hidden="true"></div>
+    <div class="m-scroll-bar" id="m-scroll-bar" aria-hidden="true"></div>
+    <div class="m-canvas-bg" aria-hidden="true">
+      <div class="m-space-photo"></div>
+      <div class="m-stars-layer"></div>
+      <div class="m-space-vignette"></div>
+    </div>
 
     <!-- Minimal Sticky Top Header -->
     <header class="m-topbar" id="m-topbar">
@@ -1015,19 +1021,19 @@
         <!-- Compact 4-Column Architectural Telemetry Strip -->
         <div class="m-telemetry-bar" aria-label="Career metrics">
           <div class="m-tel-item">
-            <div class="m-tel-val">3+</div>
+            <div class="m-tel-val"><span data-mcount="3" data-suffix="+">3+</span></div>
             <div class="m-tel-lbl">Years</div>
           </div>
           <div class="m-tel-item">
-            <div class="m-tel-val">15+</div>
+            <div class="m-tel-val"><span data-mcount="15" data-suffix="+">15+</span></div>
             <div class="m-tel-lbl">Shipped</div>
           </div>
           <div class="m-tel-item">
-            <div class="m-tel-val">4</div>
+            <div class="m-tel-val"><span data-mcount="4" data-suffix="">4</span></div>
             <div class="m-tel-lbl">Stacks</div>
           </div>
           <div class="m-tel-item">
-            <div class="m-tel-val">60fps</div>
+            <div class="m-tel-val"><span data-mcount="60" data-suffix="fps">60fps</span></div>
             <div class="m-tel-lbl">Fluid UX</div>
           </div>
         </div>
@@ -1045,14 +1051,14 @@
       </section>
 
       <!-- ==================== 01 / PROFILE & STUDIO ==================== -->
-      <section class="m-section m-reveal" id="about" data-nav="about">
-        <div class="m-sec-head">
+      <section class="m-section" id="about" data-nav="about">
+        <div class="m-sec-head" data-mreveal="up">
           <div class="m-eyebrow">01 / PROFILE</div>
           <h2 class="m-sec-title">Crafted for Speed, Scale &amp; Real-World Impact.</h2>
         </div>
 
-        <!-- Full Uncropped 3:4 Studio Portrait (600x800 exact native aspect ratio — zero zoom, zero overlays over photo) -->
-        <figure class="m-studio-card">
+        <!-- Full Uncropped 3:4 Studio Portrait (Glassmorphism) -->
+        <figure class="m-studio-card" data-mreveal="scale">
           <div class="m-studio-frame">
             <img src="assets/assets/imgs/hammad-studio.jpeg" alt="Hammad Ramzan working at Digixvalley Studio in Lahore" width="600" height="800" loading="lazy" decoding="async" />
           </div>
@@ -1065,46 +1071,46 @@
           </figcaption>
         </figure>
 
-        <p class="m-bio-text">
+        <p class="m-bio-text" data-mreveal="up">
           I engineer scalable mobile applications across Flutter (Dart), Native iOS (Swift &amp; SwiftUI), and Native Android (Kotlin &amp; Java) with GetX, Riverpod, Firebase, and Supabase. From real-time video calling and live GPS tracking to Stripe payments and Play Store / App Store launches, every release is built for 60fps polish.
         </p>
 
-        <!-- Engineering Principles Ledger (Distinct Hairline List) -->
+        <!-- Claymorphic Engineering Principles -->
         <div class="m-ledger">
-          <div class="m-ledger-row">
-            <div class="m-ledger-icon">
+          <div class="m-ledger-row" style="--card-accent:#22d3ee;--stagger:0ms;" data-mreveal="up">
+            <div class="m-ledger-icon" style="color:#22d3ee;">
               <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
             </div>
             <div class="m-ledger-body">
               <div class="m-ledger-top">
                 <span class="m-ledger-title">60fps Fluid UX</span>
-                <span class="m-mono-tag">16.6ms</span>
+                <span class="m-mono-tag" style="color:#22d3ee;">16.6ms</span>
               </div>
               <p class="m-ledger-desc">Frame-budgeted transitions, GPU compositing, and smooth native gestures.</p>
             </div>
           </div>
 
-          <div class="m-ledger-row">
-            <div class="m-ledger-icon">
+          <div class="m-ledger-row" style="--card-accent:#818cf8;--stagger:70ms;" data-mreveal="up">
+            <div class="m-ledger-icon" style="color:#818cf8;">
               <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
             </div>
             <div class="m-ledger-body">
               <div class="m-ledger-top">
                 <span class="m-ledger-title">Scalable Architecture</span>
-                <span class="m-mono-tag">CLEAN</span>
+                <span class="m-mono-tag" style="color:#818cf8;">CLEAN</span>
               </div>
               <p class="m-ledger-desc">Modular GetX, Riverpod, BLoC, and native MVVM layers built for growth.</p>
             </div>
           </div>
 
-          <div class="m-ledger-row">
-            <div class="m-ledger-icon">
+          <div class="m-ledger-row" style="--card-accent:#34d399;--stagger:140ms;" data-mreveal="up">
+            <div class="m-ledger-icon" style="color:#34d399;">
               <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
             </div>
             <div class="m-ledger-body">
               <div class="m-ledger-top">
                 <span class="m-ledger-title">Store-Ready Delivery</span>
-                <span class="m-mono-tag">LIVE</span>
+                <span class="m-mono-tag" style="color:#34d399;">LIVE</span>
               </div>
               <p class="m-ledger-desc">Signed AAB/IPA pipelines, crash telemetry, and Play Store / App Store launches.</p>
             </div>
@@ -1112,16 +1118,16 @@
         </div>
 
         <!-- Minimalist Education Strip -->
-        <div class="m-sub-label">EDUCATION</div>
+        <div class="m-sub-label" data-mreveal="up">EDUCATION</div>
         <div class="m-edu-list">
-          <div class="m-edu-row">
+          <div class="m-edu-row" data-mreveal="up" style="--stagger:0ms;">
             <div class="m-edu-main">
               <div class="m-edu-deg">BS Information Technology (BS IT)</div>
               <div class="m-edu-school">Virtual University of Pakistan · Hafizabad Campus</div>
             </div>
             <span class="m-mono-tag">DEGREE</span>
           </div>
-          <div class="m-edu-row">
+          <div class="m-edu-row" data-mreveal="up" style="--stagger:70ms;">
             <div class="m-edu-main">
               <div class="m-edu-deg">FSc (Pre-Engineering / CS)</div>
               <div class="m-edu-school">Gift College Hafizabad · Completed Jan 2023</div>
@@ -1132,21 +1138,27 @@
       </section>
 
       <!-- ==================== 02 / SERVICES ==================== -->
-      <section class="m-section m-reveal" id="services" data-nav="services">
-        <div class="m-sec-head">
+      <section class="m-section" id="services" data-nav="services">
+        <div class="m-sec-head" data-mreveal="up">
           <div class="m-eyebrow">02 / SERVICES</div>
           <h2 class="m-sec-title">End-to-End Mobile Engineering.</h2>
           <p class="m-sec-sub">Production engineering across Native Android, Native iOS, Flutter, and real-time cloud platforms.</p>
         </div>
 
         <div class="m-service-list">
-          <article class="m-service-card" data-service-scope="Native Android App (Kotlin / Java)">
+          <article class="m-service-card" style="--card-accent:#22d3ee;--stagger:0ms;" data-mreveal="up" data-service-scope="Native Android App (Kotlin / Java)">
+            <span class="m-card-wm" aria-hidden="true">01</span>
             <div class="m-service-top">
               <div class="m-service-id">
-                <span class="m-service-num">01</span>
-                <span class="m-service-stack">KOTLIN · JAVA · FLUTTER</span>
+                <span class="m-icon-medallion" style="color:#22d3ee;">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+                </span>
+                <div>
+                  <span class="m-service-num">01</span>
+                  <span class="m-service-stack">KOTLIN · JAVA · FLUTTER</span>
+                </div>
               </div>
-              <span class="m-metric-pill">99.8% Crash-Free</span>
+              <span class="m-metric-pill">99.8%</span>
             </div>
             <h3 class="m-service-title">Android App Development</h3>
             <p class="m-service-desc">High-performance native Android apps in Kotlin &amp; Java alongside Flutter builds — built for 60fps UX, offline reliability, and Play Store releases.</p>
@@ -1162,13 +1174,19 @@
             </div>
           </article>
 
-          <article class="m-service-card" data-service-scope="Native iOS App (Swift / SwiftUI)">
+          <article class="m-service-card" style="--card-accent:#818cf8;--stagger:60ms;" data-mreveal="up" data-service-scope="Native iOS App (Swift / SwiftUI)">
+            <span class="m-card-wm" aria-hidden="true">02</span>
             <div class="m-service-top">
               <div class="m-service-id">
-                <span class="m-service-num">02</span>
-                <span class="m-service-stack">SWIFT · SWIFTUI · FLUTTER</span>
+                <span class="m-icon-medallion" style="color:#818cf8;">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="3"/><line x1="10" y1="5" x2="14" y2="5"/></svg>
+                </span>
+                <div>
+                  <span class="m-service-num" style="color:#818cf8;">02</span>
+                  <span class="m-service-stack">SWIFT · SWIFTUI · FLUTTER</span>
+                </div>
               </div>
-              <span class="m-metric-pill">60fps Metal</span>
+              <span class="m-metric-pill" style="color:#a5b4fc;border-color:rgba(129,140,248,0.34);background:rgba(129,140,248,0.12);">60fps</span>
             </div>
             <h3 class="m-service-title">iOS App Development</h3>
             <p class="m-service-desc">Pixel-accurate native iOS apps in Swift &amp; SwiftUI alongside Flutter builds with Apple Pay, APNs Push, Universal Links, and App Store review compliance.</p>
@@ -1184,13 +1202,19 @@
             </div>
           </article>
 
-          <article class="m-service-card" data-service-scope="Firebase & Cloud Backend Integration">
+          <article class="m-service-card" style="--card-accent:#2dd4bf;--stagger:60ms;" data-mreveal="up" data-service-scope="Firebase & Cloud Backend Integration">
+            <span class="m-card-wm" aria-hidden="true">03</span>
             <div class="m-service-top">
               <div class="m-service-id">
-                <span class="m-service-num">03</span>
-                <span class="m-service-stack">REAL-TIME CLOUD &amp; APIS</span>
+                <span class="m-icon-medallion" style="color:#2dd4bf;">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg>
+                </span>
+                <div>
+                  <span class="m-service-num" style="color:#2dd4bf;">03</span>
+                  <span class="m-service-stack">REAL-TIME CLOUD &amp; APIS</span>
+                </div>
               </div>
-              <span class="m-metric-pill">&lt;35ms Sync</span>
+              <span class="m-metric-pill" style="color:#5eead4;border-color:rgba(45,212,191,0.34);background:rgba(45,212,191,0.12);">&lt;35ms</span>
             </div>
             <h3 class="m-service-title">Backend &amp; Cloud Integration</h3>
             <p class="m-service-desc">End-to-end cloud architecture with Firebase, Supabase, Node.js, and RESTful APIs covering auth, real-time databases, cloud functions, and push alerts.</p>
@@ -1206,13 +1230,19 @@
             </div>
           </article>
 
-          <article class="m-service-card" data-service-scope="Flutter / Cross-Platform App (Android + iOS)">
+          <article class="m-service-card" style="--card-accent:#38bdf8;--stagger:60ms;" data-mreveal="up" data-service-scope="Flutter / Cross-Platform App (Android + iOS)">
+            <span class="m-card-wm" aria-hidden="true">04</span>
             <div class="m-service-top">
               <div class="m-service-id">
-                <span class="m-service-num">04</span>
-                <span class="m-service-stack">WEB PORTALS &amp; DASHBOARDS</span>
+                <span class="m-icon-medallion" style="color:#38bdf8;">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+                </span>
+                <div>
+                  <span class="m-service-num" style="color:#38bdf8;">04</span>
+                  <span class="m-service-stack">WEB PORTALS &amp; DASHBOARDS</span>
+                </div>
               </div>
-              <span class="m-metric-pill">100% Responsive</span>
+              <span class="m-metric-pill">100%</span>
             </div>
             <h3 class="m-service-title">Modern Web Development</h3>
             <p class="m-service-desc">Fast responsive admin panels, SaaS dashboards, and interactive web portals paired seamlessly with your mobile ecosystem.</p>
@@ -1231,11 +1261,43 @@
       </section>
 
       <!-- ==================== 03 / TECHNICAL EXPERTISE ==================== -->
-      <section class="m-section m-reveal" id="expertise" data-nav="expertise">
-        <div class="m-sec-head">
+      <section class="m-section" id="expertise" data-nav="expertise">
+        <div class="m-sec-head" data-mreveal="up">
           <div class="m-eyebrow">03 / EXPERTISE</div>
           <h2 class="m-sec-title">Monetization &amp; Core Systems.</h2>
           <p class="m-sec-sub">Production-tested mobile infrastructure across AdMob, Meta Ads, Play Billing, StoreKit, real-time media, and native SDKs.</p>
+        </div>
+
+        <!-- Smooth Infinite Tech Stack Marquee -->
+        <div class="m-marquee-wrap" data-mreveal="up" aria-label="Core technologies">
+          <div class="m-marquee-track">
+            <span class="m-m-pill"><span class="m-dot" style="background:#22d3ee;"></span>Flutter</span>
+            <span class="m-m-pill"><span class="m-dot" style="background:#818cf8;"></span>Swift · iOS</span>
+            <span class="m-m-pill"><span class="m-dot" style="background:#a78bfa;"></span>Kotlin</span>
+            <span class="m-m-pill"><span class="m-dot" style="background:#38bdf8;"></span>Java</span>
+            <span class="m-m-pill"><span class="m-dot" style="background:#34d399;"></span>Google AdMob</span>
+            <span class="m-m-pill"><span class="m-dot" style="background:#34d399;"></span>Meta Ads</span>
+            <span class="m-m-pill"><span class="m-dot" style="background:#22d3ee;"></span>Play Billing</span>
+            <span class="m-m-pill"><span class="m-dot" style="background:#818cf8;"></span>StoreKit</span>
+            <span class="m-m-pill"><span class="m-dot" style="background:#34d399;"></span>RevenueCat</span>
+            <span class="m-m-pill"><span class="m-dot" style="background:#f59e0b;"></span>Firebase</span>
+            <span class="m-m-pill"><span class="m-dot" style="background:#34d399;"></span>Supabase</span>
+            <span class="m-m-pill"><span class="m-dot" style="background:#38bdf8;"></span>WebRTC</span>
+            <span class="m-m-pill"><span class="m-dot" style="background:#818cf8;"></span>Stripe</span>
+            <span class="m-m-pill" aria-hidden="true"><span class="m-dot" style="background:#22d3ee;"></span>Flutter</span>
+            <span class="m-m-pill" aria-hidden="true"><span class="m-dot" style="background:#818cf8;"></span>Swift · iOS</span>
+            <span class="m-m-pill" aria-hidden="true"><span class="m-dot" style="background:#a78bfa;"></span>Kotlin</span>
+            <span class="m-m-pill" aria-hidden="true"><span class="m-dot" style="background:#38bdf8;"></span>Java</span>
+            <span class="m-m-pill" aria-hidden="true"><span class="m-dot" style="background:#34d399;"></span>Google AdMob</span>
+            <span class="m-m-pill" aria-hidden="true"><span class="m-dot" style="background:#34d399;"></span>Meta Ads</span>
+            <span class="m-m-pill" aria-hidden="true"><span class="m-dot" style="background:#22d3ee;"></span>Play Billing</span>
+            <span class="m-m-pill" aria-hidden="true"><span class="m-dot" style="background:#818cf8;"></span>StoreKit</span>
+            <span class="m-m-pill" aria-hidden="true"><span class="m-dot" style="background:#34d399;"></span>RevenueCat</span>
+            <span class="m-m-pill" aria-hidden="true"><span class="m-dot" style="background:#f59e0b;"></span>Firebase</span>
+            <span class="m-m-pill" aria-hidden="true"><span class="m-dot" style="background:#34d399;"></span>Supabase</span>
+            <span class="m-m-pill" aria-hidden="true"><span class="m-dot" style="background:#38bdf8;"></span>WebRTC</span>
+            <span class="m-m-pill" aria-hidden="true"><span class="m-dot" style="background:#818cf8;"></span>Stripe</span>
+          </div>
         </div>
 
         <div class="m-filter-bar" role="tablist" aria-label="Filter expertise">
@@ -1246,9 +1308,14 @@
         </div>
 
         <div class="m-exp-grid">
-          <div class="m-exp-card" data-cat="Monetization">
+          <div class="m-exp-card" style="--card-accent:#34d399;" data-cat="Monetization" data-mreveal="up">
             <div class="m-exp-head">
-              <span class="m-exp-badge m-accent-emerald">AD REVENUE</span>
+              <div class="m-exp-head-left">
+                <span class="m-icon-medallion sm" style="color:#34d399;">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                </span>
+                <span class="m-exp-badge m-accent-emerald">AD REVENUE</span>
+              </div>
               <span class="m-exp-idx">01</span>
             </div>
             <h3 class="m-exp-title">Ads &amp; App Monetization</h3>
@@ -1258,9 +1325,14 @@
             </div>
           </div>
 
-          <div class="m-exp-card" data-cat="Monetization">
+          <div class="m-exp-card" style="--card-accent:#38bdf8;" data-cat="Monetization" data-mreveal="up">
             <div class="m-exp-head">
-              <span class="m-exp-badge m-accent-sky">IAP &amp; PAY</span>
+              <div class="m-exp-head-left">
+                <span class="m-icon-medallion sm" style="color:#38bdf8;">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+                </span>
+                <span class="m-exp-badge m-accent-sky">IAP &amp; PAY</span>
+              </div>
               <span class="m-exp-idx">02</span>
             </div>
             <h3 class="m-exp-title">In-App Purchases &amp; Payments</h3>
@@ -1270,9 +1342,14 @@
             </div>
           </div>
 
-          <div class="m-exp-card" data-cat="Core & Native">
+          <div class="m-exp-card" style="--card-accent:#22d3ee;" data-cat="Core & Native" data-mreveal="up">
             <div class="m-exp-head">
-              <span class="m-exp-badge m-accent-sky">ARCHITECTURE</span>
+              <div class="m-exp-head-left">
+                <span class="m-icon-medallion sm" style="color:#22d3ee;">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+                </span>
+                <span class="m-exp-badge m-accent-sky">ARCHITECTURE</span>
+              </div>
               <span class="m-exp-idx">03</span>
             </div>
             <h3 class="m-exp-title">Native &amp; Flutter Architecture</h3>
@@ -1282,9 +1359,14 @@
             </div>
           </div>
 
-          <div class="m-exp-card" data-cat="Cloud & Live">
+          <div class="m-exp-card" style="--card-accent:#38bdf8;" data-cat="Cloud & Live" data-mreveal="up">
             <div class="m-exp-head">
-              <span class="m-exp-badge m-accent-sky">LOW LATENCY</span>
+              <div class="m-exp-head-left">
+                <span class="m-icon-medallion sm" style="color:#38bdf8;">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+                </span>
+                <span class="m-exp-badge m-accent-sky">LOW LATENCY</span>
+              </div>
               <span class="m-exp-idx">04</span>
             </div>
             <h3 class="m-exp-title">Real-Time Communication</h3>
@@ -1294,9 +1376,14 @@
             </div>
           </div>
 
-          <div class="m-exp-card" data-cat="Cloud & Live">
+          <div class="m-exp-card" style="--card-accent:#818cf8;" data-cat="Cloud & Live" data-mreveal="up">
             <div class="m-exp-head">
-              <span class="m-exp-badge m-accent-indigo">CLOUD SYNC</span>
+              <div class="m-exp-head-left">
+                <span class="m-icon-medallion sm" style="color:#818cf8;">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+                </span>
+                <span class="m-exp-badge m-accent-indigo">CLOUD SYNC</span>
+              </div>
               <span class="m-exp-idx">05</span>
             </div>
             <h3 class="m-exp-title">Cloud &amp; Backend Sync</h3>
@@ -1306,9 +1393,14 @@
             </div>
           </div>
 
-          <div class="m-exp-card" data-cat="Core & Native">
+          <div class="m-exp-card" style="--card-accent:#a78bfa;" data-cat="Core & Native" data-mreveal="up">
             <div class="m-exp-head">
-              <span class="m-exp-badge m-accent-indigo">GEO &amp; PUSH</span>
+              <div class="m-exp-head-left">
+                <span class="m-icon-medallion sm" style="color:#a78bfa;">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                </span>
+                <span class="m-exp-badge m-accent-indigo">GEO &amp; PUSH</span>
+              </div>
               <span class="m-exp-idx">06</span>
             </div>
             <h3 class="m-exp-title">Maps, Tracking &amp; Smart Push</h3>
@@ -1321,54 +1413,62 @@
       </section>
 
       <!-- ==================== 04 / EXPERIENCE ==================== -->
-      <section class="m-section m-reveal" id="experience" data-nav="experience">
-        <div class="m-sec-head">
+      <section class="m-section" id="experience" data-nav="experience">
+        <div class="m-sec-head" data-mreveal="up">
           <div class="m-eyebrow">04 / EXPERIENCE</div>
           <h2 class="m-sec-title">Career Trajectory.</h2>
           <p class="m-sec-sub">Hands-on software house engineering shipping production cross-platform and native apps.</p>
         </div>
 
-        <div class="m-timeline">
-          <article class="m-tl-item m-tl-current">
+        <div class="m-timeline" id="m-timeline">
+          <div class="m-tl-track" aria-hidden="true"><div class="m-tl-fill" id="m-tl-fill"></div></div>
+
+          <article class="m-tl-item m-tl-current" data-mreveal="up">
             <span class="m-tl-dot" aria-hidden="true"></span>
-            <div class="m-tl-date-row">
-              <span class="m-tl-date">APR 2024 – PRESENT</span>
-              <span class="m-tl-live">CURRENT</span>
-            </div>
-            <h3 class="m-tl-company">Digixvalley Software House</h3>
-            <div class="m-tl-role">Mobile Application Developer (Flutter · Native)</div>
-            <div class="m-tl-loc">Full-Time · Lahore, Pakistan</div>
-            <p class="m-tl-desc">Architecting and scaling production cross-platform Flutter apps alongside native iOS (Swift) and native Android (Kotlin &amp; Java) modules across Play Store and App Store.</p>
-            <div class="m-tag-row">
-              <span class="m-tag">Flutter</span><span class="m-tag">Swift</span><span class="m-tag">Kotlin</span><span class="m-tag">Java</span><span class="m-tag">Firebase</span><span class="m-tag">Riverpod</span>
+            <div class="m-tl-card">
+              <div class="m-tl-date-row">
+                <span class="m-tl-date">APR 2024 – PRESENT</span>
+                <span class="m-tl-live">● CURRENT</span>
+              </div>
+              <h3 class="m-tl-company">Digixvalley Software House</h3>
+              <div class="m-tl-role" style="color:#34d399;">Mobile Application Developer (Flutter · Native)</div>
+              <div class="m-tl-loc">Full-Time · Lahore, Pakistan</div>
+              <p class="m-tl-desc">Architecting and scaling production cross-platform Flutter apps alongside native iOS (Swift) and native Android (Kotlin &amp; Java) modules across Play Store and App Store.</p>
+              <div class="m-tag-row">
+                <span class="m-tag">Flutter</span><span class="m-tag">Swift</span><span class="m-tag">Kotlin</span><span class="m-tag">Java</span><span class="m-tag">Firebase</span><span class="m-tag">Riverpod</span>
+              </div>
             </div>
           </article>
 
-          <article class="m-tl-item">
+          <article class="m-tl-item" data-mreveal="up">
             <span class="m-tl-dot" aria-hidden="true"></span>
-            <div class="m-tl-date-row">
-              <span class="m-tl-date">AUG 2023 – FEB 2024</span>
-            </div>
-            <h3 class="m-tl-company">Funzsoft Software House</h3>
-            <div class="m-tl-role">Junior Flutter Developer</div>
-            <div class="m-tl-loc">Full-Time · Lahore, Pakistan</div>
-            <p class="m-tl-desc">Built and shipped multiple client-facing mobile applications focused on responsive UI, smooth frame rates, and clean REST API integration.</p>
-            <div class="m-tag-row">
-              <span class="m-tag">Flutter</span><span class="m-tag">Dart</span><span class="m-tag">UI/UX</span><span class="m-tag">REST APIs</span>
+            <div class="m-tl-card">
+              <div class="m-tl-date-row">
+                <span class="m-tl-date">AUG 2023 – FEB 2024</span>
+              </div>
+              <h3 class="m-tl-company">Funzsoft Software House</h3>
+              <div class="m-tl-role">Junior Flutter Developer</div>
+              <div class="m-tl-loc">Full-Time · Lahore, Pakistan</div>
+              <p class="m-tl-desc">Built and shipped multiple client-facing mobile applications focused on responsive UI, smooth frame rates, and clean REST API integration.</p>
+              <div class="m-tag-row">
+                <span class="m-tag">Flutter</span><span class="m-tag">Dart</span><span class="m-tag">UI/UX</span><span class="m-tag">REST APIs</span>
+              </div>
             </div>
           </article>
 
-          <article class="m-tl-item">
+          <article class="m-tl-item" data-mreveal="up">
             <span class="m-tl-dot" aria-hidden="true"></span>
-            <div class="m-tl-date-row">
-              <span class="m-tl-date">FEB 2023 – JUL 2023</span>
-            </div>
-            <h3 class="m-tl-company">Orion Techz Software House</h3>
-            <div class="m-tl-role">Junior Flutter Developer</div>
-            <div class="m-tl-loc">Internship to Full-Time · Hafizabad, Pakistan</div>
-            <p class="m-tl-desc">Transitioned from Flutter intern into Junior Developer building production app modules, resolving defects, and shipping agile releases.</p>
-            <div class="m-tag-row">
-              <span class="m-tag">Flutter</span><span class="m-tag">Dart</span><span class="m-tag">Debugging</span><span class="m-tag">Git</span>
+            <div class="m-tl-card">
+              <div class="m-tl-date-row">
+                <span class="m-tl-date">FEB 2023 – JUL 2023</span>
+              </div>
+              <h3 class="m-tl-company">Orion Techz Software House</h3>
+              <div class="m-tl-role" style="color:#818cf8;">Junior Flutter Developer</div>
+              <div class="m-tl-loc">Internship to Full-Time · Hafizabad, Pakistan</div>
+              <p class="m-tl-desc">Transitioned from Flutter intern into Junior Developer building production app modules, resolving defects, and shipping agile releases.</p>
+              <div class="m-tag-row">
+                <span class="m-tag">Flutter</span><span class="m-tag">Dart</span><span class="m-tag">Debugging</span><span class="m-tag">Git</span>
+              </div>
             </div>
           </article>
         </div>
@@ -1490,15 +1590,15 @@
       </section>
 
       <!-- ==================== 06 / CONTACT ==================== -->
-      <section class="m-section m-reveal" id="contact" data-nav="contact">
-        <div class="m-sec-head">
+      <section class="m-section" id="contact" data-nav="contact">
+        <div class="m-sec-head" data-mreveal="up">
           <div class="m-eyebrow">06 / CONTACT</div>
           <h2 class="m-sec-title">Let's Build Something Extraordinary.</h2>
           <p class="m-sec-sub">Need a high-performance Flutter, Native iOS (Swift), or Native Android (Kotlin/Java) app? Reach out directly.</p>
         </div>
 
-        <!-- Direct Email Bar -->
-        <div class="m-contact-card">
+        <!-- Direct Email Bar (Glassmorphism) -->
+        <div class="m-contact-card" data-mreveal="up">
           <div class="m-contact-label">DIRECT EMAIL</div>
           <div class="m-contact-email">hammadramzan2068@gmail.com</div>
           <div class="m-cta-grid m-contact-actions">
@@ -1523,8 +1623,8 @@
           </a>
         </div>
 
-        <!-- Project Brief to WhatsApp -->
-        <form class="m-brief-card" id="m-brief-form">
+        <!-- Project Brief to WhatsApp (Maximalist Hub) -->
+        <form class="m-brief-card" id="m-brief-form" data-mreveal="up">
           <div class="m-contact-label">QUICK PROJECT BRIEF</div>
           <h3 class="m-brief-title">Send Brief on WhatsApp</h3>
 

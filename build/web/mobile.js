@@ -177,44 +177,146 @@
       });
     });
 
-    // Progressive section reveal via IntersectionObserver
-    var revealEls = document.querySelectorAll('.m-reveal');
-    if ('IntersectionObserver' in window && revealEls.length) {
+    // Symmetrical Bi-Directional 3D Spring Scroll Reveals (Zero dead-zone — Down & Back-Scroll Up)
+    var reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var revealEls = document.querySelectorAll('[data-mreveal]');
+    if ('IntersectionObserver' in window && revealEls.length && !reducedMotion) {
       document.documentElement.classList.add('m-js-ready');
       var observer = new IntersectionObserver(function (entries) {
         entries.forEach(function (entry) {
+          var el = entry.target;
           if (entry.isIntersecting) {
-            entry.target.classList.add('is-visible');
-            observer.unobserve(entry.target);
+            el.classList.add('is-in');
+          } else {
+            var topBound = entry.rootBounds ? entry.rootBounds.top : 0;
+            if (entry.boundingClientRect.bottom <= topBound + 36) {
+              el.setAttribute('data-from', 'top');
+            } else {
+              el.removeAttribute('data-from');
+            }
+            el.classList.remove('is-in');
           }
         });
-      }, { rootMargin: '0px 0px -8% 0px', threshold: 0.04 });
+      }, { rootMargin: '-3% 0px -8% 0px', threshold: 0.01 });
       revealEls.forEach(function (el) { observer.observe(el); });
     }
 
-    // Passive scroll listener for sticky topbar + active drawer item
+    // Hero Telemetry Count-Up Numbers
+    if (!reducedMotion) {
+      document.querySelectorAll('[data-mcount]').forEach(function (el) {
+        var endVal = parseInt(el.getAttribute('data-mcount') || '0', 10);
+        var suffix = el.getAttribute('data-suffix') || '';
+        var dur = 850;
+        var startTs = null;
+        function step(ts) {
+          if (!startTs) startTs = ts;
+          var t = Math.min(1, (ts - startTs) / dur);
+          var eased = 1 - Math.pow(1 - t, 3);
+          el.textContent = Math.max(1, Math.round(eased * endVal)) + suffix;
+          if (t < 1) window.requestAnimationFrame(step);
+        }
+        window.requestAnimationFrame(step);
+      });
+    }
+
+    // Zero-Reflow Cached Scroll Engine: progress bar + timeline beam + active drawer link
+    var scrollBar = document.getElementById('m-scroll-bar');
+    var timelineEl = document.getElementById('m-timeline');
+    var tlFill = document.getElementById('m-tl-fill');
+    var tlDots = timelineEl ? Array.prototype.slice.call(timelineEl.querySelectorAll('.m-tl-dot')) : [];
     var sections = Array.prototype.slice.call(document.querySelectorAll('section[data-nav]'));
+
+    var mMetrics = {
+      vh: window.innerHeight || 760,
+      maxScroll: 1,
+      sections: [],
+      tlTop: 0,
+      tlHeight: 1,
+      tlDotsY: []
+    };
+
+    function getDocTop(el) {
+      var t = 0;
+      var c = el;
+      while (c) {
+        t += c.offsetTop || 0;
+        c = c.offsetParent;
+      }
+      return t;
+    }
+
+    function measureMobileLayout() {
+      if (!window.__IS_MOBILE_WEB__) return;
+      mMetrics.vh = window.innerHeight || 760;
+      mMetrics.maxScroll = Math.max(1, document.documentElement.scrollHeight - mMetrics.vh);
+      mMetrics.sections = sections.map(function (s) {
+        return { id: s.getAttribute('data-nav'), top: getDocTop(s) };
+      });
+      if (timelineEl) {
+        mMetrics.tlTop = getDocTop(timelineEl);
+        mMetrics.tlHeight = Math.max(1, timelineEl.offsetHeight);
+        mMetrics.tlDotsY = tlDots.map(function (d) { return getDocTop(d); });
+      }
+    }
+
     var scrollTick = false;
+    function paintMobileScroll() {
+      scrollTick = false;
+      if (!window.__IS_MOBILE_WEB__) return;
+      var y = window.scrollY || window.pageYOffset || 0;
+      var pct = Math.min(1, Math.max(0, y / mMetrics.maxScroll));
+
+      if (scrollBar) scrollBar.style.transform = 'scaleX(' + pct.toFixed(4) + ')';
+      if (topbar) topbar.classList.toggle('scrolled', y > 18);
+
+      var current = 'home';
+      var threshold = y + 150;
+      for (var i = 0; i < mMetrics.sections.length; i++) {
+        if (mMetrics.sections[i].top <= threshold) {
+          current = mMetrics.sections[i].id;
+        }
+      }
+      drawerLinks.forEach(function (l) {
+        l.classList.toggle('active', l.getAttribute('data-target') === current);
+      });
+
+      if (!reducedMotion && tlFill) {
+        var trigger = y + mMetrics.vh * 0.72;
+        var fillPct = Math.min(1, Math.max(0, (trigger - mMetrics.tlTop) / mMetrics.tlHeight));
+        tlFill.style.transform = 'scaleY(' + fillPct.toFixed(4) + ')';
+        for (var d = 0; d < tlDots.length; d++) {
+          tlDots[d].classList.toggle('is-lit', mMetrics.tlDotsY[d] <= trigger + 14);
+        }
+      }
+    }
+
     window.addEventListener('scroll', function () {
       if (scrollTick) return;
       scrollTick = true;
-      window.requestAnimationFrame(function () {
-        scrollTick = false;
-        var y = window.scrollY || window.pageYOffset || 0;
-        if (topbar) {
-          topbar.classList.toggle('scrolled', y > 18);
-        }
-        var current = 'home';
-        for (var i = 0; i < sections.length; i++) {
-          if (sections[i].getBoundingClientRect().top <= 130) {
-            current = sections[i].getAttribute('data-nav');
-          }
-        }
-        drawerLinks.forEach(function (l) {
-          l.classList.toggle('active', l.getAttribute('data-target') === current);
-        });
-      });
+      window.requestAnimationFrame(paintMobileScroll);
     }, { passive: true });
+
+    var mResizeTimer = null;
+    window.addEventListener('resize', function () {
+      if (mResizeTimer) clearTimeout(mResizeTimer);
+      mResizeTimer = setTimeout(function () {
+        measureMobileLayout();
+        paintMobileScroll();
+      }, 120);
+    }, { passive: true });
+
+    measureMobileLayout();
+    paintMobileScroll();
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(function () {
+        measureMobileLayout();
+        paintMobileScroll();
+      });
+    }
+    window.addEventListener('load', function () {
+      measureMobileLayout();
+      paintMobileScroll();
+    });
 
     // 1-tap Copy Email with toast feedback
     document.querySelectorAll('[data-copy-email]').forEach(function (btn) {
@@ -257,8 +359,12 @@
         filterBtns.forEach(function (b) { b.classList.remove('active'); });
         btn.classList.add('active');
         expCards.forEach(function (card) {
-          card.classList.toggle('hidden', cat !== 'All' && card.getAttribute('data-cat') !== cat);
+          var match = cat === 'All' || card.getAttribute('data-cat') === cat;
+          card.classList.toggle('hidden', !match);
+          if (match) card.classList.add('is-in');
         });
+        measureMobileLayout();
+        paintMobileScroll();
       });
     });
 
